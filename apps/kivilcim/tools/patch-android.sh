@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# Android projesine dikey ekran, tam ekran ve ikonları uygular.
+# Android projesine dikey ekran ve ikonları uygular.
 set -e
 M=android/app/src/main/AndroidManifest.xml
-sed -i 's/<activity /<activity android:screenOrientation="portrait" /' "$M"
+perl -0pi -e 's/<activity(\s)/<activity android:screenOrientation="portrait"$1/' "$M"
+grep -c 'screenOrientation="portrait"' "$M" || echo "uyarı: dikey kilit eklenemedi"
 RES=android/app/src/main/res
 rm -rf "$RES"/mipmap-anydpi-v26
 for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+  mkdir -p "$RES/mipmap-$d"
   cp icons/$d.png "$RES/mipmap-$d/ic_launcher.png"
   cp icons/$d.png "$RES/mipmap-$d/ic_launcher_round.png"
-  cp icons/$d.png "$RES/mipmap-$d/ic_launcher_foreground.png" 2>/dev/null || true
+  cp icons/$d.png "$RES/mipmap-$d/ic_launcher_foreground.png"
 done
-grep -n screenOrientation "$M"
+echo "android yamaları tamam"
