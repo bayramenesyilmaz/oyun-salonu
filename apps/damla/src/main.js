@@ -1,7 +1,7 @@
 // Damla: menü (Ulu Ağaç), level seçimi, oyun, ses, kayıt.
 import { createWorld, step, digLine, GW, GH } from './sim.js';
 import { LEVELS, WORLDS } from './levels.js';
-import { drawWorld, drawSky, drawFlower, drawFiliz, drawFx, drawHint, drawTree, computeView, spawn, resetFx } from './render.js';
+import { drawWorld, drawSky, drawFlower, drawFiliz, drawFx, drawHint, drawHand, drawTree, computeView, spawn, resetFx } from './render.js';
 import { showRewarded } from './ads.js';
 
 const KEY = 'damla-v1';
@@ -98,7 +98,7 @@ function levels() {
   const curEl = ui.querySelector('.lv:not(.locked):not(.done)'); if (curEl) curEl.scrollIntoView({ block: 'center' });
 }
 function start(i) {
-  cur = i; W = createWorld(LEVELS[i], 7 + i); resetFx(); mode = 'play'; hint = i === 0; endT = 0; paused = false;
+  cur = i; W = createWorld(LEVELS[i], 7 + i); resetFx(); mode = 'play'; hint = i < 2 && !save.done[i + 1]; endT = 0; paused = false;
   hud();
 }
 function hud() {
@@ -167,17 +167,18 @@ function loop(now) {
     if (!paused) { step(W); if (W.state === 'play' || T - endT < 3) step(W); }
     for (const ev of W.events.splice(0)) {
       const k = ev[0];
-      if (k === 'dig') { SFX.dig(); spawn('dirt', ev[2], ev[3], 3); }
+      if (k === 'dig') { SFX.dig(); spawn('dirt', ev[2], ev[3], 3); try { if (digCD > 0.05) navigator.vibrate && navigator.vibrate(4); } catch { /* yok */ } }
       else if (k === 'bloom') { SFX.bloom(); spawn('petal', ev[1], ev[2], 10); spawn('spark', ev[1], ev[2], 8); }
       else if (k === 'burn') SFX.burn();
       else if (k === 'hiss' || k === 'melt') { SFX.hiss(); if (Math.random() < 0.3) spawn('steam', ev[1], ev[2], 2); }
       else if (k === 'win' || k === 'fail') endT = T;
     }
-    if (W.drink) SFX.gulp();
+    if (W.drink) { SFX.gulp(); if (Math.random() < 0.3) { const G = W.goal; spawn('drop', G.x + G.w / 2 + (Math.random() - 0.5) * 10, G.y - 2, 1); } }
+    if (W.state === 'win' && Math.random() < 0.3) spawn('petal', Math.random() * GW, -2, 1);
     if (flow) { const target = save.sound ? Math.min(0.22, W.moving / 2500) : 0; flow.g.gain.value += (target - flow.g.gain.value) * 0.1; }
     drawSky(ctx, view, WORLDS[W.L.w]);
     drawWorld(ctx, W, view, T);
-    if (hint && W.state === 'play') drawHint(ctx, view, W.L.sol, T);
+    if (hint && W.state === 'play') { drawHint(ctx, view, W.L.sol, T); if (cur < 2 && W.dug < 400) drawHand(ctx, view, W.L.sol, T); }
     for (const f of W.flowers) drawFlower(ctx, view, f, T);
     drawFiliz(ctx, view, W, T, W.state === 'win' ? 'win' : W.state === 'fail' ? 'fail' : '');
     drawFx(ctx, view, dt);

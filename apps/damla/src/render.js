@@ -117,17 +117,28 @@ export function spawn(k, x, y, n = 8) {
 export function drawFx(ctx, v, dt) {
   for (let i = P.length - 1; i >= 0; i--) {
     const p = P[i]; p.t += dt; if (p.t > p.T) { P.splice(i, 1); continue; }
-    p.vy += (p.k === 'steam' ? -60 : 160) * dt; p.x += p.vx * dt / 10; p.y += p.vy * dt / 10;
+    p.vy += (p.k === 'steam' ? -60 : p.k === 'petal' ? 40 : 160) * dt; if (p.k === 'petal') { p.T = Math.max(p.T, 2.5); p.vx = Math.sin(p.t * 3 + p.y) * 30; } p.x += p.vx * dt / 10; p.y += p.vy * dt / 10;
     const k = p.t / p.T, sx = X(v, p.x), sy = Y(v, p.y);
     ctx.globalAlpha = 1 - k;
     if (p.k === 'dirt') { ctx.fillStyle = '#7a5032'; ctx.fillRect(sx, sy, v.s * 1.2, v.s * 1.2); }
     else if (p.k === 'spark') { ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(sx, sy, v.s * 0.9, 0, 7); ctx.fill(); }
     else if (p.k === 'petal') { ctx.fillStyle = '#ff8fb1'; ctx.beginPath(); ctx.ellipse(sx, sy, v.s, v.s * 0.6, p.t * 5, 0, 7); ctx.fill(); }
+    else if (p.k === 'drop') { ctx.fillStyle = '#7ec8ff'; ctx.beginPath(); ctx.arc(sx, sy, v.s * 0.9, 0, 7); ctx.fill(); }
     else if (p.k === 'steam') { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(sx, sy, v.s * (1 + k * 2), 0, 7); ctx.fill(); }
   }
   ctx.globalAlpha = 1;
 }
 
+export function drawHand(ctx, v, sol, T) {
+  const s = sol[0], p = Array.isArray(s) ? s : s.p; if (p.length < 2) return;
+  let tot = 0; const seg = []; for (let i = 0; i + 1 < p.length; i++) { const l = Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]); seg.push(l); tot += l; }
+  let d = ((T * 40) % (tot + 40)); if (d > tot) d = tot;
+  let i = 0; while (i < seg.length - 1 && d > seg[i]) { d -= seg[i]; i++; }
+  const f = Math.min(1, d / seg[i]), x = X(v, p[i][0] + (p[i + 1][0] - p[i][0]) * f), y = Y(v, p[i][1] + (p[i + 1][1] - p[i][1]) * f);
+  ctx.save(); ctx.translate(x + 8, y + 10); ctx.rotate(-0.5); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#1d4e89'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-8, -24, 16, 34, 8) : ctx.rect(-8, -24, 16, 34); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-16, 2, 32, 28, 10) : ctx.rect(-16, 2, 32, 28); ctx.fill(); ctx.stroke(); ctx.restore();
+}
 export function drawHint(ctx, v, sol, T) {
   ctx.save(); ctx.setLineDash([v.s * 2, v.s * 2.5]); ctx.lineDashOffset = -T * 20; ctx.lineWidth = v.s * 2.2; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineCap = 'round';
   for (const s of sol) { const p = Array.isArray(s) ? s : s.p; ctx.beginPath(); p.forEach(([x, y], i) => (i ? ctx.lineTo(X(v, x), Y(v, y)) : ctx.moveTo(X(v, x), Y(v, y)))); ctx.stroke(); }
@@ -161,7 +172,9 @@ export function drawTree(ctx, w, h, starsN, max, T) {
   for (let i = 0; i < leaves; i++) {
     const a = (i * 2.399) % (Math.PI * 2), rr = (0.3 + ((i * 41) % 70) / 100) * (55 + k * 100);
     const lx = cx + Math.cos(a) * rr, ly = top - 6 + Math.sin(a) * rr * 0.62;
-    ctx.fillStyle = i % 3 ? '#4caf50' : '#66c95a'; ctx.beginPath(); ctx.arc(lx, ly + Math.sin(T * 1.5 + i) * 1.5, 22 + k * 16, 0, 7); ctx.fill();
+    const gk = Math.min(1, k * 4 + (i / leaves) * 0.2), dry = [176, 150, 112], wet = i % 3 ? [76, 175, 80] : [102, 201, 90];
+    ctx.fillStyle = `rgb(${Math.round(dry[0] + (wet[0] - dry[0]) * gk)},${Math.round(dry[1] + (wet[1] - dry[1]) * gk)},${Math.round(dry[2] + (wet[2] - dry[2]) * gk)})`;
+    ctx.beginPath(); ctx.arc(lx, ly + Math.sin(T * 1.5 + i) * 1.5, 22 + k * 16, 0, 7); ctx.fill();
   }
   const flowers = Math.floor(k * 24);
   for (let i = 0; i < flowers; i++) { const a = (i * 1.7) % 6.28, rr = (0.3 + ((i * 29) % 60) / 100) * (40 + k * 100); ctx.fillStyle = i % 2 ? '#ff5c8a' : '#fff'; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * rr, top - 6 + Math.sin(a) * rr * 0.62, 4, 0, 7); ctx.fill(); }
