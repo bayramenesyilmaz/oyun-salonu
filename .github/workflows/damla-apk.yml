@@ -1,0 +1,51 @@
+name: Damla APK
+
+on:
+  push:
+    branches: [main]
+    paths: ['apps/damla/**', '.github/workflows/damla-apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/damla
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Android SDK lisansları
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - name: Paketler
+        run: npm install --no-audit --no-fund
+      - name: Seviye testi
+        run: npm run test:levels
+      - name: Web derleme
+        run: npm run build
+      - name: Android projesi
+        run: |
+          npx cap add android
+          npx cap sync android
+          bash tools/patch-android.sh
+      - name: APK derle
+        working-directory: apps/damla/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon -q
+          cp app/build/outputs/apk/debug/app-debug.apk ../damla.apk
+      - name: Sürüme yükle
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete damla-test -y --cleanup-tag || true
+          gh release create damla-test damla.apk --title "Damla (deneme APK)" --notes "Telefonda dene: damla.apk dosyasını indir ve kur. Bilinmeyen kaynak izni gerekebilir." --prerelease
