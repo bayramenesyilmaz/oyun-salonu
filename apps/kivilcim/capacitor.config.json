@@ -1,0 +1,7 @@
+{
+  "appId": "com.bayram.kivilcim",
+  "appName": "Kıvılcım",
+  "webDir": "dist",
+  "backgroundColor": "#ff9a6b",
+  "android": { "allowMixedContent": false }
+}
