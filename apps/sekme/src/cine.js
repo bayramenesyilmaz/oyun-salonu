@@ -3,7 +3,7 @@ import { drawPerson, drawSymbol, drawBackground } from './game/draw.js';
 import { FX } from './game/sfx.js';
 
 const VW = 1280, VH = 720, TAU = Math.PI * 2;
-const WHO = { sekme: ['SEKME', '#9fd0ff'], arda: ['ARDA', '#7ee0a0'], demir: ['DEMİR', '#ffd27a'], golge: ['GÖLGE', '#ff5a6a'], '': ['', '#fff'] };
+const WHO = { sekme: ['SEKME', '#9fd0ff'], arda: ['ARDA', '#7ee0a0'], demir: ['DEMİR', '#ffd27a'], golge: ['GÖLGE', '#ff5a6a'], elif: ['ELİF', '#ff9ec4'], '': ['', '#fff'] };
 const rnd = (s) => { s = Math.sin(s * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
 // ---------- sahneler ----------
@@ -87,7 +87,9 @@ const SCENES = {
     monitors(c, t); c.fillStyle = 'rgba(10,14,30,.75)'; c.fillRect(0, 0, VW, VH);
     const g = c.createRadialGradient(640, 360, 20, 640, 360, 320); g.addColorStop(0, 'rgba(80,220,255,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, VW, VH);
     c.save(); c.translate(640, 360); c.rotate(Math.sin(t) * 0.2); c.scale(1 + Math.sin(t * 2) * 0.03, 1);
-    if (sh.item === 'hook') { c.strokeStyle = '#dfe6f0'; c.lineWidth = 14; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 120); c.lineTo(0, -40); c.stroke(); for (const s of [-1, 1]) { c.beginPath(); c.moveTo(0, -40); c.quadraticCurveTo(s * 70, -60, s * 60, -120); c.stroke(); } c.strokeStyle = '#c9a46a'; c.lineWidth = 6; c.beginPath(); c.moveTo(0, 120); for (let i = 0; i < 6; i++) c.quadraticCurveTo((i % 2 ? 40 : -40), 150 + i * 20, 0, 170 + i * 20); c.stroke(); }
+    if (sh.item === 'sniper') { c.fillStyle = '#1c2028'; c.fillRect(-260, -14, 200, 34); c.fillRect(-60, -8, 300, 16); c.fillStyle = '#3a4150'; c.fillRect(-200, -52, 140, 28); c.fillStyle = '#7cc8ff'; c.beginPath(); c.arc(-62, -38, 12, 0, TAU); c.fill(); c.fillStyle = '#2a2e38'; c.beginPath(); c.moveTo(-260, -14); c.lineTo(-330, 40); c.lineTo(-260, 40); c.fill(); }
+    else if (sh.item === 'bow') { c.strokeStyle = '#6b4a2a'; c.lineWidth = 16; c.lineCap = 'round'; c.beginPath(); c.arc(-60, 0, 190, -1.15, 1.15); c.stroke(); c.strokeStyle = '#ddd'; c.lineWidth = 3; c.beginPath(); c.moveTo(-60 + Math.cos(-1.15) * 190, Math.sin(-1.15) * 190); c.lineTo(-60 + Math.cos(1.15) * 190, Math.sin(1.15) * 190); c.stroke(); c.strokeStyle = '#e8d2a0'; c.lineWidth = 6; c.beginPath(); c.moveTo(40, 0); c.lineTo(280, 0); c.stroke(); c.fillStyle = '#e0243a'; c.fillRect(20, -10, 30, 20); }
+    else if (sh.item === 'hook') { c.strokeStyle = '#dfe6f0'; c.lineWidth = 14; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 120); c.lineTo(0, -40); c.stroke(); for (const s of [-1, 1]) { c.beginPath(); c.moveTo(0, -40); c.quadraticCurveTo(s * 70, -60, s * 60, -120); c.stroke(); } c.strokeStyle = '#c9a46a'; c.lineWidth = 6; c.beginPath(); c.moveTo(0, 120); for (let i = 0; i < 6; i++) c.quadraticCurveTo((i % 2 ? 40 : -40), 150 + i * 20, 0, 170 + i * 20); c.stroke(); }
     else { c.fillStyle = '#5a6070'; c.beginPath(); c.roundRect ? c.roundRect(-55, -90, 110, 180, 30) : c.rect(-55, -90, 110, 180); c.fill(); c.fillStyle = '#ffd23f'; c.fillRect(-55, -20, 110, 18); c.fillStyle = '#2a2e38'; c.fillRect(-20, -120, 40, 34); for (let i = 0; i < 6; i++) { c.fillStyle = `rgba(200,205,220,${0.25})`; c.beginPath(); c.arc(Math.sin(t * 2 + i) * 120, -120 - i * 30 - (t * 40) % 40, 40, 0, TAU); c.fill(); } }
     c.restore();
   },
@@ -181,6 +183,9 @@ export const CINES = {
     { scene: 'hq', dur: 2.5, chars: [{ k: 'agent', x: 820, y: 420, s: 4.4, face: -1 }], cam: { z0: 1.2, z1: 1.3, x0: 120, x1: 150, y0: -60 }, who: 'sekme', text: 'Hedef ne?' },
     { scene: 'map', dur: 4, cam: { z0: 1, z1: 1.25, x0: 0, x1: 60, y0: 0, y1: -30 }, who: 'demir', text: 'Kızıl Ağ limandaki depoda bir veri sürücüsü saklıyor. İçinde bütün ajanlarımızın kimliği var.', sfx: 'term' },
     { scene: 'van', dur: 3.5, chars: [{ k: 'arda', x: 640, y: 430, s: 4 }], cam: { z0: 1.05, z1: 1.12 }, who: 'arda', text: 'Kameralar bende, sen sadece sektir. Girip çıkacağız, söz!' },
+    { scene: 'rooftop', dur: 3.2, chars: [{ k: 'elif', x: 640, y: 420, s: 4.2 }], cam: { z0: 1.1, z1: 1.2 }, who: 'elif', text: 'Ben karşı çatıdayım, seni dürbünden izliyorum. Yayını unutma: sessizdir.', sfx: 'thunder' },
+    { scene: 'gadget', item: 'bow', dur: 2.6, who: 'elif', text: '...Ve bu sefer sağ salim geri dön. Akşam yemeğine sözümüz var.', sfx: 'pick' },
+    { scene: 'eyes', dur: 2, who: 'sekme', text: 'Hiç kaçırdım mı?' },
     { panels: [
       { poly: [[0, 0], [700, 0], [560, 720], [0, 720]], sh: { scene: 'speed', chars: [{ k: 'agent', x: 330, y: 400, s: 4.6, aim: -0.3, gun: true }] } },
       { poly: [[720, 0], [1280, 0], [1280, 720], [580, 720]], sh: { scene: 'dock', chars: [{ k: 'agent', x: 900, y: 620, s: 1.6, run: 60, face: 1 }] } },
@@ -195,7 +200,9 @@ export const CINES = {
     { scene: 'phone', dur: 4.2, glitch: true, cam: { z0: 1, z1: 1.15, y0: -20 }, who: 'golge', text: 'Sürücüyü bana getir, Sekme. Yoksa arkadaşını bir daha göremezsin.', sfx: 'glitch' },
     { scene: 'phone', timer: true, dur: 3.4, glitch: true, who: 'golge', text: 'Yirmi dört saatin var. Bizi bulursan... gel de al.' },
     { scene: 'eyes', dur: 2.6, red: true, cam: { z0: 1, z1: 1.2 }, who: 'sekme', text: 'Seni bulacağım.', sfx: 'heart', trans: 'flash' },
-    { scene: 'gadget', item: 'hook', dur: 3.2, who: 'demir', text: 'Bunu al: kanca halat. Sinyal eski şehrin çatılarından geliyor.', sfx: 'pick' },
+    { scene: 'rooftop', dur: 3.2, chars: [{ k: 'elif', x: 520, y: 420, s: 3.8 }, { k: 'agent', x: 780, y: 420, s: 3.8, face: -1 }], who: 'elif', text: 'Yalnız gitmene izin vermeyeceğim. Ama gideceksen... bunu al.' },
+    { scene: 'gadget', item: 'sniper', dur: 2.8, who: 'elif', text: 'Dürbünlü tüfeğim. Uzaktan vur, yakına gelmelerine izin verme.', sfx: 'reload' },
+    { scene: 'gadget', item: 'hook', dur: 3, who: 'demir', text: 'Bir de kanca halat. Sinyal eski şehrin çatılarından geliyor.', sfx: 'pick' },
     { scene: 'rooftop', dur: 2.4, chars: [{ k: 'agent', x: 640, y: 600, s: 1.8, run: 0, gun: true }], speed: true, title: 'GÖREV 3', sub: 'Yağmurlu Çatılar', sfx: 'thunder', trans: 'flash' },
   ],
   tower: [
@@ -220,6 +227,8 @@ export const CINES = {
   ending: [
     { scene: 'rooftop', dur: 3, chars: [{ k: 'arda', x: 560, y: 420, s: 3.8, hold: 'down' }, { k: 'agent', x: 800, y: 420, s: 3.8, face: -1 }], who: 'arda', text: 'Geldin... Geleceğini biliyordum.' },
     { scene: 'heli', dur: 3.2, who: 'golge', text: 'Bu sadece başlangıç, Sekme. Sürücü bende değil ama... sen benimsin.', sfx: 'engine' },
+    { scene: 'rooftop', dur: 3.4, chars: [{ k: 'elif', x: 600, y: 420, s: 4 }, { k: 'agent', x: 720, y: 420, s: 4, face: -1 }], cam: { z0: 1, z1: 1.25 }, who: 'elif', text: 'Bir daha beni böyle korkutma. Söz ver.', sfx: 'heart' },
+    { scene: 'eyes', dur: 2.2, who: 'sekme', text: 'Söz veremem. Ama hep döneceğim.' },
     { scene: 'van', dur: 3, chars: [{ k: 'arda', x: 640, y: 430, s: 4.4, hurt: true }], cam: { z0: 1.1, z1: 1.35 }, who: 'arda', text: 'Sekme... beni kaçıranlar bizim şifreleri biliyordu. Gölge teşkilattan biri.', sfx: 'heart' },
     { scene: 'eyes', dur: 2.4, red: true, who: 'sekme', text: 'İçimizde bir köstebek var.', trans: 'flash' },
     { scene: 'black', dur: 3.5, title: '1. BÖLÜM SONU', sub: 'Sırada: 2. Bölüm · Köstebek' },

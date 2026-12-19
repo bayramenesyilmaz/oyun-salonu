@@ -16,11 +16,26 @@ export const UPGRADES = [
   { id: 'pierce', name: 'Delici uç', desc: 'Mermi bir hedefi delip geçer', costs: [1200], icon: 'pierce' },
   { id: 'hook', name: 'Kanca halat', desc: 'Yükseğe tutun, çatıdan çatıya geç. Seviye: menzil ve hız', costs: [0, 350, 800], gadget: true, icon: 'hook' },
   { id: 'smoke', name: 'Duman bombası', desc: 'Kameraları ve muhafızları kör eder. Seviye: +1 bomba', costs: [0, 300, 700], gadget: true, icon: 'smoke' },
+  { id: 'yay', name: 'Sessiz yay', desc: 'Sesi yok, tek okla bayıltır. Seviye: daha hızlı gerer', costs: [0, 300, 700], gadget: true, icon: 'yay' },
+  { id: 'sniper', name: 'Dürbünlü tüfek', desc: 'Uzaktan, delip geçen atış. Seviye: +1 mermi', costs: [0, 450, 1000], gadget: true, icon: 'sniper' },
+  { id: 'fist', name: 'Yakın dövüş', desc: 'Yumruk daha hızlı, patrona daha çok hasar', costs: [200, 600], icon: 'fist' },
+  { id: 'slow', name: 'Ağır çekim', desc: 'Atlayış daha uzun sürer, bar daha çabuk dolar', costs: [250, 700], icon: 'slow' },
 ];
 export function stats(up = {}) {
   const l = (k) => up[k] || 0;
   return { bounces: 2 + l('bounce'), dmg: 1 + l('dmg'), mag: 6 + 2 * l('mag'), reload: 1.2 - 0.25 * l('reload'), focusMax: 1, hp: 3 + l('hp'), pierce: l('pierce'),
-    hook: l('hook'), hookRange: 470 + 70 * l('hook'), hookCd: 1.5 - 0.3 * Math.max(0, l('hook') - 1), smoke: l('smoke') ? l('smoke') : 0 };
+    hook: l('hook'), hookRange: 470 + 70 * l('hook'), hookCd: 1.5 - 0.3 * Math.max(0, l('hook') - 1), smoke: l('smoke') ? l('smoke') : 0, yay: l('yay'), sniper: l('sniper'), fist: l('fist'), slow: l('slow') };
+}
+
+export const WEAPONS = {
+  tabanca: { name: 'Tabanca', icon: '🔫' },
+  yay: { name: 'Yay', icon: '🏹' },
+  sniper: { name: 'Tüfek', icon: '🎯' },
+};
+export function wstat(id, st) {
+  if (id === 'yay') return { mag: 1, reload: 0.6 - 0.12 * Math.max(0, st.yay - 1), v: 1350, b: 0, pierce: 0, dmg: 99, g: 900, cool: 0.2, silent: true };
+  if (id === 'sniper') return { mag: 2 + st.sniper, reload: 2.0, v: 4200, b: 1, pierce: 2, dmg: 4 + st.dmg, cool: 0.9, loud: 1100 };
+  return { mag: st.mag, reload: st.reload, v: 1900, b: st.bounces, pierce: st.pierce, dmg: st.dmg, cool: 0.3, loud: 650 };
 }
 
 // ---- geometri ----
@@ -61,6 +76,9 @@ export class Engine {
     this.p = { x: def.start.x, y: def.start.y, vx: 0, vy: 0, hp: this.st.hp, on: false, face: 1, ammo: this.st.mag, rel: 0, inv: 0, safe: { x: def.start.x, y: def.start.y }, coyote: 0, shootT: 0, aim: 0, dead: false };
     this.bullets = []; this.eb = []; this.parts = []; this.rings = [];
     this.focus = this.st.focusMax; this.focusing = false;
+    this.weps = (def.weapons || ['tabanca']).filter((w) => w === 'tabanca' || this.st[w]); if (!this.weps.length) this.weps = ['tabanca'];
+    this.p.wi = 0; this.p.bag = {}; for (const w of this.weps) this.p.bag[w] = wstat(w, this.st).mag; this.p.ammo = this.p.bag[this.weps[0]];
+    this.stuck = []; this.p.meleeCd = 0; this.p.punchT = 0; this.p.dodge = 0;
     this.stat = { kills: 0, rico: 0, hits: 0, shots: 0, time: 0, intel: [] };
     this.scale = 1; this.cx = def.start.x; this.zoom = 1; this.kc = 0; this.kcTarget = null; this.ts = 1;
     this.over = null; this.checks = (def.checks || []).map((c) => ({ ...c, on: false })); this.shake = 0; this.flash = 0; this.hints = def.hints || []; this.t = 0;
@@ -120,6 +138,11 @@ export class Engine {
     }
     return { pts, hit };
   }
+  arc(x, y, a) {
+    const W = wstat('yay', this.st); let vx = Math.cos(a) * W.v, vy = Math.sin(a) * W.v; const pts = [{ x, y }];
+    for (let i = 0; i < 90; i++) { const dt = 0.016; vy += W.g * dt; const nx = x + vx * dt, ny = y + vy * dt; if (this.L.solids.some((s) => blocks(s) && nx > s.x && nx < s.x + s.w && ny > s.y && ny < s.y + s.h)) { pts.push({ x: nx, y: ny }); break; } x = nx; y = ny; if (i % 3 === 0) pts.push({ x, y }); if (y > VH + 50) break; }
+    return pts;
+  }
   ebox(e) {
     if (e.k === 'drone') return { x: e.x - 22, y: e.y - 14, w: 44, h: 28 };
     if (e.k === 'turret') return { x: e.x - 18, y: e.y - 16, w: 36, h: 32 };
@@ -136,7 +159,7 @@ export class Engine {
     const want = I.focus && !p.dead;
     this.focusing = want;
     
-    let tsT = want ? 0.22 : 1;
+    let tsT = this.p.dodge > 0 ? 0.25 : want ? 0.3 : 1;
     if (this.kc > 0) { this.kc -= rdt; tsT = 0.12; this.zoom = lerp(this.zoom, 1.7, 0.1); } else this.zoom = lerp(this.zoom, want ? 1.12 : 1, 0.08);
     this.ts = lerp(this.ts, tsT, 0.25);
     const dt = rdt * this.ts;
@@ -194,11 +217,17 @@ export class Engine {
     if (p.dead) { p.dead += rdt; return; }
     p.inv = Math.max(0, p.inv - dt); p.shootT = Math.max(0, p.shootT - dt);
     const mv = (I.r - I.l);
-    const tv = mv * RUN; if (!p.hook) p.vx = lerp(p.vx, tv, p.on ? 0.3 : 0.14);
+    const tv = mv * RUN; if (!p.hook && !(p.dodge > 0 && !p.on)) p.vx = lerp(p.vx, tv, p.on ? 0.3 : 0.14);
     if (Math.abs(mv) > 0.1) p.run = true; else p.run = false;
     p.hookCd = Math.max(0, (p.hookCd || 0) - dt);
     if (I.hook) { I.hook = false; this.tryHook(); }
     if (I.smoke) { I.smoke = false; this.throwSmoke(); }
+    if (I.swap) { I.swap = false; this.swapWeapon(); }
+    if (I.melee) { I.melee = false; this.meleeHit(); }
+    if (I.dodge) { I.dodge = false; this.startDodge(mv); }
+    p.meleeCd = Math.max(0, p.meleeCd - dt); p.punchT = Math.max(0, p.punchT - dt);
+    this.focus = Math.min(this.st.focusMax, this.focus + rdt * (0.035 + 0.02 * this.st.slow));
+    if (p.dodge > 0) { p.dodge -= rdt; if ((p.on && p.dodge < 0.75 + 0.3 * this.st.slow) || p.dodge <= 0) { p.dodge = 0; this.fx('land'); } }
     const wasOn = p.on, vy0 = p.vy;
     if (p.hook) {
       const h = p.hook, dx = h.x - p.x, dy = (h.y + (h.top ? -4 : 70)) - p.y, d = Math.hypot(dx, dy); h.t += dt;
@@ -223,8 +252,9 @@ export class Engine {
     const w = this.toWorld(I.ax, I.ay);
     p.aim = Math.atan2(w.y - (p.y - 62), w.x - (p.x + 2 * p.face));
     if (Math.cos(p.aim) !== 0) p.face = Math.cos(p.aim) >= 0 ? 1 : -1; else if (mv) p.face = mv > 0 ? 1 : -1;
-    if (p.rel > 0) { p.rel -= dt; if (p.rel <= 0) { p.ammo = this.st.mag; this.snd(700, 0.08, 'square', 0.06); } }
-    if (I.reload && p.rel <= 0 && p.ammo < this.st.mag) { p.rel = this.st.reload; this.snd(260, 0.1, 'square', 0.06); }
+    const W = this.W0 = wstat(this.weps[p.wi], this.st);
+    if (p.rel > 0) { p.rel -= dt; if (p.rel <= 0) { p.ammo = W.mag; this.snd(700, 0.08, 'square', 0.06); } }
+    if (I.reload && p.rel <= 0 && p.ammo < W.mag) { p.rel = W.reload; this.snd(260, 0.1, 'square', 0.06); }
     I.reload = false;
     if (I.fire) { I.fire = false; this.shoot(); }
   }
@@ -235,15 +265,51 @@ export class Engine {
   }
   shoot() {
     const p = this.p; if (p.rel > 0 || p.dead || this.t < (p.nextShot || 0)) return;
-    p.nextShot = this.t + 0.3;
-    if (p.ammo <= 0) { p.rel = this.st.reload; return; }
+    const id = this.weps[p.wi], W = wstat(id, this.st);
+    p.nextShot = this.t + (p.dodge > 0 && id === 'tabanca' ? 0.12 : W.cool);
+    if (p.ammo <= 0) { p.rel = W.reload; return; }
     p.ammo--; this.stat.shots++; p.shootT = 0.1;
     const a = p.aim, m = this.muzzle(p, a), ox = m.x, oy = m.y;
-    this.bullets.push({ x: ox, y: oy, dx: Math.cos(a), dy: Math.sin(a), v: 1900, b: this.st.bounces, rico: 0, pierce: this.st.pierce, life: 3, trail: [{ x: ox, y: oy }], metal: 0 });
-    this.fx('shot'); this.flashes.push({ x: ox, y: oy, a, t: 0 });
-    this.parts.push({ x: p.x + 4 * p.face, y: p.y - 60, vx: -p.face * (80 + Math.random() * 60), vy: -220, life: 0.7, max: 1, col: '#e8c060', g: 1200, r: 2 });
-    
-    if (p.ammo <= 0) p.rel = this.st.reload;
+    this.bullets.push({ x: ox, y: oy, dx: Math.cos(a), dy: Math.sin(a), v: W.v, b: W.b, rico: 0, pierce: W.pierce, dmg: W.dmg, g: W.g || 0, arrow: id === 'yay', heavy: id === 'sniper', life: id === 'sniper' ? 1.2 : 3, trail: [{ x: ox, y: oy }], metal: 0 });
+    if (id === 'yay') { this.fx('whoosh'); }
+    else {
+      this.fx('shot'); if (id === 'sniper') { this.fx('boom'); this.shake = 10; p.vx -= Math.cos(a) * 160; }
+      this.flashes.push({ x: ox, y: oy, a, t: 0 });
+      this.parts.push({ x: p.x + 4 * p.face, y: p.y - 60, vx: -p.face * (80 + Math.random() * 60), vy: -220, life: 0.7, max: 1, col: '#e8c060', g: 1200, r: 2 });
+      for (const e of this.enemies) if (!e.dead && Math.hypot(e.x - p.x, e.y - p.y) < W.loud) { if (e.alert <= 0 && e.k !== 'turret') this.fx('spot'); e.alert = Math.max(e.alert, 2.5); }
+    }
+    if (p.ammo <= 0) p.rel = W.reload;
+  }
+  swapWeapon() {
+    const p = this.p; if (this.weps.length < 2 || p.dead) return;
+    p.bag[this.weps[p.wi]] = p.rel > 0 ? 0 : p.ammo;
+    p.wi = (p.wi + 1) % this.weps.length; const id = this.weps[p.wi], W = wstat(id, this.st);
+    p.ammo = p.bag[id]; p.rel = p.ammo <= 0 ? W.reload : 0; this.fx('reload');
+    this.cb.toast && this.cb.toast(WEAPONS[id].name);
+  }
+  meleeHit() {
+    const p = this.p; if (p.dead || p.meleeCd > 0 || p.hook) return;
+    p.meleeCd = 0.5 - 0.1 * this.st.fist; p.punchT = 0.22; this.fx('whoosh');
+    let best = null, bd = 1e9;
+    for (const e of this.enemies) { if (e.dead || e.k === 'drone' || e.k === 'turret') continue; const dx = e.x - p.x, dy = e.y - p.y; if (Math.abs(dx) < 95 && Math.abs(dy) < 80 && Math.abs(dx) < bd) { bd = Math.abs(dx); best = e; } }
+    if (!best) return;
+    p.face = best.x >= p.x ? 1 : -1; p.aim = p.face > 0 ? 0 : Math.PI;
+    this.fx('hit'); this.shake = 12; this.addParts(best.x - p.face * 10, best.y - 60, 12, '#ffffff', 300);
+    best.hit = 0.15; best.x += p.face * 26;
+    if (best.k === 'boss') {
+      if (best.shielded) { p.vx = -p.face * 420; p.vy = -260; this.cb.toast && this.cb.toast('Kalkan! Önce terminali vur'); return; }
+      best.hp -= 1 + this.st.fist; this.cb.toast && this.cb.toast('YUMRUK!'); if (best.hp <= 0) this.killEnemy(best, 0); return;
+    }
+    const behind = best.face === p.face;
+    this.killEnemy(best, 0); this.stat.coins += 10; this.kc = 0.45; this.kcTarget = { x: best.x, y: best.y - 40 };
+    this.cb.toast && this.cb.toast(behind ? 'SESSİZ ETKİSİZLEŞTİRME' : 'NAKAVT!');
+  }
+  startDodge(mv) {
+    const p = this.p; if (p.dead || p.hook || p.dodge > 0) return;
+    if (this.focus < 0.5) { this.cb.toast && this.cb.toast('Ağır çekim barı dolmadı'); return; }
+    this.focus -= 0.5; const dir = mv ? Math.sign(mv) : p.face;
+    p.dodge = 1.3 + 0.3 * this.st.slow; p.dodgeDir = dir; p.vx = dir * 720; p.vy = -460; p.on = false; p.coyote = 0;
+    this.fx('whoosh'); this.fx('heart'); this.flash = 0.25;
   }
   killEnemy(e, rico, fromBullet) {
     if (e.dead) return;
@@ -265,6 +331,7 @@ export class Engine {
   }
   updateBullets(dt) {
     for (const b of this.bullets) {
+      if (b.g) { const vx = b.dx * b.v, vy = b.dy * b.v + b.g * dt; b.v = Math.hypot(vx, vy); b.dx = vx / b.v; b.dy = vy / b.v; b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > 8) b.trail.shift(); }
       let rem = b.v * dt; b.life -= dt;
       for (let g = 0; g < 10 && rem > 0 && !b.dead; g++) {
         let best = null, bk = null;
@@ -279,6 +346,7 @@ export class Engine {
         if (!best) { b.x += b.dx * rem; b.y += b.dy * rem; break; }
         b.x += b.dx * best.t; b.y += b.dy * best.t; rem -= best.t; b.trail.push({ x: b.x, y: b.y });
         const { kind, obj } = bk;
+        if (kind === 'solid' && b.arrow && obj.t !== 'glass') { b.dead = true; this.stuck.push({ x: b.x, y: b.y, a: Math.atan2(b.dy, b.dx) }); if (this.stuck.length > 30) this.stuck.shift(); this.snd(180, 0.05, 'triangle', 0.08); continue; }
         if (kind === 'solid') {
           if (obj.t === 'glass') { obj.broken = true; for (let i = 0; i < 26; i++) this.parts.push({ x: obj.x + Math.random() * obj.w, y: obj.y + Math.random() * obj.h, vx: b.dx * (100 + Math.random() * 200) + (Math.random() - 0.5) * 120, vy: -Math.random() * 200, life: 0.9 + Math.random() * 0.6, max: 1, col: 'rgba(190,235,255,.9)', g: 1400, r: 2 + Math.random() * 3, shard: 1 }); this.fx('glass'); if (b.pierce > 0) { b.pierce--; b.x += b.dx * 2; b.y += b.dy * 2; continue; } b.dead = true; }
           else if (obj.t === 'crate') { this.addParts(b.x, b.y, 8, '#9a6b3a', 180); b.dead = true; this.snd(200, 0.05, 'square', 0.06); }
@@ -291,7 +359,7 @@ export class Engine {
           const e = obj;
           if (e.k === 'shield' && b.dx * e.face < 0 && ((best.nx !== 0) || true) && Math.abs(best.nx) > 0.5 && best.nx * e.face > 0) { b.rico++; b.dx = -b.dx; b.x += best.nx * 1; this.addParts(b.x, b.y, 8, '#cfe9ff', 240, 0); this.snd(1400, 0.08, 'triangle', 0.1); continue; }
           if (e.k === 'boss' && e.shielded) { b.dead = true; this.addParts(b.x, b.y, 10, '#cfe9ff', 260, 0); this.snd(1500, 0.06, 'triangle', 0.1); continue; }
-          const eb0 = this.ebox(e); if (e.k !== 'drone' && e.k !== 'turret' && b.y < eb0.y + (e.k === 'boss' ? 32 : 24)) { if (e.k === 'boss') e.hp -= this.st.dmg * 2; else e.hp = 0; this.cb.toast && this.cb.toast('KAFADAN!'); } else e.hp -= this.st.dmg; this.stat.hits++; this.addParts(b.x, b.y, 8, '#ffffff', 220); e.hit = 0.12;
+          const eb0 = this.ebox(e); if (e.k !== 'drone' && e.k !== 'turret' && b.y < eb0.y + (e.k === 'boss' ? 32 : 24)) { if (e.k === 'boss') e.hp -= (b.arrow ? 2 : b.dmg || this.st.dmg) * 2; else e.hp = 0; this.cb.toast && this.cb.toast('KAFADAN!'); } else e.hp -= e.k === 'boss' && b.arrow ? 2 : (b.dmg || this.st.dmg); this.stat.hits++; this.addParts(b.x, b.y, 8, '#ffffff', 220); e.hit = 0.12;
           if (e.hp <= 0) this.killEnemy(e, b.rico, true); else this.snd(300, 0.05, 'square', 0.08);
           if (b.pierce > 0 && e.k !== 'boss') { b.pierce--; b.ign = e; b.x += b.dx * 3; b.y += b.dy * 3; continue; }
           b.dead = true;
@@ -449,14 +517,26 @@ export class Engine {
     for (const e of this.enemies) if (e.dead && e.dead < 1.2 && e.k !== 'drone' && e.k !== 'turret') D.drawKO(c, e.x, e.y - 40 - Math.min(30, e.dead * 60), t, Math.max(0, 1 - e.dead / 1.2));
     for (const f of this.flashes) { c.save(); c.globalAlpha = 1 - f.t / 0.08; c.fillStyle = '#fff4c0'; c.beginPath(); c.arc(f.x, f.y, f.small ? 10 : 16, 0, 6.283); c.fill(); if (!f.small) { c.translate(f.x, f.y); c.rotate(f.a); c.beginPath(); c.moveTo(0, -6); c.lineTo(34, 0); c.lineTo(0, 6); c.fill(); } c.restore(); }
     // tahmin çizgisi
-    if (!p.dead && !this.over && (this.focusing || this.mouseAim || this.touchAim)) { const tr = this.trace(this.muzzle(p, p.aim).x, this.muzzle(p, p.aim).y, p.aim, this.st.bounces, this.focusing); c.strokeStyle = this.focusing ? 'rgba(255,230,120,.9)' : 'rgba(255,255,255,.28)'; c.lineWidth = this.focusing ? 2.5 : 1.5; c.setLineDash(this.focusing ? [] : [6, 8]); c.beginPath(); tr.pts.forEach((q, i) => (i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y))); c.stroke(); c.setLineDash([]); if (this.focusing && tr.hit) { c.fillStyle = '#ffe08a'; const q = tr.pts[tr.pts.length - 1]; c.beginPath(); c.arc(q.x, q.y, 5, 0, 6.283); c.fill(); } }
-    for (const b of this.bullets) { c.strokeStyle = '#fff6c0'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); const tr = b.trail; c.moveTo(tr[Math.max(0, tr.length - 3)].x, tr[Math.max(0, tr.length - 3)].y); c.lineTo(tr[tr.length - 1].x, tr[tr.length - 1].y); c.lineTo(b.x, b.y); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.arc(b.x, b.y, 4, 0, 6.283); c.fill(); }
+    const wid = this.weps[p.wi];
+    if (!p.dead && !this.over && wid === 'yay' && (this.focusing || this.mouseAim || this.touchAim)) { const m = this.muzzle(p, p.aim), pts = this.arc(m.x, m.y, p.aim); c.strokeStyle = 'rgba(255,230,160,.8)'; c.lineWidth = 2.5; c.setLineDash([4, 8]); c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y))); c.stroke(); c.setLineDash([]); }
+    else if (!p.dead && !this.over && wid === 'sniper' && (this.focusing || this.mouseAim || this.touchAim)) { const m = this.muzzle(p, p.aim), tr = this.trace(m.x, m.y, p.aim, 1, false); c.strokeStyle = 'rgba(255,40,60,.75)'; c.lineWidth = 2; c.beginPath(); tr.pts.forEach((q, i) => (i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y))); c.stroke(); const q = tr.pts[tr.pts.length - 1]; c.fillStyle = '#ff2840'; c.beginPath(); c.arc(q.x, q.y, 5, 0, 6.283); c.fill(); this.scopeAt = q; }
+    else if (!p.dead && !this.over && (this.focusing || this.mouseAim || this.touchAim)) { const tr = this.trace(this.muzzle(p, p.aim).x, this.muzzle(p, p.aim).y, p.aim, this.st.bounces, this.focusing); c.strokeStyle = this.focusing ? 'rgba(255,230,120,.9)' : 'rgba(255,255,255,.28)'; c.lineWidth = this.focusing ? 2.5 : 1.5; c.setLineDash(this.focusing ? [] : [6, 8]); c.beginPath(); tr.pts.forEach((q, i) => (i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y))); c.stroke(); c.setLineDash([]); if (this.focusing && tr.hit) { c.fillStyle = '#ffe08a'; const q = tr.pts[tr.pts.length - 1]; c.beginPath(); c.arc(q.x, q.y, 5, 0, 6.283); c.fill(); } }
+    for (const a of this.stuck) { c.save(); c.translate(a.x, a.y); c.rotate(a.a); c.strokeStyle = '#c9a46a'; c.lineWidth = 3; c.beginPath(); c.moveTo(-30, 0); c.lineTo(0, 0); c.stroke(); c.fillStyle = '#e0243a'; c.fillRect(-32, -4, 8, 8); c.restore(); }
+    for (const b of this.bullets) if (b.arrow) { c.save(); c.translate(b.x, b.y); c.rotate(Math.atan2(b.dy, b.dx)); c.strokeStyle = '#e8d2a0'; c.lineWidth = 3; c.beginPath(); c.moveTo(-34, 0); c.lineTo(4, 0); c.stroke(); c.fillStyle = '#dfe6f0'; c.beginPath(); c.moveTo(8, 0); c.lineTo(0, -4); c.lineTo(0, 4); c.fill(); c.fillStyle = '#e0243a'; c.fillRect(-36, -4, 8, 8); c.restore(); }
+    for (const b of this.bullets) if (b.heavy) { const g = c.createLinearGradient(b.x - b.dx * 420, b.y - b.dy * 420, b.x, b.y); g.addColorStop(0, 'rgba(255,240,200,0)'); g.addColorStop(1, 'rgba(255,240,200,.95)'); c.strokeStyle = g; c.lineWidth = 5; c.beginPath(); c.moveTo(b.x - b.dx * 420, b.y - b.dy * 420); c.lineTo(b.x, b.y); c.stroke(); }
+    for (const b of this.bullets) if (!b.arrow) { c.strokeStyle = '#fff6c0'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); const tr = b.trail; c.moveTo(tr[Math.max(0, tr.length - 3)].x, tr[Math.max(0, tr.length - 3)].y); c.lineTo(tr[tr.length - 1].x, tr[tr.length - 1].y); c.lineTo(b.x, b.y); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.arc(b.x, b.y, 4, 0, 6.283); c.fill(); }
     for (const b of this.eb) { c.fillStyle = '#ff4056'; c.beginPath(); c.arc(b.x, b.y, 6, 0, 6.283); c.fill(); }
     for (const q of this.parts) { c.globalAlpha = clamp(q.life * 2, 0, 1); c.fillStyle = q.col; if (q.shard) { c.fillRect(q.x, q.y, q.r * 1.6, q.r * 0.7); } else { c.beginPath(); c.arc(q.x, q.y, q.r, 0, 6.283); c.fill(); } } c.globalAlpha = 1;
     for (const k of this.clouds) D.drawSmoke(c, k, t);
     for (const r of this.rings) { const k = r.t / r.max; c.strokeStyle = `rgba(255,190,90,${1 - k})`; c.lineWidth = 8 * (1 - k); c.beginPath(); c.arc(r.x, r.y, r.r * k, 0, 6.283); c.stroke(); c.fillStyle = `rgba(255,220,150,${0.4 * (1 - k)})`; c.fill(); }
     c.restore();
     if (this.def.dark) this.drawDark(c, s);
+    if (this.scopeAt && this.focusing && this.weps[p.wi] === 'sniper') { const X = this.in.ax, Y = this.in.ay, R = H * 0.2, Z = 2.4, cx2 = W * 0.2, cy2 = H * 0.45;
+      const sw = Math.max(8, Math.round(2 * R / Z)); if (!this.scv || this.scv.width !== sw) { this.scv = document.createElement('canvas'); this.scv.width = this.scv.height = sw; } const sc = this.scv.getContext('2d'); sc.fillStyle = '#000'; sc.fillRect(0, 0, sw, sw); try { sc.drawImage(this.cv, X - sw / 2, Y - sw / 2, sw, sw, 0, 0, sw, sw); } catch (e) {}
+      c.save(); c.beginPath(); c.arc(cx2, cy2, R, 0, 6.283); c.clip(); c.drawImage(this.scv, cx2 - R, cy2 - R, 2 * R, 2 * R); c.strokeStyle = 'rgba(255,40,60,.9)'; c.lineWidth = 2; c.beginPath(); c.moveTo(cx2 - R, cy2); c.lineTo(cx2 + R, cy2); c.moveTo(cx2, cy2 - R); c.lineTo(cx2, cy2 + R); c.stroke(); c.restore();
+      c.strokeStyle = '#111'; c.lineWidth = 10; c.beginPath(); c.arc(cx2, cy2, R, 0, 6.283); c.stroke(); }
+    this.scopeAt = null;
+    if (p.dodge > 0) { const g = c.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, W * 0.7); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(60,30,10,.55)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
     if (this.def.rain) this.drawRain(c);
     if (this.light > 0) { c.fillStyle = `rgba(220,230,255,${this.light * 0.45})`; c.fillRect(0, 0, W, H); }
     if (this.alarm > 0) { c.fillStyle = `rgba(255,30,60,${0.12 + 0.1 * Math.sin(this.t * 12)})`; c.fillRect(0, 0, W, H); }
@@ -495,7 +575,17 @@ export class Engine {
 
   drawPlayer(c, t) {
     const p = this.p; if (p.inv > 0 && Math.floor(p.inv * 14) % 2) return;
-    D.drawPerson(c, { x: p.x, y: p.y, face: p.face, run: p.run && p.on, air: !p.on, aim: p.aim, t, kind: 'agent', dead: p.dead, shootT: p.shootT, scale: 1 });
+    const id = this.weps ? this.weps[p.wi] : 'tabanca', punch = p.punchT > 0;
+    c.save();
+    if (p.dodge > 0 && !p.on && !p.dead) { c.translate(p.x, p.y - 40); c.rotate(-p.dodgeDir * 1.25); c.translate(-p.x, -(p.y - 40)); for (let k = 1; k <= 3; k++) { c.globalAlpha = 0.12 * (4 - k); D.drawPerson(c, { x: p.x - p.vx * 0.02 * k, y: p.y - p.vy * 0.02 * k, face: p.face, air: true, aim: p.aim, t, kind: 'agent', gun: id === 'tabanca', scale: 1 }); } c.globalAlpha = 1; }
+    D.drawPerson(c, { x: p.x, y: p.y, face: p.face, run: p.run && p.on, air: !p.on, aim: punch ? (p.face > 0 ? 0 : Math.PI) : p.aim, t, kind: 'agent', dead: p.dead, shootT: punch ? 0 : p.shootT, gun: !punch && id === 'tabanca', scale: 1 });
+    if (!punch && !p.dead && id !== 'tabanca') {
+      c.translate(p.x + 2 * p.face, p.y - 62); c.rotate(p.aim); const r = p.shootT > 0 ? -5 : 0;
+      if (id === 'sniper') { c.fillStyle = '#1c2028'; c.strokeStyle = '#0b0c10'; c.lineWidth = 2; c.fillRect(2 + r, -5, 30, 10); c.strokeRect(2 + r, -5, 30, 10); c.fillRect(32 + r, -2.5, 46, 5); c.fillStyle = '#3a4150'; c.fillRect(10 + r, -13, 20, 7); c.fillStyle = '#7cc8ff'; c.fillRect(28 + r, -12, 3, 5); }
+      else { const pull = p.rel > 0 ? 0 : 1; c.strokeStyle = '#6b4a2a'; c.lineWidth = 4; c.beginPath(); c.arc(16, 0, 26, -1.2, 1.2); c.stroke(); c.strokeStyle = '#ddd'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(16 + Math.cos(-1.2) * 26, Math.sin(-1.2) * 26); c.lineTo(16 - 8 * pull, 0); c.lineTo(16 + Math.cos(1.2) * 26, Math.sin(1.2) * 26); c.stroke(); if (pull) { c.strokeStyle = '#e8d2a0'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(8, 0); c.lineTo(46, 0); c.stroke(); } }
+    }
+    c.restore();
+    if (punch) { const k = p.punchT / 0.22; c.strokeStyle = `rgba(255,255,255,${k})`; c.lineWidth = 4; c.beginPath(); c.arc(p.x + p.face * 40, p.y - 62, 18 + (1 - k) * 20, 0, 6.283); c.stroke(); }
   }
   drawEnemy(c, e, t) {
     const dead = e.dead; if (dead > 1.2) return;
@@ -517,5 +607,5 @@ export class Engine {
     if ((e.k === 'boss' || e.k === 'turret') && !dead) { const mx = e.k === 'boss' ? this.def.bossHp || 12 : 3, bw = 70; c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(e.x - bw / 2, e.y - (e.k === 'boss' ? 130 : 36), bw, 6); c.fillStyle = '#ff4056'; c.fillRect(e.x - bw / 2, e.y - (e.k === 'boss' ? 130 : 36), bw * Math.max(0, e.hp) / mx, 6); }
     c.restore();
   }
-  hud() { const p = this.p || {}, st = this.st || {}; return p.hp == null ? null : { hp: p.hp, maxHp: st.hp, ammo: p.ammo, mag: st.mag, rel: p.rel > 0, kills: this.stat.kills, total: this.total, locked: !this.lockedOpen(), coins: this.stat.coins, alarm: this.alarm > 0, seen: this.seen, smoke: this.smokeLeft, hook: st.hook ? (p.hookCd > 0 ? 0 : 1) : -1, host: this.host ? (this.host.free ? 2 : 1) : 0 }; }
+  hud() { const p = this.p || {}, st = this.st || {}; return p.hp == null ? null : { hp: p.hp, maxHp: st.hp, ammo: p.ammo, rel: p.rel > 0, kills: this.stat.kills, total: this.total, locked: !this.lockedOpen(), coins: this.stat.coins, alarm: this.alarm > 0, seen: this.seen, smoke: this.smokeLeft, w: this.weps ? this.weps[p.wi] : 'tabanca', nw: this.weps ? this.weps.length : 1, focus: Math.round((this.focus || 0) * 20) / 20, mag: this.W0 ? this.W0.mag : st.mag, hook: st.hook ? (p.hookCd > 0 ? 0 : 1) : -1, host: this.host ? (this.host.free ? 2 : 1) : 0 }; }
 }

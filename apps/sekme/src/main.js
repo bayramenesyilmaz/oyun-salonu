@@ -1,5 +1,5 @@
 import './style.css';
-import { Engine, UPGRADES, stats } from './game/engine.js';
+import { Engine, UPGRADES, stats, WEAPONS } from './game/engine.js';
 import { MISSIONS } from './game/missions.js';
 import { drawPerson, drawSymbol } from './game/draw.js';
 import { FX, unlock, suspend, rain, setSound } from './game/sfx.js';
@@ -14,8 +14,8 @@ setSound(save.sfx);
 
 const CINE_BEFORE = { 0: 'intro', 2: 'capture', 3: 'tower', 4: 'dark', 5: 'storm' };
 const CINE_NAMES = [['intro', 'Gözde'], ['capture', 'Rehine'], ['tower', 'Kule'], ['dark', 'Karanlık'], ['storm', 'Fırtına'], ['ending', 'Köstebek']];
-const WHO = { arda: ['ARDA', '#7ee0a0'], demir: ['DEMİR', '#ffd27a'], golge: ['GÖLGE', '#ff5a6a'], agent: ['SEKME', '#9fd0ff'] };
-const ICON = { bounce: '↯', mag: '▮▮', reload: '⟳', hp: '♥', dmg: '✸', pierce: '➶', hook: '⚓', smoke: '☁' };
+const WHO = { elif: ['ELİF', '#ff9ec4'], arda: ['ARDA', '#7ee0a0'], demir: ['DEMİR', '#ffd27a'], golge: ['GÖLGE', '#ff5a6a'], agent: ['SEKME', '#9fd0ff'] };
+const ICON = { bounce: '↯', mag: '▮▮', reload: '⟳', hp: '♥', dmg: '✸', pierce: '➶', hook: '⚓', smoke: '☁', yay: '🏹', sniper: '🎯', fist: '👊', slow: '⏱' };
 
 const app = document.getElementById('app');
 app.innerHTML = '<canvas id="cv"></canvas><canvas id="cc"></canvas><div id="ui"></div>';
@@ -118,12 +118,12 @@ function startMission(i, fromMap) {
 }
 function brief(i) {
   const m = MISSIONS[i]; mi = i;
-  if (m.unlock && !save.up[m.unlock]) { save.up[m.unlock] = 1; store(); }
+  for (const u of [].concat(m.unlock || [])) if (!save.up[u]) { save.up[u] = 1; store(); }
   bgLoop(true); cv.style.display = 'none'; cc.style.display = '';
   const st = stats(save.up);
   h(`<div class="brief"><small>GÖREV ${m.id}</small><h2>${m.name}</h2><em>${m.place}</em><p>${m.goal}</p>
     <ul><li>★ Görevi bitir</li><li>★ ${m.needRico || 2} sekme vuruşu</li><li>★ ${m.starRule === 'nodmg' ? 'Hiç hasar alma' : 'Kameralara görünme'}</li></ul>
-    <div class="kit">Can ${st.hp} · Şarjör ${st.mag}${st.hook ? ' · ⚓ Kanca' : ''}${st.smoke ? ' · ☁ Duman ×' + st.smoke : ''}</div>
+    <div class="kit">Silahlar: ${(m.weapons || ['tabanca']).filter((w) => w === 'tabanca' || st[w]).map((w) => WEAPONS[w].icon + ' ' + WEAPONS[w].name).join(' · ')} · 👊 Yumruk${st.hook ? ' · ⚓ Kanca' : ''}${st.smoke ? ' · ☁ Duman ×' + st.smoke : ''}</div>
     <div class="row"><button class="gearb">Ekipman ◉ ${save.coins}</button><button class="big go">GÖREVE BAŞLA</button></div>
     <button class="back2">‹ Görevler</button></div>`);
   tap('.go', () => play(i)); tap('.gearb', () => gear(() => brief(i))); tap('.back2', mapScr);
@@ -133,9 +133,10 @@ function play(i) {
   const m = MISSIONS[i]; mi = i;
   h(`<div class="hud"><div class="hl"><span class="hp"></span><span class="am"></span></div><div class="hc"><span class="kc"></span><span class="al">ALARM</span></div><div class="hr"><span class="coin cn"></span><button class="pz">II</button></div></div>
     <div class="toast"></div><div class="radio"><canvas width="96" height="96"></canvas><div><b></b><p></p></div></div>
-    <div class="stick"><i></i></div>
-    <div class="btns"><button class="b-hook">⚓</button><button class="b-smoke">☁<small></small></button><button class="b-rel">R</button><button class="b-jump">ZIPLA</button></div>
-    <div class="aimhint">Sağ tarafta sürükle → bırak: ateş</div>`);
+    <div class="mv"><button class="b-l">◀</button><button class="b-r">▶</button></div>
+    <div class="gad"><button class="b-hook">⚓</button><button class="b-smoke">☁<small></small></button></div>
+    <div class="btns"><button class="b-swap"><span></span><small></small></button><button class="b-slow">ODAK<u><s></s></u></button><button class="b-melee">👊</button><button class="b-rel">R</button><button class="b-jump">ZIPLA</button></div>
+    <div class="aimhint">Hedefe dokun: ateş · Basılı tut: ağır çekim nişan</div>`);
   const e = engine(); e.sfx = save.sfx; e.resize(); e.load(m, save); e.paused = false; hudKey = '';
   rain(m.rain && save.sfx ? 0.5 : 0);
   bindControls(e);
@@ -148,7 +149,9 @@ function stopPlay() { cancelAnimationFrame(raf); if (unbind) unbind(); unbind = 
 function hud(e) {
   const d = e.hud(); if (!d) return; const k = JSON.stringify(d); if (k === hudKey) return; hudKey = k;
   $('.hp').innerHTML = '♥'.repeat(Math.max(0, d.hp)) + '<s>' + '♥'.repeat(Math.max(0, d.maxHp - d.hp)) + '</s>';
-  $('.am').textContent = d.rel ? 'DOLDURULUYOR…' : '▮'.repeat(d.ammo) + '▯'.repeat(Math.max(0, d.mag - d.ammo));
+  $('.am').textContent = (WEAPONS[d.w] ? WEAPONS[d.w].icon + ' ' : '') + (d.rel ? 'DOLDURULUYOR…' : '▮'.repeat(d.ammo) + '▯'.repeat(Math.max(0, d.mag - d.ammo)));
+  const sw = $('.b-swap'); sw.style.display = d.nw > 1 ? '' : 'none'; sw.querySelector('span').textContent = WEAPONS[d.w] ? WEAPONS[d.w].icon : '';
+  const sl = $('.b-slow'); sl.querySelector('s').style.width = Math.round(d.focus * 100) + '%'; sl.classList.toggle('cd', d.focus < 0.5);
   $('.kc').textContent = `☠ ${d.kills}/${d.total}${d.locked ? ' · 🔒' : ' · ÇIKIŞ AÇIK'}${d.host === 1 ? ' · ARDA' : d.host === 2 ? ' · ARDA ✓' : ''}`;
   $('.al').classList.toggle('on', d.alarm);
   $('.cn').textContent = '◉ ' + d.coins;
@@ -158,35 +161,34 @@ function hud(e) {
 let unbind = null;
 function bindControls(e) {
   if (unbind) unbind();
-  const I = e.in, st = $('.stick'), knob = st.querySelector('i');
-  let stick = null, aimId = null, aimStart = null;
-  const px = (ev) => { const r = cv.getBoundingClientRect(); return { rx: ev.clientX - r.left, ry: ev.clientY - r.top, w: r.width, h: r.height, x: (ev.clientX - r.left) * cv.width / r.width, y: (ev.clientY - r.top) * cv.height / r.height }; };
-  const setAim = (q) => { const dx = aimStart.x - q.rx, dy = aimStart.y - q.ry, L = Math.hypot(dx, dy), s = e.view(), pxp = e.W / 2 + (e.p.x + 2 * e.p.face - e.cx) * s, pyp = e.H / 2 + ((e.p.y - 62) - (e.cy0 || 360)) * s; e.aimOk = L >= 18; if (e.aimOk) { I.ax = pxp + dx / L * 400; I.ay = pyp + dy / L * 400; } };
+  const I = e.in;
+  let aimId = null, holdT = 0;
+  const px = (ev) => { const r = cv.getBoundingClientRect(); return { x: (ev.clientX - r.left) * cv.width / r.width, y: (ev.clientY - r.top) * cv.height / r.height }; };
+  const setAim = (q) => { I.ax = q.x; I.ay = q.y; };
   const pd = (ev) => {
     const q = px(ev);
-    if (ev.pointerType === 'mouse') { e.mouseAim = true; I.ax = q.x; I.ay = q.y; if (ev.button === 0) I.fire = true; else if (ev.button === 2) I.focus = true; return; }
+    if (ev.pointerType === 'mouse') { e.mouseAim = true; setAim(q); if (ev.button === 0) I.fire = true; else if (ev.button === 2) I.focus = true; return; }
+    if (aimId != null) return;
     try { cv.setPointerCapture(ev.pointerId); } catch { /* yok */ }
-    if (q.rx < q.w * 0.42 && !stick) { stick = { id: ev.pointerId, x: q.rx, y: q.ry }; st.style.left = q.rx - 60 + 'px'; st.style.top = q.ry - 60 + 'px'; st.classList.add('on'); knob.style.transform = ''; }
-    else if (aimId == null) { aimId = ev.pointerId; aimStart = { x: q.rx, y: q.ry }; I.focus = true; e.touchAim = true; setAim(q); }
+    aimId = ev.pointerId; setAim(q); e.touchAim = true;
+    clearTimeout(holdT); holdT = setTimeout(() => { if (aimId != null) I.focus = true; }, 200);
   };
-  const pm = (ev) => {
-    const q = px(ev);
-    if (ev.pointerType === 'mouse') { e.mouseAim = true; I.ax = q.x; I.ay = q.y; return; }
-    if (stick && ev.pointerId === stick.id) {
-      const dx = Math.max(-50, Math.min(50, q.rx - stick.x)), dy = Math.max(-50, Math.min(50, q.ry - stick.y)); knob.style.transform = `translate(${dx}px,${dy}px)`;
-      I.l = dx < -12 ? 1 : 0; I.r = dx > 12 ? 1 : 0;
-      if (dy < -36 && !stick.j) { stick.j = true; I.jump = true; I.jumpHeld = true; } else if (dy > -20 && stick.j) { stick.j = false; I.jumpHeld = false; }
-    } else if (ev.pointerId === aimId) setAim(q);
-  };
+  const pm = (ev) => { const q = px(ev); if (ev.pointerType === 'mouse') { e.mouseAim = true; setAim(q); return; } if (ev.pointerId === aimId) setAim(q); };
   const pu = (ev) => {
     if (ev.pointerType === 'mouse') { if (ev.button === 2) I.focus = false; return; }
-    if (stick && ev.pointerId === stick.id) { stick = null; I.l = I.r = 0; I.jumpHeld = false; st.classList.remove('on'); }
-    else if (ev.pointerId === aimId) { aimId = null; I.focus = false; e.touchAim = false; if (e.aimOk) I.fire = true; e.aimOk = false; }
+    if (ev.pointerId !== aimId) return;
+    aimId = null; clearTimeout(holdT); I.focus = false; e.touchAim = false;
+    if (ev.type === 'pointerup') { setAim(px(ev)); e.p.aim = Math.atan2(e.toWorld(I.ax, I.ay).y - (e.p.y - 62), e.toWorld(I.ax, I.ay).x - (e.p.x + 2 * e.p.face)); I.fire = true; }
   };
-  const kd = (ev) => { const k = ev.code; if (k === 'KeyA' || k === 'ArrowLeft') I.l = 1; else if (k === 'KeyD' || k === 'ArrowRight') I.r = 1; else if (k === 'Space' || k === 'KeyW' || k === 'ArrowUp') { if (!I.jumpHeld) I.jump = true; I.jumpHeld = true; ev.preventDefault(); } else if (k === 'ShiftLeft' || k === 'KeyQ') I.focus = true; else if (k === 'KeyR') I.reload = true; else if (k === 'KeyE') I.hook = true; else if (k === 'KeyF') I.smoke = true; else if (k === 'Escape') { e.paused = true; showPause(); } };
+  const kd = (ev) => { const k = ev.code; if (k === 'KeyA' || k === 'ArrowLeft') I.l = 1; else if (k === 'KeyD' || k === 'ArrowRight') I.r = 1; else if (k === 'Space' || k === 'KeyW' || k === 'ArrowUp') { if (!I.jumpHeld) I.jump = true; I.jumpHeld = true; ev.preventDefault(); } else if (k === 'ShiftLeft' || k === 'KeyQ') I.focus = true; else if (k === 'KeyR') I.reload = true; else if (k === 'KeyE') I.hook = true; else if (k === 'KeyF') I.smoke = true; else if (k === 'KeyX') I.swap = true; else if (k === 'KeyC') I.melee = true; else if (k === 'KeyV') I.dodge = true; else if (k === 'Escape') { e.paused = true; showPause(); } };
   const ku = (ev) => { const k = ev.code; if (k === 'KeyA' || k === 'ArrowLeft') I.l = 0; else if (k === 'KeyD' || k === 'ArrowRight') I.r = 0; else if (k === 'Space' || k === 'KeyW' || k === 'ArrowUp') I.jumpHeld = false; else if (k === 'ShiftLeft' || k === 'KeyQ') I.focus = false; };
   const btn = (sel, down, up) => { const b = $(sel); b.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); ev.preventDefault(); down(); }); if (up) { b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); } };
   btn('.b-jump', () => { I.jump = true; I.jumpHeld = true; }, () => { I.jumpHeld = false; });
+  btn('.b-l', () => { I.l = 1; }, () => { I.l = 0; });
+  btn('.b-r', () => { I.r = 1; }, () => { I.r = 0; });
+  btn('.b-swap', () => { I.swap = true; });
+  btn('.b-melee', () => { I.melee = true; });
+  btn('.b-slow', () => { I.dodge = true; });
   btn('.b-rel', () => { I.reload = true; });
   btn('.b-hook', () => { I.hook = true; });
   btn('.b-smoke', () => { I.smoke = true; });
