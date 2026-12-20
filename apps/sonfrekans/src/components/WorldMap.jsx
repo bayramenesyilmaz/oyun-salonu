@@ -1,7 +1,7 @@
 // Taktik radar haritası: SVG kara şekilleri + rota + titreyen sinyal halkası
 import React, { memo, useEffect, useMemo, useState } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
-import Svg, { Path, Rect, Circle, Polyline, G, Polygon, Line } from 'react-native-svg';
+import Svg, { Path, Rect, Circle, Polyline, G, Polygon, Line, Defs, LinearGradient, Stop } from 'react-native-svg';
 import Animated, { useSharedValue, useAnimatedProps, withRepeat, withTiming, Easing } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { LAND_PATH } from '../data/worldPath';
@@ -42,6 +42,7 @@ export default function WorldMap({ s, pos, onZoomText }) {
   const [zi, setZi] = useState(2);
   const [off, setOff] = useState({ x: 0, y: 0 });
   const [pinch0, setPinch0] = useState(null);
+  const [tilt, setTilt] = useState(true);
   const span = ZOOMS[zi], k = span / size.w, vh = span * (size.h / size.w);
   const me = toXY(pos.lat, pos.lon);
   const cx = me.x + off.x, cy = me.y + off.y;
@@ -69,7 +70,8 @@ export default function WorldMap({ s, pos, onZoomText }) {
 
   return (
     <GestureDetector gesture={g}>
-      <View style={st.wrap} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+      <View style={st.wrap}>
+        <View style={tilt ? st.tilt : st.flat} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
         <Svg width="100%" height="100%" viewBox={vb} preserveAspectRatio="xMidYMid slice">
           <Rect x={-360} y={-90} width={1080} height={360} fill="#05090d" />
           <Grid step={span > 60 ? 15 : span > 15 ? 5 : 1} sw={k * 0.6} />
@@ -86,7 +88,16 @@ export default function WorldMap({ s, pos, onZoomText }) {
             <Polygon points="0,-13 8,9 0,4 -8,9" fill="#e9fbff" stroke="#0a2a33" strokeWidth={1.5} />
           </G>
         </Svg>
+        </View>
+        {tilt && (
+          <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
+            <Defs><LinearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#05090d" stopOpacity="1" /><Stop offset="0.28" stopColor="#05090d" stopOpacity="0.85" /><Stop offset="0.5" stopColor="#05090d" stopOpacity="0" /></LinearGradient></Defs>
+            <Rect x="0" y="0" width="100%" height="100%" fill="url(#sky)" />
+          </Svg>
+        )}
+        {tilt && <View pointerEvents="none" style={st.beacon} />}
         <View style={st.zoom} pointerEvents="box-none">
+          <Text style={[st.zb, { fontSize: 12 }]} onPress={() => setTilt(!tilt)}>{tilt ? '2D' : '3D'}</Text>
           <Text style={st.zb} onPress={() => setZi(Math.max(0, zi - 1))}>＋</Text>
           <Text style={st.zb} onPress={() => setZi(Math.min(ZOOMS.length - 1, zi + 1))}>－</Text>
           {(off.x !== 0 || off.y !== 0) && <Text style={st.zb} onPress={() => setOff({ x: 0, y: 0 })}>◎</Text>}
@@ -100,6 +111,9 @@ export default function WorldMap({ s, pos, onZoomText }) {
 
 const st = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: '#05090d', overflow: 'hidden' },
+  flat: { ...StyleSheet.absoluteFillObject },
+  tilt: { position: 'absolute', left: '-45%', right: '-45%', top: '-30%', bottom: '-30%', transform: [{ perspective: 700 }, { rotateX: '58deg' }] },
+  beacon: { position: 'absolute', left: '50%', top: '50%', width: 2, height: 46, marginLeft: -1, marginTop: -46, backgroundColor: 'rgba(127,227,255,0.55)' },
   zoom: { position: 'absolute', right: 10, top: 10, gap: 8 },
   zb: { width: 38, height: 38, lineHeight: 36, textAlign: 'center', color: '#bfeee0', fontSize: 20, backgroundColor: 'rgba(8,20,18,0.85)', borderRadius: 19, borderWidth: 1, borderColor: '#1f4a3e', overflow: 'hidden' },
   scale: { position: 'absolute', left: 10, bottom: 8, color: '#3f8c74', fontSize: 11, fontFamily: 'monospace' },

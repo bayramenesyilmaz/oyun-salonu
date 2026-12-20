@@ -28,7 +28,10 @@ jobs:
       - name: Oyun mantığı testi
         run: node tools/sim.mjs
       - name: Android projesi oluştur
-        run: npx expo prebuild -p android --no-install
+        run: |
+          npx expo prebuild -p android --no-install
+          sed -i 's/android.enableMinifyInReleaseBuilds=true/android.enableMinifyInReleaseBuilds=false/' android/gradle.properties
+          grep enableMinify android/gradle.properties
       - name: APK derle
         working-directory: apps/sonfrekans/android
         run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a

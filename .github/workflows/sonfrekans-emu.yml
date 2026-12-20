@@ -24,7 +24,10 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - run: npm ci
-      - run: npx expo prebuild -p android --no-install
+      - run: |
+          npx expo prebuild -p android --no-install
+          sed -i 's/android.enableMinifyInReleaseBuilds=true/android.enableMinifyInReleaseBuilds=false/' android/gradle.properties
+          grep enableMinify android/gradle.properties
       - name: APK (x86_64)
         working-directory: apps/sonfrekans/android
         run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
@@ -36,17 +39,7 @@ jobs:
           target: google_apis
           disable-animations: true
           working-directory: apps/sonfrekans
-          script: |
-            adb install -r android/app/build/outputs/apk/release/app-release.apk
-            adb logcat -c
-            adb shell am start -n com.bayram.sonfrekans/.MainActivity
-            sleep 30
-            adb exec-out screencap -p > shot1.png
-            adb shell input tap 540 1700 || true
-            sleep 5
-            adb exec-out screencap -p > shot2.png
-            adb logcat -d > logcat.txt
-            adb logcat -d -b crash > crash.txt || true
+          script: bash tools/emu-test.sh
       - name: Kayıtları yayınla
         if: always()
         env:
@@ -54,4 +47,4 @@ jobs:
         run: |
           grep -E "FATAL|AndroidRuntime|ReactNativeJS|ReactNative|Exception|Error|sonfrekans" logcat.txt | tail -400 > hatalar.txt || true
           gh release delete sonfrekans-log -y --cleanup-tag || true
-          gh release create sonfrekans-log hatalar.txt crash.txt shot1.png shot2.png --prerelease --title "emülatör kaydı" --notes "test"
+          gh release create sonfrekans-log hatalar.txt crash.txt shot1.png shot2.png shot3.png --prerelease --title "emülatör kaydı" --notes "test"
