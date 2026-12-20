@@ -1,0 +1,52 @@
+// Basit çeviri: anahtar → { tr, en }
+const S = {
+  day: { tr: 'Gün', en: 'Day' },
+  dist: { tr: 'Mesafe', en: 'Distance' },
+  signal: { tr: 'Sinyal', en: 'Signal' },
+  water: { tr: 'Su', en: 'Water' },
+  food: { tr: 'Yiyecek', en: 'Food' },
+  fuel: { tr: 'Yakıt', en: 'Fuel' },
+  hp: { tr: 'Can', en: 'Health' },
+  go: { tr: 'YOLA ÇIK', en: 'TRAVEL' },
+  rest: { tr: 'Dinlen', en: 'Rest' },
+  search: { tr: 'Ara', en: 'Search' },
+  toSignal: { tr: 'Sinyale dön', en: 'Face signal' },
+  tabVehicle: { tr: 'Araç', en: 'Vehicle' },
+  tabInv: { tr: 'Envanter', en: 'Inventory' },
+  tabRadio: { tr: 'Radyo', en: 'Radio' },
+  tabMap: { tr: 'Harita', en: 'Map' },
+  clear: { tr: 'Açık', en: 'Clear' }, cloud: { tr: 'Bulutlu', en: 'Cloudy' }, rain: { tr: 'Yağmur', en: 'Rain' },
+  storm: { tr: 'Fırtına', en: 'Storm' }, snow: { tr: 'Kar', en: 'Snow' }, fog: { tr: 'Sis', en: 'Fog' },
+  foot: { tr: 'Yaya', en: 'On foot' }, car: { tr: 'Araba', en: 'Car' }, raft: { tr: 'Sal', en: 'Raft' }, boat: { tr: 'Motorlu tekne', en: 'Motorboat' },
+  emergency: { tr: 'Acil Durum Sinyali Gönder', en: 'Send Emergency Signal' },
+  emergencySub: { tr: 'Reklam izle → +20 yakıt, +8 su, +8 yiyecek', en: 'Watch ad → +20 fuel, +8 water, +8 food' },
+  clearFreq: { tr: 'Frekansı Temizle', en: 'Clear the Frequency' },
+  clearFreqSub: { tr: 'Reklam izle → 3 gün net yön ve mesafe', en: 'Watch ad → exact bearing & distance for 3 days' },
+  fast: { tr: 'Hızlı Yolculuk', en: 'Fast Travel' },
+  fastSub: { tr: 'Reklam izle → 2 gün erzaksız yol al', en: 'Watch ad → travel 2 days, no supplies used' },
+  ok: { tr: 'Devam', en: 'Continue' },
+  medkit: { tr: 'İlk yardım çantası', en: 'Medkit' }, tools: { tr: 'Alet çantası', en: 'Toolkit' }, map: { tr: 'Deniz haritası', en: 'Sea chart' },
+  use: { tr: 'Kullan', en: 'Use' },
+  clues: { tr: 'İpuçları', en: 'Clues' },
+  diary: { tr: 'Yol günlüğü', en: 'Travel log' },
+  newGame: { tr: 'YENİ YOLCULUK', en: 'NEW JOURNEY' },
+  cont: { tr: 'DEVAM ET', en: 'CONTINUE' },
+  pickStart: { tr: 'Nerede uyandın?', en: 'Where did you wake up?' },
+  won: { tr: 'ELA\'YI BULDUN', en: 'YOU FOUND ELA' },
+  dead: { tr: 'YOLCULUK BİTTİ', en: 'JOURNEY OVER' },
+  coastMsg: { tr: 'Kara bitti, önünde deniz var.', en: 'Land ends here, sea ahead.' },
+  shoreMsg: { tr: 'Karaya çıktın! Tekneyi geride bırakıp yaya devam ediyorsun.', en: 'Landfall! You leave the boat and continue on foot.' },
+  nofuelMsg: { tr: 'Yakıt bitti!', en: 'Out of fuel!' },
+  inlandMsg: { tr: 'Bu yönde deniz yok. Tekneyle karaya çıkamazsın.', en: 'No water that way. A boat can\'t go inland.' },
+  estimated: { tr: 'tahmini', en: 'estimated' },
+  exact: { tr: 'NET', en: 'EXACT' },
+  noise: { tr: 'cızırtı', en: 'static' },
+  cantSwitch: { tr: 'Burada bu araca geçemezsin.', en: 'You can\'t use that here.' },
+  lost: { tr: 'Kayıp', en: 'Lost' },
+};
+let LANG = 'tr';
+try { const loc = Intl.DateTimeFormat().resolvedOptions().locale || 'tr'; LANG = loc.toLowerCase().startsWith('tr') ? 'tr' : 'en'; } catch { /* varsayılan */ }
+export const getLang = () => LANG;
+export const setLang = (l) => { LANG = l === 'en' ? 'en' : 'tr'; };
+export const t = (k) => (S[k] ? S[k][LANG] : k);
+export const tx = (obj) => (obj ? obj[LANG] || obj.tr : '');

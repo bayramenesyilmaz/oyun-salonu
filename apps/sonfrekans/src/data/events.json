@@ -1,0 +1,927 @@
+{
+ "events": [
+  {
+   "id": "wolves",
+   "terrain": "land",
+   "weight": 3,
+   "icon": "🐺",
+   "title": {
+    "tr": "Kurt sürüsü",
+    "en": "Wolf pack"
+   },
+   "text": {
+    "tr": "Karanlıkta parlayan gözler. Bir sürü kurt aracını çevreliyor, açlar.",
+    "en": "Eyes glowing in the dark. A hungry pack circles you."
+   },
+   "choices": [
+    {
+     "label": {
+      "tr": "Yiyecek at, oyala",
+      "en": "Throw food, distract them"
+     },
+     "need": {
+      "food": 3
+     },
+     "outcomes": [
+      {
+       "chance": 1,
+       "effects": {
+        "food": -3
+       },
+       "text": {
+        "tr": "Kurtlar etin peşine düştü. Sessizce uzaklaştın.",
+        "en": "They went for the meat. You slipped away."
+       }
+      }
+     ]
+    },
+    {
+     "label": {
+      "tr": "Işıkla korkut, kaç",
+      "en": "Scare with light, run"
+     },
+     "outcomes": [
+      {
+       "chance": 0.55,
+       "effects": {
+        "fuel": -4
+       },
+       "text": {
+        "tr": "Fenerin ışığı onları dağıttı. Kaçarken yakıt yaktın.",
+        "en": "The light scattered them. You burned fuel escaping."
+       }
+      },
+      {
+       "chance": 0.45,
+       "effects": {
+        "hp": -22
+       },
+       "text": {
+        "tr": "Biri bacağını ısırdı. Zor kurtuldun.",
+        "en": "One bit your leg. You barely escaped."
+       }
+      }
+     ]
+    },
+    {
+     "label": {
+      "tr": "Bekle, hareket etme",
+      "en": "Wait, stay still"
+     },
+     "outcomes": [
+      {
+       "chance": 0.5,
+       "effects": {
+        "days": 1
+       },
+       "text": {
+        "tr": "Sabaha kadar bekledin. Sürü gitti ama bir gün kaybettin.",
+        "en": "You waited until dawn. They left, but you lost a day."
+       }
+      },
+      {
+       "chance": 0.5,
+       "effects": {
+        "hp": -12,
+        "food": -2
+       },
+       "text": {
+        "tr": "Erzak çantanı parçaladılar.",
+        "en": "They tore open your supply bag."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "infected",
+   "terrain": "land",
+   "weight": 3,
+   "minDay": 3,
+   "icon": "☣️",
+   "title": {
+    "tr": "Enfekte bölge",
+    "en": "Infected zone"
+   },
+   "text": {
+    "tr": "Yol boyunca uyarı levhaları: KARANTİNA. Uzakta sendeleyerek yürüyen gölgeler var.",
+    "en": "Warning signs along the road: QUARANTINE. Staggering shadows in the distance."
+   },
+   "choices": [
+    {
+     "label": {
+      "tr": "İçinden hızla geç",
+      "en": "Rush through"
+     },
+     "outcomes": [
+      {
+       "chance": 0.6,
+       "effects": {
+        "carHp": -20,
+        "fuel": -3
+       },
+       "text": {
+        "tr": "Kalabalığı yararak geçtin, araç hasar aldı.",
+        "en": "You plowed through. The vehicle took damage."
+       }
+      },
+      {
+       "chance": 0.4,
+       "effects": {
+        "hp": -25,
+        "carHp": -30
+       },
+       "text": {
+        "tr": "Biri cama yapıştı, kırık camlar seni yaraladı.",
+        "en": "One clung to the window. Broken glass cut you."
+       }
+      }
+     ]
+    },
+    {
+     "label": {
+      "tr": "Bölgenin etrafından dolaş",
+      "en": "Detour around"
+     },
+     "outcomes": [
+      {
+       "chance": 1,
+       "effects": {
+        "fuel": -8,
+        "days": 1
+       },
+       "text": {
+        "tr": "Uzun bir dolambaç. Güvendesin ama yorgunsun.",
+        "en": "A long detour. Safe, but exhausted."
+       }
+      }
+     ]
+    },
+    {
+     "label": {
+      "tr": "Karantina deposunu yağmala",
+      "en": "Raid the quarantine depot"
+     },
+     "outcomes": [
+      {
+       "chance": 0.45,
+       "effects": {
+        "item": {
+         "medkit": 2
+        },
+        "water": 4
+       },
+       "text": {
+        "tr": "İlk yardım çantaları ve su buldun!",
+        "en": "You found medkits and water!"
+       }
+      },
+      {
+       "chance": 0.55,
+       "effects": {
+        "hp": -30
+       },
+       "text": {
+        "tr": "İçeride bekleyen vardı. Yaralı kaçtın.",
+        "en": "Something was waiting inside. You fled wounded."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "family",
+   "terrain": "land",
+   "weight": 3,
+   "icon": "🧍",
+   "title": {
+    "tr": "Yardım isteyen aile",
+    "en": "Family asking for help"
+   },
+   "text": {
+    "tr": "Yol kenarında bir anne ve iki çocuk. Arabaları bozulmuş, suları bitmiş.",
+    "en": "A mother and two kids by the road. Their car broke down, no water left."
+   },
+   "choices": [
+    {
+     "label": {
+      "tr": "Su ve yakıt ver",
+      "en": "Give water and fuel"
+     },
+     "need": {
+      "water": 3,
+      "fuel": 2
+     },
+     "outcomes": [
+      {
+       "chance": 1,
+       "effects": {
+        "water": -3,
+        "fuel": -2,
+        "signalBoost": 15,
+        "clue": 1
+       },
+       "text": {
+        "tr": "Anne teşekkür edip bir telsiz frekansı fısıldadı: 'Kuzeye giden kız... onu duyduk.'",
+        "en": "She whispered a frequency: 'The girl heading north... we heard her.'"
+       }
+      }
+     ]
+    },
+    {
+     "label": {
+      "tr": "Arabalarını tamir et",
+      "en": "Fix their car"
+     },
+     "need": {
+      "item": "tools"
+     },
+     "outcomes": [
+      {
+       "chance": 1,
+       "effects": {
+        "days": 1,
+        "item": {
+         "medkit": 1
+        },
+        "food": 3
+       },
+       "text": {
+        "tr": "Araba çalıştı. Karşılığında erzak ve ilaç verdiler.",
+        "en": "The car runs. They paid you in food and medicine."
+       }
+      }
+     ]
+    },
+    {
+     "label": {
+      "tr": "Görmezden gel",
+      "en": "Ignore them"
+     },
+     "outcomes": [
+      {
+       "chance": 1,
+       "effects": {},
+       "text": {
+        "tr": "Dikiz aynasında küçülüşlerini izledin. Kaynakların yerinde.",
+        "en": "You watched them shrink in the mirror. Supplies kept."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "station",
+   "terrain": "land",
+   "weight": 3,
+   "icon": "⛽",
+   "title": {
+    "tr": "Terk edilmiş benzinlik",
+    "en": "Abandoned gas station"
+   },
+   "text": {
+    "tr": "Camları kırık bir benzinlik. Pompalar paslı ama yeraltı tankı duruyor olabilir.",
+    "en": "A gas station with shattered windows. The underground tank may still hold fuel."
+   },
+   "choices": [
+    {
+     "label": {
+      "tr": "Tankı el pompasıyla boşalt",
+      "en": "Hand-pump the tank"
+     },
+     "outcomes": [
+      {
+       "chance": 0.7,
+       "effects": {
+        "fuel": 25,
+        "days": 0
+       },
+       "text": {
+        "tr": "Saatler süren pompalama: +25 yakıt.",
+        "en": "Hours of pumping: +25 fuel."
+       }
+      },
+      {
+       "chance": 0.3,
+       "effects": {
+        "fuel": 6
+       },
+       "text": {
+        "tr": "Tank neredeyse boşmuş.",
+        "en": "The tank was nearly empty."
+       }
+      }
+     ]
+    },
+    {
+     "label": {
+      "tr": "Marketi ara",
+      "en": "Search the shop"
+     },
+     "outcomes": [
+      {
+       "chance": 0.6,
+       "effects": {
+        "food": 5,
+        "water": 3
+       },
+       "text": {
+        "tr": "Konserveler ve şişe sular!",
+        "en": "Canned food and bottled water!"
+       }
+      },
+      {
+       "chance": 0.4,
+       "effects": {
+        "gainCar": 1
+       },
+       "text": {
+        "tr": "Arkada anahtarı üstünde eski bir kamyonet var!",
+        "en": "An old pickup out back, keys inside!"
+       }
+      }
+     ]
+    },
+    {
+     "label": {
+      "tr": "Tuzak olabilir, devam et",
+      "en": "Could be a trap, move on"
+     },
+     "outcomes": [
+      {
+       "chance": 1,
+       "effects": {},
+       "text": {
+        "tr": "İçinden bir şey seni izliyordu. Belki doğru karardı.",
+        "en": "Something was watching from inside. Maybe the right call."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wreck",
+   "terrain": "land",
+   "weight": 4,
+   "needVehicle": "foot",
+   "icon": "🚗",
+   "title": {
+    "tr": "Terk edilmiş araç konvoyu",
+    "en": "Abandoned convoy"
+   },
+   "text": {
+    "tr": "Otoyolda kilometrelerce terk edilmiş araç. Bazılarının anahtarı hâlâ üstünde.",
+    "en": "Miles of abandoned cars on the highway. Some still have keys."
+   },
+   "choices": [
+    {
+     "label": {
+      "tr": "Çalışan bir araç ara",
+      "en": "Look for a working car"
+     },
+     "outcomes": [
+      {
+       "chance": 0.7,
+       "effects": {
+        "gainCar": 1,
+        "fuel": 10
+       },
+       "text": {
+        "tr": "Eski bir cip öksürerek çalıştı!",
+        "en": "An old jeep coughed to life!"
+       }
+      },
+      {
+       "chance": 0.3,
+       "effects": {
+        "fuel": 8,
+        "days": 1
+       },
+       "text": {
+        "tr": "Hiçbiri çalışmadı ama depolardan yakıt çektin.",
+        "en": "None started, but you siphoned fuel."
+       }
+      }
+     ]
+    },
+    {
+     "label": {
+      "tr": "Bagajları ara",
+      "en": "Search the trunks"
+     },
+     "outcomes": [
+      {
+       "chance": 0.6,
+       "effects": {
+        "food": 4,
+        "water": 4
+       },
+       "text": {
+        "tr": "Bagajlar erzak dolu.",
+        "en": "Trunks full of supplies."
+       }
+      },
+      {
+       "chance": 0.4,
+       "effects": {
+        "item": {
+         "tools": 1
+        }
+       },
+       "text": {
+        "tr": "Bir alet çantası buldun.",
+        "en": "You found a toolkit."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bridge",
+   "terrain": "land",
+   "weight": 2,
+   "needVehicle": "car",
+   "icon": "🌉",
+   "title": {
+    "tr": "Yıkık köprü",
+    "en": "Broken bridge"
+   },
+   "text": {
+    "tr": "Köprünün ortası çökmüş. Aşağıda hızlı akan bir nehir var.",
+    "en": "The bridge has collapsed in the middle. A fast river below."
+   },
+   "choices": [
+    {
+     "label": {
+      "tr": "Hızlanıp boşluktan atla",
+      "en": "Floor it and jump"
+     },
+     "outcomes": [
+      {
+       "chance": 0.5,
+       "effects": {
+        "carHp": -25
+       },
+       "text": {
+        "tr": "Uçtun! Sert indin ama geçtin.",
+        "en": "You flew! A hard landing, but you made it."
+       }
+      },
+      {
+       "chance": 0.5,
+       "effects": {
+        "loseVehicle": 1,
+        "hp": -20
+       },
+       "text": {
+        "tr": "Araç nehre düştü. Kendini kıyıya zor attın.",
+        "en": "The car fell into the river. You barely swam ashore."
+       }
+      }
+     ]
+    },
+    {
+     "label": {
+      "tr": "Nehrin sığ yerini ara",
+      "en": "Find a shallow ford"
+     },
+     "outcomes": [
+      {
+       "chance": 1,
+       "effects": {
+        "days": 1,
+        "fuel": -6
+       },
+       "text": {
+        "tr": "Bir gün sonra geçit buldun.",
+        "en": "After a day you found a ford."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tower",
+   "terrain": "land",
+   "weight": 2,
+   "icon": "📡",
+   "title": {
+    "tr": "Terk edilmiş radyo istasyonu",
+    "en": "Abandoned radio station"
+   },
+   "text": {
+    "tr": "Tepede bir verici kulesi. Jeneratör hâlâ yerinde.",
+    "en": "A transmitter tower on a hill. The generator is still there."
+   },
+   "choices": [
+    {
+     "label": {
+      "tr": "Jeneratörü çalıştır (yakıt)",
+      "en": "Start the generator (fuel)"
+     },
+     "need": {
+      "fuel": 5
+     },
+     "outcomes": [
+      {
+       "chance": 1,
+       "effects": {
+        "fuel": -5,
+        "signalBoost": 35,
+        "clue": 1,
+        "reveal": 2
+       },
+       "text": {
+        "tr": "Hoparlörden net bir ses: 'Ben Ela. Kasaya gidiyorum. Takip et.' Sinyal iki gün boyunca kristal gibi.",
+        "en": "A clear voice: 'This is Ela. Heading to the vault. Follow.' Signal crystal clear for two days."
+       }
+      }
+     ]
+    },
+    {
+     "label": {
+      "tr": "Kayıt arşivini karıştır",
+      "en": "Dig through the logs"
+     },
+     "outcomes": [
+      {
+       "chance": 1,
+       "effects": {
+        "clue": 1,
+        "days": 1
+       },
+       "text": {
+        "tr": "Bir not: 'Tohum kasası açık kalırsa dünya yeniden başlar.'",
+        "en": "A note: 'If the seed vault stays open, the world can start again.'"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "storm",
+   "terrain": "sea",
+   "weight": 3,
+   "icon": "🌊",
+   "title": {
+    "tr": "Fırtına yaklaşıyor",
+    "en": "Storm incoming"
+   },
+   "text": {
+    "tr": "Ufuk kapkara. Dalgalar büyüyor, rüzgâr ıslık çalıyor.",
+    "en": "The horizon turns black. Waves rise, the wind howls."
+   },
+   "choices": [
+    {
+     "label": {
+      "tr": "Yelkeni indir, bekle",
+      "en": "Drop sail and wait"
+     },
+     "outcomes": [
+      {
+       "chance": 0.7,
+       "effects": {
+        "days": 1,
+        "water": 3
+       },
+       "text": {
+        "tr": "Fırtınayı atlattın, yağmur suyu topladın.",
+        "en": "You rode it out and collected rainwater."
+       }
+      },
+      {
+       "chance": 0.3,
+       "effects": {
+        "boatHp": -35,
+        "food": -2
+       },
+       "text": {
+        "tr": "Dalgalar teknenin bir kısmını kopardı.",
+        "en": "Waves ripped part of the boat away."
+       }
+      }
+     ]
+    },
+    {
+     "label": {
+      "tr": "Fırtınanın içinden geç",
+      "en": "Sail straight through"
+     },
+     "outcomes": [
+      {
+       "chance": 0.45,
+       "effects": {
+        "advance": 120
+       },
+       "text": {
+        "tr": "Rüzgâr seni ileri fırlattı: +120 km!",
+        "en": "The wind hurled you forward: +120 km!"
+       }
+      },
+      {
+       "chance": 0.55,
+       "effects": {
+        "boatHp": -45,
+        "hp": -15
+       },
+       "text": {
+        "tr": "Direk kırıldı, sen de yaralandın.",
+        "en": "The mast broke and you got hurt."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "castaway",
+   "terrain": "sea",
+   "weight": 2,
+   "icon": "🛟",
+   "title": {
+    "tr": "Denizde bir kazazede",
+    "en": "Castaway at sea"
+   },
+   "text": {
+    "tr": "Bir enkaz parçasına tutunmuş yaşlı bir denizci el sallıyor.",
+    "en": "An old sailor clinging to debris waves at you."
+   },
+   "choices": [
+    {
+     "label": {
+      "tr": "Tekneye al",
+      "en": "Pull him aboard"
+     },
+     "need": {
+      "water": 2
+     },
+     "outcomes": [
+      {
+       "chance": 1,
+       "effects": {
+        "water": -2,
+        "item": {
+         "map": 1
+        },
+        "clue": 1
+       },
+       "text": {
+        "tr": "Denizci bir deniz haritası verdi: 'Kuzeyde buzların arasında ışık yanıyor.'",
+        "en": "He gave you a sea chart: 'A light burns among the northern ice.'"
+       }
+      }
+     ]
+    },
+    {
+     "label": {
+      "tr": "Erzak at, devam et",
+      "en": "Toss supplies, sail on"
+     },
+     "need": {
+      "food": 2
+     },
+     "outcomes": [
+      {
+       "chance": 1,
+       "effects": {
+        "food": -2
+       },
+       "text": {
+        "tr": "Arkanda el sallamaya devam etti.",
+        "en": "He kept waving behind you."
+       }
+      }
+     ]
+    },
+    {
+     "label": {
+      "tr": "Duymazdan gel",
+      "en": "Pretend not to hear"
+     },
+     "outcomes": [
+      {
+       "chance": 1,
+       "effects": {
+        "signalBoost": -10
+       },
+       "text": {
+        "tr": "Gece boyu kulağında yankılandı. Radyo da sustu.",
+        "en": "It echoed all night. The radio fell quiet too."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "island",
+   "terrain": "sea",
+   "weight": 2,
+   "icon": "🏝️",
+   "title": {
+    "tr": "Haritada olmayan ada",
+    "en": "Island not on the map"
+   },
+   "text": {
+    "tr": "Sisin içinden küçük bir ada çıkıyor. Kıyıda tatlı su akıntısı var.",
+    "en": "A small island emerges from the fog. A freshwater stream on the shore."
+   },
+   "choices": [
+    {
+     "label": {
+      "tr": "Kıyıya çık, ikmal yap",
+      "en": "Go ashore, resupply"
+     },
+     "outcomes": [
+      {
+       "chance": 0.75,
+       "effects": {
+        "water": 8,
+        "food": 4,
+        "days": 1
+       },
+       "text": {
+        "tr": "Su ve meyve topladın.",
+        "en": "You gathered water and fruit."
+       }
+      },
+      {
+       "chance": 0.25,
+       "effects": {
+        "water": 5,
+        "hp": -15,
+        "days": 1
+       },
+       "text": {
+        "tr": "Su buldun ama yabani domuz saldırdı.",
+        "en": "Found water, but a wild boar attacked."
+       }
+      }
+     ]
+    },
+    {
+     "label": {
+      "tr": "Tekneyi onar",
+      "en": "Repair the boat"
+     },
+     "outcomes": [
+      {
+       "chance": 1,
+       "effects": {
+        "boatHp": 40,
+        "days": 1
+       },
+       "text": {
+        "tr": "Ağaç gövdeleriyle tekneyi sağlamlaştırdın.",
+        "en": "You reinforced the hull with timber."
+       }
+      }
+     ]
+    },
+    {
+     "label": {
+      "tr": "Durma, yol al",
+      "en": "Don't stop"
+     },
+     "outcomes": [
+      {
+       "chance": 1,
+       "effects": {},
+       "text": {
+        "tr": "Ada sisin içinde kayboldu.",
+        "en": "The island vanished into the fog."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coast",
+   "terrain": "coast",
+   "weight": 0,
+   "icon": "⚓",
+   "title": {
+    "tr": "Kara bitti",
+    "en": "End of the road"
+   },
+   "text": {
+    "tr": "Önünde uçsuz bucaksız deniz. Sinyal suyun öbür tarafından geliyor.",
+    "en": "Endless sea ahead. The signal comes from across the water."
+   },
+   "choices": [
+    {
+     "label": {
+      "tr": "Sal yap (1 gün)",
+      "en": "Build a raft (1 day)"
+     },
+     "outcomes": [
+      {
+       "chance": 1,
+       "effects": {
+        "days": 1,
+        "food": -1,
+        "water": -1,
+        "gainRaft": 1
+       },
+       "text": {
+        "tr": "Varillerden ve tahtalardan bir sal çattın. Yavaş ama yüzüyor.",
+        "en": "You lashed barrels and planks into a raft. Slow, but it floats."
+       }
+      }
+     ]
+    },
+    {
+     "label": {
+      "tr": "Limanda motorlu tekne ara",
+      "en": "Search the harbor for a boat"
+     },
+     "outcomes": [
+      {
+       "chance": 0.5,
+       "effects": {
+        "gainBoat": 1,
+        "days": 1
+       },
+       "text": {
+        "tr": "Yakıtı olan bir balıkçı teknesi buldun!",
+        "en": "You found a fishing boat with fuel!"
+       }
+      },
+      {
+       "chance": 0.5,
+       "effects": {
+        "days": 1,
+        "hp": -10
+       },
+       "text": {
+        "tr": "Limanda yağmacılar vardı. Eli boş döndün.",
+        "en": "Looters at the harbor. You came back empty-handed."
+       }
+      }
+     ]
+    },
+    {
+     "label": {
+      "tr": "Kıyı boyunca başka yol ara",
+      "en": "Look for another way along the coast"
+     },
+     "outcomes": [
+      {
+       "chance": 1,
+       "effects": {},
+       "text": {
+        "tr": "Pusulayı çevirip kıyı boyunca ilerlemeyi deneyebilirsin.",
+        "en": "Turn the compass and try following the coast."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "elanote",
+   "terrain": "land",
+   "weight": 1,
+   "minDay": 4,
+   "icon": "📝",
+   "title": {
+    "tr": "Duvardaki işaret",
+    "en": "Sign on the wall"
+   },
+   "text": {
+    "tr": "Bir otobüs durağının duvarında tebeşirle çizilmiş bir kuş: Ela'nın çocukken çizdiği kuş.",
+    "en": "A chalk bird on a bus stop wall: the bird Ela used to draw as a child."
+   },
+   "choices": [
+    {
+     "label": {
+      "tr": "Etrafı incele",
+      "en": "Inspect around"
+     },
+     "outcomes": [
+      {
+       "chance": 1,
+       "effects": {
+        "clue": 1,
+        "signalBoost": 10,
+        "food": 2
+       },
+       "text": {
+        "tr": "Altında bir not ve bir paket bisküvi: 'Geleceğini biliyordum. Kuzey. Buz. Kasa.'",
+        "en": "A note and biscuits beneath: 'I know you're coming. North. Ice. Vault.'"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
