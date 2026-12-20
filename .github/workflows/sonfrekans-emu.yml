@@ -46,5 +46,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           touch logcat.txt; grep -E "FATAL|AndroidRuntime|ReactNativeJS|ReactNative|Exception|Error|sonfrekans" logcat.txt | tail -400 > hatalar.txt || true
-          gh release delete sonfrekans-log -y --cleanup-tag || true
-          ls -la; F=""; for f in hatalar.txt crash.txt shot1.png shot2.png shot3.png; do [ -s "$f" ] && F="$F $f"; done; touch bos.txt; gh release create sonfrekans-log bos.txt $F --prerelease --title "emulator" --notes "test"
+          true
+          ls -la; F=""; for f in hatalar.txt crash.txt shot1.png shot2.png shot3.png; do [ -s "$f" ] && F="$F $f"; done; touch bos.txt; gh release create "emu-${{ github.run_id }}" bos.txt $F --prerelease --title "emulator" --notes "test"
