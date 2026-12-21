@@ -124,6 +124,40 @@
             ".validate": "newData.child('x').isString() && newData.child('x').val().length <= 160"
           }
         }
+      },
+      "geo": {
+        "$reg": {
+          ".read": "auth != null",
+          "$uid": {
+            ".write": "auth != null && $uid === auth.uid",
+            ".validate": "newData.hasChildren(['n','lat','lon'])"
+          }
+        }
+      },
+      "near": {
+        "$reg": {
+          ".read": "auth != null",
+          "$mid": {
+            ".write": "auth != null && !data.exists()",
+            ".validate": "newData.child('x').isString() && newData.child('x').val().length <= 160"
+          }
+        }
+      },
+      "rally": {
+        "$cid": {
+          ".read": "auth != null",
+          "$rid": {
+            ".write": "auth != null && (!data.exists() || data.child('lead').val() === auth.uid)",
+            "troops": {
+              "$uid": {
+                ".write": "auth != null && $uid === auth.uid"
+              }
+            },
+            "done": {
+              ".write": "auth != null && !data.exists()"
+            }
+          }
+        }
       }
     }
   }

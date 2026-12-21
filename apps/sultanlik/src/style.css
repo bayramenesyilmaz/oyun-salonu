@@ -1,0 +1,80 @@
+/* Sultanlık Dünya: oyun temalı arayüz */
+.sl{font-family:'Baloo 2',system-ui,sans-serif}
+.sl h2,.sl h3,.sl-logo,.sl-title-sm,.sl-promo,.sl-mcard.center h2{font-family:'Lilita One','Baloo 2',sans-serif;font-weight:400;letter-spacing:.5px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.sl h2{font-size:28px;color:#ffd23f;-webkit-text-stroke:1px #4a2a00}
+.sl button{border-radius:16px;box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.25);border:2px solid rgba(0,0,0,.35);text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.sl button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.2)}
+.sl button.pri{background:linear-gradient(#ffe066,#f5b700);color:#3a2400;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.sl button.alt{background:linear-gradient(#5aa9ff,#2f6fd6)}
+.sl button.ad{background:linear-gradient(#ff7ab8,#d6336c);color:#fff}
+.sl button.gem{background:linear-gradient(#4fd8c4,#1f8f80)}
+.sl button.danger{background:linear-gradient(#ff7b7b,#d63c48)}
+.sl button.big{font-family:'Lilita One',sans-serif;font-weight:400;font-size:20px;letter-spacing:.5px;margin-top:6px}
+.sl-mcard{background:linear-gradient(#3a6aa8,#24477a)!important;border:3px solid #172f55;box-shadow:0 10px 0 rgba(0,0,0,.25),0 20px 50px rgba(0,0,0,.5)}
+.pop{animation:pop .34s cubic-bezier(.2,1.6,.4,1) both}
+.sl-modal{animation:fadein .2s ease both}
+@keyframes pop{0%{transform:scale(.6) translateY(30px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.sl-fade{position:fixed;inset:0;z-index:60;background:radial-gradient(circle,#1f3b5c 0,#0b1730 100%);animation:fadeinout .6s ease both;pointer-events:none}
+@keyframes fadeinout{0%{opacity:0}45%{opacity:1}100%{opacity:1}}
+.sl-toast{animation:toast .4s cubic-bezier(.2,1.5,.4,1) both;font-family:'Baloo 2';font-weight:800}
+@keyframes toast{from{transform:translate(-50%,20px) scale(.8);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+
+/* açılış */
+.sl-start{background:radial-gradient(ellipse at 50% 0,#5bc0ff 0,#2a6fd0 45%,#163a7a 100%)!important;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+.sl-logo{font-size:52px;line-height:.95;text-align:center;color:#ffd23f;-webkit-text-stroke:2px #5a2a00;text-shadow:0 6px 0 #5a2a00,0 10px 24px rgba(0,0,0,.4);animation:drop .8s cubic-bezier(.2,1.6,.4,1) both}
+.sl-logo span{font-size:40px;color:#fff;-webkit-text-stroke:2px #1a3a7a;text-shadow:0 5px 0 #1a3a7a}
+@keyframes drop{from{transform:translateY(-80px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+.sl-sub{text-align:center;max-width:340px;font-weight:600;color:#e8f3ff;margin:10px 0 14px;animation:fadein .8s .3s both}
+.sl-card{display:flex;flex-direction:column;gap:6px;width:100%;max-width:360px;background:rgba(10,30,70,.55);border:3px solid rgba(255,255,255,.18);border-radius:22px;padding:14px;box-sizing:border-box;animation:pop .5s .4s both}
+.sl-card label{font-weight:800}.sl-priv{color:#bcd4f5;text-align:center;font-size:12px}
+.sl-globe{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sl-globe i{position:absolute;border-radius:50%;border:2px dashed rgba(255,255,255,.18);left:50%;top:44%;width:520px;height:520px;margin:-260px;animation:spin 60s linear infinite}
+.sl-globe i:nth-child(2){width:760px;height:760px;margin:-380px;animation-duration:90s;animation-direction:reverse}
+.sl-globe i:nth-child(3){width:320px;height:320px;margin:-160px;border-style:dotted}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* dünya */
+.sl-world{background:#2f86c8!important}
+.wm-cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.sl-world .sl-top{z-index:5}
+.sl-wtop{position:absolute;top:10px;left:10px;right:10px;z-index:5;background:rgba(15,35,75,.85);border-radius:16px;padding:8px 12px;border:2px solid rgba(255,255,255,.2)}
+.sl-title-sm{font-size:22px;color:#ffd23f}.sl-wtop small{color:#cfe2ff;font-weight:600}
+.sl-wside{position:absolute;right:10px;top:54px;z-index:5;display:flex;flex-direction:column;gap:9px}
+.sl-round{width:52px;height:52px;border-radius:50%!important;padding:0!important;font-size:24px!important;background:linear-gradient(#4a8ae0,#24508f)!important;position:relative}
+.sl-round.ad,.sl-chest{background:linear-gradient(#ffb347,#e0661a)!important}
+.sl-round em,.sl-chest em,.sl-nav em{position:absolute;top:-4px;right:-4px;background:#e8323c;color:#fff;font-style:normal;font-size:12px;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;border:2px solid #fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{transform:scale(1.2)}}
+.sl-chest{position:absolute;right:10px;top:108px;z-index:4;width:54px;height:54px;border-radius:16px!important;font-size:26px!important;padding:0!important;animation:wob 2.4s ease-in-out infinite}
+@keyframes wob{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-12deg)}90%{transform:rotate(10deg)}95%{transform:rotate(-6deg)}}
+.sl-world .sl-nav{position:absolute;left:0;right:0;bottom:0;z-index:5;background:linear-gradient(transparent,rgba(15,35,75,.9) 30%)}
+.sl-nav button.big{background:linear-gradient(#ffe066,#f5b700)!important;color:#3a2400!important;font-family:'Lilita One';font-weight:400;font-size:15px;position:relative}
+.sl-nav button{background:linear-gradient(#3f78c4,#24508f)!important;position:relative}
+.sl-world .sl-sheet{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:6;max-height:62vh;overflow:auto}
+.sl-sheet{background:linear-gradient(#3a6aa8,#24477a)!important;border:3px solid #172f55;border-radius:22px!important}
+.sl-back{position:absolute;left:10px;bottom:16px;z-index:6}
+.sl-intro-t{position:absolute;left:0;right:0;bottom:16%;z-index:4;text-align:center;pointer-events:none;animation:fadein 1s .4s both}
+.sl-intro-t b{display:block;font-family:'Lilita One';font-weight:400;font-size:40px;color:#ffd23f;-webkit-text-stroke:2px #5a2a00;text-shadow:0 4px 0 #5a2a00}
+.sl-intro-t span{font-weight:800;font-size:18px;color:#fff;text-shadow:0 2px 4px #000}
+.sl-mlist{position:absolute;left:8px;bottom:84px;z-index:5;display:flex;flex-direction:column;gap:6px;max-width:62%}
+.sl-mlist button{display:flex;justify-content:space-between;gap:8px;font-size:13px!important;padding:6px 10px!important;background:rgba(20,40,90,.92)!important;text-align:left}
+.sl-mlist button small{color:#ffd23f}
+.sl-mlist button.hot{background:linear-gradient(#ff6b6b,#c92a2a)!important;animation:pulse 1s infinite}
+.sl-pick{display:flex;align-items:center;gap:8px;margin:6px 0}
+.sl-pick i{width:18px;height:18px;border-radius:50%;border:2px solid #0006}
+.sl-pick b{flex:1}.sl-pick small{color:#a9c2e8}
+.sl-pick em{font-style:normal;font-weight:800;min-width:54px;text-align:center}
+.sl-pick button{width:40px;height:36px;padding:0!important;font-size:22px!important}
+.sl-info{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.sl-info span{background:rgba(0,0,0,.25);border-radius:10px;padding:2px 8px;font-weight:700;font-size:13px}
+.sl-tabs{display:flex;gap:6px;margin:4px 0 8px}.sl-tabs button{flex:1;background:#24477a}.sl-tabs button.on{background:linear-gradient(#ffe066,#f5b700);color:#3a2400}
+.sl-ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.sl-step{background:rgba(0,0,0,.25);border-radius:14px;padding:8px 4px;text-align:center;border:2px solid transparent}
+.sl-step b{display:block;font-family:'Lilita One';font-weight:400;font-size:20px;color:#ffd23f}
+.sl-step span{font-size:12px;font-weight:700;display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-items:center}
+.sl-step i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.sl-step.now{border-color:#ffd23f;animation:pulse 1.3s infinite;background:rgba(255,210,63,.18)}
+.sl-step.got{opacity:.5}.sl-step.got b{color:#51cf66}
+.rg{background:linear-gradient(135deg,#9ff,#2a9d8f);transform:rotate(45deg);border-radius:3px!important}
+.sl-rally{background:rgba(0,0,0,.22);border-radius:14px;padding:8px 10px;margin:6px 0;display:flex;flex-direction:column;gap:4px}
+.sl-rally small{color:#cfe2ff}.sl-rally small.ok{color:#8ce99a;font-weight:800}
