@@ -1,0 +1,9 @@
+{
+  "name": "frekans",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build", "test:levels": "node tools/sim.mjs" },
+  "dependencies": { "@capacitor/android": "9.2.0", "@capacitor/core": "9.2.0", "@fontsource/bangers": "5.3.1", "@fontsource/nunito": "5.3.1" },
+  "devDependencies": { "@capacitor/cli": "9.2.0", "vite": "^5.4.21" }
+}

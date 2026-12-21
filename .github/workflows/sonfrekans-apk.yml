@@ -1,8 +1,5 @@
 name: "Son Frekans APK"
 on:
-  push:
-    branches: [main]
-    paths: ['apps/sonfrekans/**', '.github/workflows/sonfrekans-apk.yml']
   workflow_dispatch:
 permissions:
   contents: write
