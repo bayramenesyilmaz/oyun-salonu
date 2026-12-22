@@ -1,5 +1,6 @@
 // Sultanlık Yolu: izometrik çizim + savaş motoru (köy ve savaş aynı çizimi kullanır).
 import { B, GRID, bhp, tStat } from './data.js';
+import { art, drawArt } from './art.js';
 
 export const TW = 64, TH = 32;
 export const iso = (gx, gy) => [(gx - gy) * (TW / 2), (gx + gy) * (TH / 2)];
@@ -56,7 +57,10 @@ export function drawBuilding(ctx, v, b, o = {}) {
   }
   // gölge
   ctx.fillStyle = 'rgba(0,0,0,.18)'; const g = [toScreen(v, x0 + 0.2, y0 + 0.2), toScreen(v, x1 + 0.2, y0 + 0.2), toScreen(v, x1 + 0.2, y1 + 0.2), toScreen(v, x0 + 0.2, y1 + 0.2)]; poly(ctx, g, 'rgba(0,0,0,.16)');
-  switch (b.k) {
+  // public/art/bina/<tür>.png varsa koddaki çizimin yerine geçer (tür_5.png: 5. seviyeden itibaren)
+  const img = (lv >= 5 && art('bina', b.k + '_5')) || art('bina', b.k);
+  if (img) { const [bx, by] = toScreen(v, x1, y1); drawArt(ctx, img, bx, by, s * TW * v.z); }
+  else switch (b.k) {
     case 'konak':
       prism(ctx, v, x0, y0, x1, y1, 0, 16, '#d9c39a');
       prism(ctx, v, ux(0.15), uy(0.15), ux(0.85), uy(0.85), 16, 22 * f, '#f2e3c6');
@@ -166,6 +170,13 @@ export function drawScene(ctx, v, w, h, bs, opt = {}) {
 
 export function drawUnit(ctx, v, u) {
   const [x, y] = toScreen(v, u.x, u.y, 0), r = (u.big ? 9 : 6) * v.z * (u.sz >= 5 ? 1.35 : 1);
+  const img = art('asker', u.k);
+  if (img) {
+    const hop = Math.abs(Math.sin(u.walk || 0)) * 2 * v.z;
+    drawArt(ctx, img, x, y - hop, r * 3.6);
+    if (u.hp < u.max) { const w = 16 * v.z; ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(x - w / 2, y - r * 4.4, w, 3 * v.z); ctx.fillStyle = '#51cf66'; ctx.fillRect(x - w / 2, y - r * 4.4, w * Math.max(0, u.hp / u.max), 3 * v.z); }
+    return;
+  }
   ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.5, 0, 0, 7); ctx.fill();
   const bob = Math.abs(Math.sin(u.walk || 0)) * 2 * v.z;
   ctx.fillStyle = u.col; ctx.beginPath(); ctx.arc(x, y - r - bob, r, 0, 7); ctx.fill(); ctx.strokeStyle = '#1c1442'; ctx.lineWidth = 1.5; ctx.stroke();

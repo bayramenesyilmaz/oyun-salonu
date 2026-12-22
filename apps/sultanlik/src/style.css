@@ -139,3 +139,4 @@
 .sl-heroes img{height:120px;margin:0 -14px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
 .sl-heroes img:nth-child(2){height:150px;z-index:1}
 .sl-heroes .sc-fallback{width:80px;height:80px;font-size:38px;margin:0 6px}
+.sc-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
