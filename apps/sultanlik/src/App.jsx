@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { B, T, GRID, LIMIT, RANKS, REQ_TXT, CHAPTERS, WHO, cost, btime, bhp, prodRate, prodCap, armyCapOf, tStat, genVillage, newVillage } from './game/data.js';
+import { B, T, GRID, LIMIT, RANKS, REQ_TXT, CHAPTERS, cost, btime, bhp, prodRate, prodCap, armyCapOf, tStat, genVillage, newVillage } from './game/data.js';
 import { drawScene, drawBattle, fitView, toGrid, createBattle, deploy, stepBattle, canDeploy } from './game/world.js';
 import { cloud, cloudErr, withTimeout } from './game/cloud.js';
 import { BIOME, biomeAt, planMarch, maxRange, targetLayout, targetLoot, gatherAmount, distanceKm, landAt as isLand, starterCamp } from './game/geo.js';
@@ -7,6 +7,9 @@ import { presence, nearbyPlayers, nearChatLoad, nearChatSend, rallyCreate, rally
 import { autoBattle } from './game/auto.js';
 import { showRewarded } from './game/ads.js';
 import WorldMap from './WorldMap.jsx';
+import Scene, { Portrait } from './Scene.jsx';
+import { CAST, AS, EVENT_GAP, nextEvent, affordable } from './game/story.js';
+import { unlock, FX } from './game/sfx.js';
 
 const KEY = 'sultanlik-v1';
 const QS = new URLSearchParams(location.search);
@@ -66,20 +69,6 @@ const AD_LADDER = [{ a: 300, o: 300, y: 300 }, { a: 500, o: 500, y: 600, g: 2 },
 const kmTxt = (k) => (k < 10 ? k.toFixed(1) : Math.round(k)) + ' km';
 
 // ---------- küçük bileşenler ----------
-function Face({ who, size = 54 }) {
-  const c = WHO[who] || WHO.narr;
-  return (
-    <svg width={size} height={size} viewBox="0 0 60 60" aria-hidden="true">
-      <circle cx="30" cy="30" r="29" fill={c.c} />
-      <circle cx="30" cy="34" r="16" fill={who === 'karahan' ? '#c9a27e' : '#f2c9a0'} />
-      {who === 'alper' && <><path d="M12 28 Q30 4 48 28 L44 24 Q30 12 16 24Z" fill="#c0c0c8" /><path d="M22 44 Q30 50 38 44" stroke="#5a3d24" strokeWidth="4" fill="none" /></>}
-      {who === 'sevda' && <><path d="M12 36 Q10 10 30 12 Q50 10 48 36 L42 30 Q30 20 18 30Z" fill="#3a2a22" /><circle cx="30" cy="12" r="4" fill="#ffd23f" /></>}
-      {who === 'karahan' && <><path d="M14 26 L18 8 L24 18 L30 6 L36 18 L42 8 L46 26Z" fill="#ffd23f" /><path d="M20 44 Q30 54 40 44 L36 50 Q30 56 24 50Z" fill="#1a1a1a" /></>}
-      <circle cx="24" cy="33" r="2.4" fill="#222" /><circle cx="36" cy="33" r="2.4" fill="#222" />
-      {who === 'karahan' ? <path d="M20 28 L27 31 M40 28 L33 31" stroke="#222" strokeWidth="2.5" /> : <path d="M25 41 Q30 44 35 41" stroke="#222" strokeWidth="2" fill="none" />}
-    </svg>
-  );
-}
 function Res({ k, v, cap }) { return <span className={'sl-res r-' + k}><i />{fmt(v)}{cap ? <small>/{fmt(cap)}</small> : null}</span>; }
 function Cost({ c, s }) { return <span className="sl-cost">{c.a > 0 && <span className={s && s.res.a < c.a ? 'no' : ''}><i className="ra" />{fmt(c.a)}</span>}{c.o > 0 && <span className={s && s.res.o < c.o ? 'no' : ''}><i className="ro" />{fmt(c.o)}</span>}{c.y > 0 && <span className={s && s.res.y < c.y ? 'no' : ''}><i className="ry" />{fmt(c.y)}</span>}</span>; }
 function Stars({ n, size = 18 }) { return <span className="sl-stars">{[0, 1, 2].map((i) => <svg key={i} width={size} height={size} viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z" fill={i < n ? '#ffd23f' : '#4a3f7a'} stroke="#1c1442" strokeWidth="1" /></svg>)}</span>; }
@@ -220,6 +209,7 @@ export default function App() {
   const [place, setPlace] = useState(null);
   const [panel, setPanel] = useState(null);
   const [dlg, setDlg] = useState(null);
+  const [ev, setEv] = useState(null); // açık hikâye olayı
   const [toast, setToast] = useState(null);
   const [battle, setBattle] = useState(null);
   const [nm, setNm] = useState('');
@@ -334,7 +324,7 @@ export default function App() {
     }
     return (
       <div className="sl sl-start">
-        <div className="sl-globe" aria-hidden="true"><i /><i /><i /></div>
+        <div className="sl-heroes" aria-hidden="true"><Portrait id="alp" /><Portrait id="bey" /><Portrait id="hatun" /></div>
         <div className="sl-logo">SULTANLIK<br /><span>DÜNYA</span></div>
         <p className="sl-sub">Gerçek dünya haritasında, tam bulunduğun yerde köyünü kur. Komşu beylerle sohbet et, ittifak kur, orduları birleştir.</p>
         <div className="sl-card">
@@ -352,7 +342,7 @@ export default function App() {
   if (scr === 'intro') {
     return (
       <div className="sl sl-world">
-        <WorldMap save={save} api={mapApi} intro onIntroDone={() => { setFade(true); setTimeout(() => { setScr('village'); setFade(false); if (!save.seen.c0i) { mut((sv) => { sv.seen.c0i = 1; }); setDlg({ lines: CHAPTERS[0].intro }); } }, 650); }} />
+        <WorldMap save={save} api={mapApi} intro onIntroDone={() => { setFade(true); setTimeout(() => { setScr('village'); setFade(false); if (!save.seen.c0i) { mut((sv) => { sv.seen.c0i = 1; }); setDlg({ lines: [['bilge', 'Hoş geldin evlat. Bu toprak senin obandır artık. Ocağını yak, adını duyur.'], ...CHAPTERS[0].intro] }); } }, 650); }} />
         <div className="sl-intro-t"><b>{save.name}</b><span>Topraklarına iniyorsun…</span></div>
         {fade && <div className="sl-fade" />}
       </div>
@@ -644,6 +634,31 @@ export default function App() {
     try { const F = await withTimeout(cloud(), 8000); await F.push(`sultan/chat/${s.clan.id}`, { n: s.name, r: s.rank, x: x.slice(0, 140), t: Date.now() }); } catch (e) { say(cloudErr(e)); }
   };
 
+  // ---------- hikâye ----------
+  const eventReady = !dlg && now() >= ((s.story && s.story.at) || 0);
+  const openEvent = () => { unlock(); FX.whoosh(); setEv({ e: nextEvent(S.current), reply: null }); };
+  const choose = (o) => {
+    if (!affordable(S.current, o.fx)) return say('Kaynak yetmiyor.');
+    unlock(); FX.pick();
+    mut((sv) => {
+      const c = capOf(sv), f = o.fx;
+      for (const k of ['a', 'o', 'y']) if (f[k]) sv.res[k] = f[k] > 0 ? Math.max(sv.res[k], Math.min(c, sv.res[k] + f[k])) : sv.res[k] + f[k];
+      if (f.g) sv.gems += f.g;
+      if (f.tro) sv.tro += f.tro;
+      for (const [k, n] of Object.entries(f.army || {})) sv.army[k] = (sv.army[k] || 0) + n;
+      const st = sv.story || { i: 0, flags: {} };
+      sv.story = { i: st.i + 1, at: now() + EVENT_GAP, flags: o.flag ? { ...st.flags, [o.flag]: 1 } : st.flags };
+      sv.news.unshift(`${ev.e.title}: ${o.t}`); sv.news = sv.news.slice(0, 30);
+    });
+    setEv((x) => ({ ...x, reply: o.reply }));
+  };
+  const gain = (fx) => {
+    const n = { a: 'altın', o: 'odun', y: 'yemek', g: 'elmas', tro: 'kupa' };
+    const out = Object.entries(fx).filter(([k, v]) => n[k] && v).map(([k, v]) => `${v > 0 ? '+' : ''}${v} ${n[k]}`);
+    for (const [k, v] of Object.entries(fx.army || {})) out.push(`+${v} ${T[k].n.toLowerCase()}`);
+    return out.join(' · ');
+  };
+
   // ---------- rütbe ----------
   const next = RANKS[s.rank + 1];
   const rankReady = next && next.req.every(([k, v]) => reqVal(s, k) >= v);
@@ -771,10 +786,18 @@ export default function App() {
       )}
       {panel && panel.k === 'clan' && clanPanel}
       {dlg && (
-        <div className="sl-dlg" onClick={() => { const rest = dlg.lines.slice(1); setDlg(rest.length ? { ...dlg, lines: rest } : null); }}>
-          {dlg.big && <div className="sl-promo">{dlg.big}</div>}
-          <div className="sl-dbox"><Face who={dlg.lines[0][0]} /><div><b style={{ color: WHO[dlg.lines[0][0]].c === '#222' ? '#ff8787' : '#ffd23f' }}>{WHO[dlg.lines[0][0]].n}</b><p>{dlg.lines[0][1]}</p><small>Devam için dokun</small></div></div>
-        </div>
+        <Scene who={AS[dlg.lines[0][0]] || dlg.lines[0][0]} title={dlg.big} text={dlg.lines[0][1]} onClick={() => { const rest = dlg.lines.slice(1); setDlg(rest.length ? { ...dlg, lines: rest } : null); }}>
+          <small className="sc-tap">Devam için dokun ▸</small>
+        </Scene>
+      )}
+      {ev && (
+        <Scene who={ev.e.who} title={ev.e.title} text={ev.reply || ev.e.text}>
+          {ev.reply ? <button onClick={() => setEv(null)}>Tamam</button> : (
+            <>
+              {ev.e.opts.map((o) => <button key={o.t} disabled={!affordable(s, o.fx)} onClick={() => choose(o)}>{o.t}<small>{gain(o.fx) || 'Bir şey değişmez'}</small></button>)}
+            </>
+          )}
+        </Scene>
       )}
       {toast && <div className="sl-toast" key={toast}>{toast}</div>}
       {fade && <div className="sl-fade" />}
@@ -872,6 +895,7 @@ export default function App() {
       </div>
       <div className="sl-hint">{hint}</div>
       <button className="sl-chest" onClick={() => setPanel({ k: 'chest' })}>🎁{adsToday.n < AD_LADDER.length && <em>{AD_LADDER.length - adsToday.n}</em>}</button>
+      {eventReady && !place && !panel && !ev && <button className="sc-letter" title="Haber var" onClick={openEvent}>✉️</button>}
       <Village save={s} sel={sel} place={place} onTap={onTap} bad={badCell} />
       {place ? (
         <div className="sl-placebar">
