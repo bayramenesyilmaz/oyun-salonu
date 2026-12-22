@@ -668,7 +668,12 @@ export default function App() {
   if (scr === 'battle' && battle) return <Battle layout={battle.lay} army={battle.army} smith={battle.smith} title={battle.title} loot={battle.loot} onEnd={endBattle} />;
   const clanPanel = (
         <div className="sl-modal" onClick={() => setPanel(null)}><div className="sl-mcard tall" onClick={(e) => e.stopPropagation()}>
-          <h2>İttifak</h2>
+          <h2>Dostlar</h2>
+          <div className="sl-tabs big3">
+            <button className={panel && panel.k === 'near' && near.tab === 'kisi' ? 'on' : ''} onClick={() => { setPanel({ k: 'near' }); setNear((n) => ({ ...n, tab: 'kisi' })); }}>👥 Komşu</button>
+            <button className={panel && panel.k === 'near' && near.tab === 'chat' ? 'on' : ''} onClick={() => { setPanel({ k: 'near' }); setNear((n) => ({ ...n, tab: 'chat' })); }}>💬 Sohbet</button>
+            <button className={panel && panel.k === 'clan' ? 'on' : ''} onClick={() => { setPanel({ k: 'clan' }); loadClans(); loadRallies(); }}>🤝 İttifak</button>
+          </div>
           {clanUI.st === 'loading' && <p>Yükleniyor…</p>}
           {clanUI.st === 'err' && <p className="sl-warn">{clanUI.msg}</p>}
           {clanUI.st === 'list' && (
@@ -744,10 +749,11 @@ export default function App() {
       )}
       {panel && panel.k === 'near' && (
         <div className="sl-modal" onClick={() => setPanel(null)}><div className="sl-mcard tall pop" onClick={(e) => e.stopPropagation()}>
-          <h2>Komşular</h2>
-          <div className="sl-tabs">
-            <button className={near.tab === 'kisi' ? 'on' : ''} onClick={() => setNear((n) => ({ ...n, tab: 'kisi' }))}>Yakındakiler</button>
-            <button className={near.tab === 'chat' ? 'on' : ''} onClick={() => setNear((n) => ({ ...n, tab: 'chat' }))}>Bölge sohbeti</button>
+          <h2>Dostlar</h2>
+          <div className="sl-tabs big3">
+            <button className={panel && panel.k === 'near' && near.tab === 'kisi' ? 'on' : ''} onClick={() => { setPanel({ k: 'near' }); setNear((n) => ({ ...n, tab: 'kisi' })); }}>👥 Komşu</button>
+            <button className={panel && panel.k === 'near' && near.tab === 'chat' ? 'on' : ''} onClick={() => { setPanel({ k: 'near' }); setNear((n) => ({ ...n, tab: 'chat' })); }}>💬 Sohbet</button>
+            <button className={panel && panel.k === 'clan' ? 'on' : ''} onClick={() => { setPanel({ k: 'clan' }); loadClans(); loadRallies(); }}>🤝 İttifak</button>
           </div>
           {near.st === 'loading' && <p>Yükleniyor…</p>}
           {near.st === 'err' && <p className="sl-warn">{near.msg}</p>}
@@ -785,15 +791,12 @@ export default function App() {
     const pl = t && t.kind !== 'ev' ? planMarch(s.home, t, send ? send.army : s.army) : null;
     return (
       <div className="sl sl-world">
-        <WorldMap save={s} others={others} rallies={activeRallies} api={mapApi} startView={{ lat: s.home.lat, lon: s.home.lon, k: 220 }} onPick={pickWorld} />
+        <WorldMap save={s} others={others} rallies={activeRallies} api={mapApi} limitKm={range} startView={{ lat: s.home.lat, lon: s.home.lon, k: 700 }} onPick={pickWorld} />
         <div className="sl-top">
           <Res k="a" v={s.res.a} cap={cap} /><Res k="o" v={s.res.o} cap={cap} /><Res k="y" v={s.res.y} cap={cap} />
           <span className="sl-res r-g"><i />{s.gems}</span>
         </div>
         <div className="sl-wside">
-          <button className="sl-round" onClick={() => mapApi.current && mapApi.current.home()} title="Evim">🏰</button>
-          <button className="sl-round" onClick={() => { const v = mapApi.current.view(); mapApi.current.flyTo(v.lat, v.lon, 2.2, 1600); }} title="Dünya">🌍</button>
-          <button className="sl-round" onClick={() => { setPanel({ k: 'near' }); loadNear(false); }} title="Komşular">💬</button>
           <button className="sl-round ad" onClick={() => setPanel({ k: 'chest' })} title="Sandık">🎁{adsToday.n < AD_LADDER.length && <em>{AD_LADDER.length - adsToday.n}</em>}</button>
         </div>
         {(s.marches || []).length > 0 && !t && !wm && (
@@ -850,7 +853,7 @@ export default function App() {
             {wm.phase !== 'back' && <button onClick={() => recall(wm.id)}>Geri çağır</button>}
           </div>
         )}
-        {!t && !wm && !send && <nav className="sl-nav"><button onClick={goVillage}><Ic k="build" />Köy</button><button className="big" onClick={() => mapApi.current && mapApi.current.home()}><Ic k="map" />Evim</button><button onClick={() => { setPanel({ k: 'clan' }); loadClans(); loadRallies(); }}><Ic k="clan" />İttifak</button></nav>}
+        {!t && !wm && !send && <nav className="sl-nav"><button onClick={goVillage}><span className="em">🏘️</span>Köy</button><button className="big" onClick={() => mapApi.current && mapApi.current.home()}><span className="em">🏰</span>Evim</button><button onClick={() => { setPanel({ k: 'near' }); loadNear(false); }}><span className="em">🤝</span>Dostlar</button></nav>}
         {common}
       </div>
     );
@@ -865,7 +868,7 @@ export default function App() {
         <span className="sl-res r-g"><i />{s.gems}</span>
       </div>
       <div className="sl-rankbar" onClick={() => setPanel({ k: 'rank' })}>
-        <b>{RANKS[s.rank].n}</b><span>{s.name}</span><span className="sl-tro">Kupa {s.tro}</span><span className="sl-bld">Usta {builders(s) - busyCount(s)}/{builders(s)}</span>
+        <b>{RANKS[s.rank].n}</b><span>{s.name}</span><span className="sl-bld">🔨 {builders(s) - busyCount(s)}/{builders(s)}</span>
       </div>
       <div className="sl-hint">{hint}</div>
       <button className="sl-chest" onClick={() => setPanel({ k: 'chest' })}>🎁{adsToday.n < AD_LADDER.length && <em>{AD_LADDER.length - adsToday.n}</em>}</button>
@@ -878,11 +881,10 @@ export default function App() {
         </div>
       ) : (
         <nav className="sl-nav">
-          <button onClick={() => setPanel({ k: 'build' })}><Ic k="build" />İnşa</button>
-          <button onClick={() => setPanel({ k: 'army' })}><Ic k="army" />Ordu<small>{au}/{ac}</small></button>
-          <button className="big globe" onClick={() => openWorld()}><Ic k="map" />DÜNYA{(s.marches || []).some((m) => m.phase === 'wait') && <em>!</em>}</button>
-          <button onClick={() => { setPanel({ k: 'near' }); loadNear(false); }}><Ic k="chat" />Komşu</button>
-          <button onClick={() => { setPanel({ k: 'clan' }); loadClans(); loadRallies(); }}><Ic k="clan" />İttifak</button>
+          <button onClick={() => setPanel({ k: 'build' })}><span className="em">🔨</span>İnşa</button>
+          <button onClick={() => setPanel({ k: 'army' })}><span className="em">⚔️</span>Ordu</button>
+          <button className="big globe" onClick={() => openWorld()}><span className="em">🗺️</span>HARİTA{(s.marches || []).some((m) => m.phase === 'wait') && <em>!</em>}</button>
+          <button onClick={() => { setPanel({ k: 'near' }); loadNear(false); }}><span className="em">🤝</span>Dostlar</button>
         </nav>
       )}
 

@@ -78,3 +78,32 @@
 .rg{background:linear-gradient(135deg,#9ff,#2a9d8f);transform:rotate(45deg);border-radius:3px!important}
 .sl-rally{background:rgba(0,0,0,.22);border-radius:14px;padding:8px 10px;margin:6px 0;display:flex;flex-direction:column;gap:4px}
 .sl-rally small{color:#cfe2ff}.sl-rally small.ok{color:#8ce99a;font-weight:800}
+
+/* ---- sade, büyük ve tatlı ---- */
+.sl{font-size:17px}
+.sl p,.sl small,.sl span,.sl b,.sl label,.sl input{font-family:'Baloo 2',system-ui,sans-serif}
+.sl small{font-size:14px}
+.sl button{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:17px;min-height:46px;padding:8px 14px}
+.sl-nav{display:flex;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom))!important}
+.sl-nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:68px;font-size:15px!important;color:#fff;border-radius:20px!important}
+.sl-nav button .em{font-size:28px;line-height:1.1;filter:drop-shadow(0 2px 0 rgba(0,0,0,.3))}
+.sl-nav button.big{flex:1.35;font-size:18px!important;min-height:76px;margin-top:-8px}
+.sl-nav button.big .em{font-size:34px}
+.sl-res{font-size:16px!important;font-weight:800!important;padding:4px 10px!important;border-radius:14px!important}
+.sl-hint{font-size:16px!important;font-weight:700;border-radius:16px!important;padding:8px 12px!important;background:linear-gradient(#fff6cf,#ffe58a)!important;color:#4a3000!important;border:2px solid #c99a00;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.sl-rankbar{font-size:16px!important;border-radius:16px!important}
+.sl-rankbar b{font-family:'Lilita One';font-weight:400;font-size:19px;color:#ffd23f}
+.sl-tabs.big3 button{font-size:16px!important;min-height:50px}
+.sl-mcard{font-size:17px;border-radius:26px!important;padding:18px 16px!important}
+.sl-mcard h2{font-size:30px;margin:0 0 8px;text-align:center}
+.sl-mcard h3{font-size:22px;color:#ffe9a8;margin:12px 0 6px}
+.sl-d{font-size:15px;color:#dce9ff}
+.sl-warn{font-size:15px;font-weight:700}
+.sl-clanrow,.sl-rally{border-radius:16px!important;padding:10px 12px!important}
+.sl-sheet .sl-sh-h b{font-family:'Lilita One';font-weight:400;font-size:22px;color:#fff}
+.sl-sheet .sl-sh-h span{font-weight:800;color:#ffd23f}
+.sl-info span{font-size:15px;padding:4px 10px}
+.sl-chest{top:118px}
+.sl-top{flex-wrap:nowrap!important;gap:5px!important;overflow:hidden}
+.sl-top .sl-res{flex:0 1 auto;white-space:nowrap;padding:4px 9px!important}
+.sl-top .sl-res small{display:none}
