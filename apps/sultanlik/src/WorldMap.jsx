@@ -56,25 +56,7 @@ function fineLand(lat, lon) {
 }
 if (typeof document !== 'undefined') setFineLand(fineLand);
 
-// ---------- Kenney sprite'ları (CC0) ----------
-const SPR = {};
-const SRC = {
-  kale: 'medievalStructure_02', ev: 'medievalStructure_06', cadir: 'medievalStructure_23', cadir2: 'medievalStructure_10', kulube: 'medievalStructure_18',
-  degirmen: 'medievalStructure_14', tarla: 'medievalStructure_22', agac: 'medievalEnvironment_03', agac2: 'medievalEnvironment_02', kavak: 'medievalEnvironment_01',
-  kutuk: 'medievalEnvironment_05', kaya: 'medievalEnvironment_08', altin: 'medievalEnvironment_11', ates: 'medievalEnvironment_20',
-  asker: 'medievalUnit_02', dusman: 'medievalUnit_08', haydut: 'medievalUnit_11',
-  tKum: 'medievalTile_01', tSu: 'medievalTile_27', tKar: 'medievalTile_29', tCim: 'medievalTile_57',
-};
-function loadSprites(onAll) {
-  let left = 0;
-  for (const [k, f] of Object.entries(SRC)) {
-    if (SPR[k]) continue; left++;
-    const im = new Image(); im.onload = () => { SPR[k] = im; if (--left === 0) onAll(); }; im.onerror = () => { if (--left === 0) onAll(); };
-    im.src = `./kenney/${f}.png`;
-  }
-  if (!left) onAll();
-}
-const spr = (c, k, x, y, s, ay = 0.85) => { const im = SPR[k]; if (!im) return; const w = im.width * s, h = im.height * s; c.drawImage(im, x - w / 2, y - h * ay, w, h); };
+import { SPR, loadSprites, spr } from './game/sprites.js';
 const hsh = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); };
 function badge(c, x, y, txt, col) {
   c.font = '800 13px "Baloo 2", sans-serif'; const w = c.measureText(txt).width + 14;
@@ -198,7 +180,7 @@ export default function WorldMap({ save, others = [], rallies = [], onPick, api,
       const { save: sv, others: oth, rallies: ral } = props.current, hm = sv.home;
       const hit = [];
       const minLon = S.lon - W / 2 / kx, maxLon = S.lon + W / 2 / kx, minLat = S.lat - H / 2 / ky, maxLat = S.lat + H / 2 / ky;
-      const sc = Math.min(0.62, Math.max(0.3, S.k / 2600));
+      const sc = Math.min(0.72, Math.max(0.36, S.k / 2200));
       if (near && ready && !(intro && S.fly)) {
         const onlyBig = S.k < 480;
         const key = [minLat, maxLat, minLon, maxLon].map((v) => (v * 40) | 0).join(',') + onlyBig;
@@ -211,7 +193,7 @@ export default function WorldMap({ save, others = [], rallies = [], onPick, api,
           ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x, y + 2, 34 * sc, 11 * sc, 0, 0, 6.283); ctx.fill();
           if (th.kind === 'kamp') { spr(ctx, th.lv > 6 ? 'cadir2' : 'cadir', x - 10 * sc, y, sc); spr(ctx, 'ates', x + 26 * sc, y + 4 * sc, sc * 0.6); if (th.lv > 3) spr(ctx, 'haydut', x + 34 * sc, y - 12 * sc, sc * 0.8); }
           else if (th.kind === 'kaynak') { if (th.res === 'o') { spr(ctx, 'agac', x - 16 * sc, y, sc); spr(ctx, 'agac', x + 14 * sc, y + 4 * sc, sc); spr(ctx, 'kutuk', x, y + 10 * sc, sc); } else if (th.res === 'a') spr(ctx, 'altin', x, y, sc * 1.2); else { spr(ctx, 'tarla', x - 16 * sc, y + 6 * sc, sc * 0.8); spr(ctx, 'degirmen', x + 14 * sc, y, sc * 0.8); } }
-          else { spr(ctx, 'kale', x, y, sc * 1.25); ctx.fillStyle = '#d02a2a'; ctx.beginPath(); ctx.moveTo(x, y - 110 * sc); ctx.lineTo(x + 30 * sc, y - 100 * sc + Math.sin(t * 4) * 2); ctx.lineTo(x, y - 90 * sc); ctx.fill(); ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y - 110 * sc); ctx.lineTo(x, y - 80 * sc); ctx.stroke(); }
+          else { spr(ctx, 'kale', x, y, sc * 1.25); ctx.fillStyle = '#d02a2a'; ctx.beginPath(); const kt = y - (SPR.kale ? SPR.kale.height * 0.85 * sc * 1.25 : 80 * sc); ctx.moveTo(x, kt - 24); ctx.lineTo(x + 20, kt - 19 + Math.sin(t * 4) * 2); ctx.lineTo(x, kt - 14); ctx.fill(); ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, kt - 24); ctx.lineTo(x, kt + 4); ctx.stroke(); }
           ctx.globalAlpha = 1;
           if (S.k > 600 || th.kind === 'kale' || th.id === 'start') badge(ctx, x, y + 14, dead ? 'Yağmalandı' : th.kind === 'kaynak' ? `${th.resName} ${th.lv}` : `Sv ${th.lv}`, th.kind === 'kale' ? '#b02a3a' : th.kind === 'kaynak' ? '#2a8a5a' : '#8a4a2a');
           hit.push({ x, y: y - 14, r: 40 * sc + 16, th });
@@ -245,8 +227,9 @@ export default function WorldMap({ save, others = [], rallies = [], onPick, api,
         else {
           const p = (t % 2) / 2, hs = sc * 1.5; ctx.strokeStyle = `rgba(255,210,63,${0.9 - p * 0.9})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(x, y, 50 * hs + p * 40, (50 * hs + p * 40) * 0.42, 0, 0, 6.283); ctx.stroke();
           spr(ctx, 'ev', x, y, hs);
-          ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y - 95 * hs); ctx.lineTo(x, y - 145 * hs); ctx.stroke();
-          ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(x, y - 145 * hs); ctx.lineTo(x + 40 * hs, y - 135 * hs + Math.sin(t * 4) * 3); ctx.lineTo(x, y - 125 * hs); ctx.fill(); ctx.stroke();
+          const top = y - (SPR.ev ? SPR.ev.height * 0.85 * hs : 90 * hs) + 6;
+          ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, top - 34); ctx.stroke();
+          ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(x, top - 34); ctx.lineTo(x + 26, top - 27 + Math.sin(t * 4) * 2); ctx.lineTo(x, top - 20); ctx.fill(); ctx.stroke();
           badge(ctx, x, y + 18, sv.name + ' (sen)', '#c08a00');
           hit.push({ x, y: y - 30 * hs, r: 70 * hs, th: { kind: 'ev' } });
         }

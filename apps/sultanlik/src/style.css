@@ -107,3 +107,10 @@
 .sl-top{flex-wrap:nowrap!important;gap:5px!important;overflow:hidden}
 .sl-top .sl-res{flex:0 1 auto;white-space:nowrap;padding:4px 9px!important}
 .sl-top .sl-res small{display:none}
+.sl-nav .ic{height:30px;width:auto;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+.sl-nav .ic.spr{height:36px}
+.sl-nav button.big .ic{height:40px}
+.sl-nav button.big .ic.spr{height:46px}
+.sl-mcard h2{background:url('/kenney/banner_classic_curtain.png') center/100% 100% no-repeat;color:#fff!important;-webkit-text-stroke:0!important;text-shadow:0 3px 0 #6a1010!important;padding:12px 44px 18px;margin:-4px auto 12px!important;width:fit-content;min-width:60%;box-sizing:border-box;font-size:28px!important}
+.sl-mcard.center h2{margin-left:auto;margin-right:auto}
+.sl-mlist{bottom:calc(112px + env(safe-area-inset-bottom))!important}

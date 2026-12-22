@@ -853,7 +853,7 @@ export default function App() {
             {wm.phase !== 'back' && <button onClick={() => recall(wm.id)}>Geri çağır</button>}
           </div>
         )}
-        {!t && !wm && !send && <nav className="sl-nav"><button onClick={goVillage}><span className="em">🏘️</span>Köy</button><button className="big" onClick={() => mapApi.current && mapApi.current.home()}><span className="em">🏰</span>Evim</button><button onClick={() => { setPanel({ k: 'near' }); loadNear(false); }}><span className="em">🤝</span>Dostlar</button></nav>}
+        {!t && !wm && !send && <nav className="sl-nav"><button onClick={goVillage}><img className="ic" src="./kenney/ic_home.png" alt="" />Köy</button><button className="big" onClick={() => mapApi.current && mapApi.current.home()}><img className="ic spr" src="./kenney/medievalStructure_06.png" alt="" />Evim</button><button onClick={() => { setPanel({ k: 'near' }); loadNear(false); }}><img className="ic" src="./kenney/ic_multiplayer.png" alt="" />Dostlar</button></nav>}
         {common}
       </div>
     );
@@ -881,10 +881,10 @@ export default function App() {
         </div>
       ) : (
         <nav className="sl-nav">
-          <button onClick={() => setPanel({ k: 'build' })}><span className="em">🔨</span>İnşa</button>
-          <button onClick={() => setPanel({ k: 'army' })}><span className="em">⚔️</span>Ordu</button>
-          <button className="big globe" onClick={() => openWorld()}><span className="em">🗺️</span>HARİTA{(s.marches || []).some((m) => m.phase === 'wait') && <em>!</em>}</button>
-          <button onClick={() => { setPanel({ k: 'near' }); loadNear(false); }}><span className="em">🤝</span>Dostlar</button>
+          <button onClick={() => setPanel({ k: 'build' })}><img className="ic" src="./kenney/ic_wrench.png" alt="" />İnşa</button>
+          <button onClick={() => setPanel({ k: 'army' })}><img className="ic" src="./kenney/ic_target.png" alt="" />Ordu</button>
+          <button className="big globe" onClick={() => openWorld()}><img className="ic spr" src="./kenney/medievalStructure_06.png" alt="" />HARİTA{(s.marches || []).some((m) => m.phase === 'wait') && <em>!</em>}</button>
+          <button onClick={() => { setPanel({ k: 'near' }); loadNear(false); }}><img className="ic" src="./kenney/ic_multiplayer.png" alt="" />Dostlar</button>
         </nav>
       )}
 
