@@ -15,6 +15,8 @@ const withTimeout = (p, ms = 15000) => Promise.race([p, new Promise((_, rej) => 
 // ---------- Firebase backend ----------
 let fbPromise = null;
 async function firebaseBackend() {
+  // geliştirme testinde aynı sayfadaki iki pencere bellek içi odayı paylaşır
+  if (import.meta.env.DEV && window.parent.__hub) return window.parent.__hub.backend((window.__uid ||= 'u' + Math.random().toString(36).slice(2, 9)));
   if (!fbPromise) {
     fbPromise = (async () => {
       const [{ initializeApp }, auth, m] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/database')]);
