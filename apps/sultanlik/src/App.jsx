@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { B, T, GRID, LIMIT, RANKS, REQ_TXT, CHAPTERS, cost, btime, bhp, prodRate, prodCap, armyCapOf, tStat, genVillage, newVillage } from './game/data.js';
-import { drawScene, drawBattle, fitView, toGrid, createBattle, deploy, stepBattle, canDeploy } from './game/world.js';
+import { B, T, GRID, LIMIT, RANKS, REQ_TXT, CHAPTERS, cost, btime, bhp, prodRate, prodCap, PROD_MS, armyCapOf, tStat, genVillage, newVillage } from './game/data.js';
+import { drawScene, drawBattle, fitView, fitBattle, toGrid, toScreen, createBattle, deploy, stepBattle, canDeploy } from './game/world.js';
 import { cloud, cloudErr, withTimeout } from './game/cloud.js';
 import { BIOME, biomeAt, planMarch, maxRange, targetLayout, targetLoot, gatherAmount, distanceKm, landAt as isLand, starterCamp } from './game/geo.js';
 import { presence, nearbyPlayers, nearChatLoad, nearChatSend, rallyCreate, rallyJoin, rallyList, rallyFinish, mergeArmies, armySize } from './game/online.js';
@@ -10,6 +10,7 @@ import WorldMap from './WorldMap.jsx';
 import Scene, { Portrait } from './Scene.jsx';
 import { CAST, AS, EVENT_GAP, nextEvent, affordable } from './game/story.js';
 import { unlock, FX } from './game/sfx.js';
+import { drawFigure } from './game/units.js';
 
 const KEY = 'sultanlik-v1';
 const QS = new URLSearchParams(location.search);
@@ -17,7 +18,7 @@ const now = () => Date.now();
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const fmt = (n) => Math.floor(n).toLocaleString('tr-TR');
 const dur = (s) => { s = Math.max(0, Math.ceil(s)); if (s < 60) return s + ' sn'; if (s < 3600) return Math.floor(s / 60) + ' dk ' + (s % 60 ? (s % 60) + ' sn' : ''); return Math.floor(s / 3600) + ' sa ' + Math.floor((s % 3600) / 60) + ' dk'; };
-const gemFor = (sec) => Math.max(1, Math.ceil(sec / 120));
+const gemFor = (sec) => Math.max(1, Math.ceil(sec / 30));
 
 function newSave(name) {
   return { v: 1, name, rank: 0, res: { a: 600, o: 600, y: 900 }, gems: 30, bs: newVillage().map((b) => ({ ...b, t: now(), busy: null })), nid: 10, army: { piyade: 12 }, queue: [], sefer: {}, stats: { egit: 12, yagma: 0, savun: 0 }, tro: 0, seen: {}, clan: null, news: [], home: null, marches: [], cleared: {}, ads: { day: '', n: 0, sp: 0 }, mid: 1, rallyDone: {} };
@@ -36,7 +37,7 @@ const busyCount = (s) => s.bs.filter((b) => b.busy).length;
 const countOf = (s, k) => s.bs.filter((b) => b.k === k).length;
 const seferWon = (s) => Object.values(s.sefer).filter((x) => x >= 1).length;
 const starsTotal = (s) => Object.values(s.sefer).reduce((a, b) => a + b, 0);
-const pending = (b) => (B[b.k].prod && b.lv > 0 && !b.busy ? Math.min(prodCap(b.k, b.lv), (prodRate(b.k, b.lv) * (now() - b.t)) / 3600000) : 0);
+const pending = (b) => (B[b.k].prod && b.lv > 0 && !b.busy ? Math.min(prodCap(b.k, b.lv), (prodRate(b.k, b.lv) * (now() - b.t)) / PROD_MS) : 0);
 function reqVal(s, k) { return k === 'konak' ? konakLv(s) : k === 'sefer' ? seferWon(s) : k === 'egit' ? s.stats.egit : k === 'yagma' ? s.stats.yagma : k === 'kule' ? s.bs.filter((b) => b.k === 'kule' && b.lv > 0).length : k === 'yildiz' ? starsTotal(s) : 0; }
 
 function tickSave(s) {
@@ -47,7 +48,7 @@ function tickSave(s) {
   for (const m of s.marches || []) {
     if (m.phase === 'go' && m.arrive <= t) {
       changed = true;
-      if (m.tk === 'kaynak') { m.phase = 'gather'; m.gatherEnd = t + (50 + m.tlv * 12) * 1000; ev.push(`Ordun ${m.tname} alanına ulaştı, topluyor.`); }
+      if (m.tk === 'kaynak') { m.phase = 'gather'; m.gatherEnd = t + (10 + m.tlv * 3) * 1000; ev.push(`Ordun ${m.tname} alanına ulaştı, topluyor.`); }
       else { m.phase = 'wait'; ev.push(`Ordun ${m.tname} önüne vardı! Saldırı emri bekliyor.`); }
     } else if (m.phase === 'gather' && m.gatherEnd <= t) { changed = true; m.loot = { a: 0, o: 0, y: 0, [m.res]: m.amount }; startBack(m, t); }
     else if (m.phase === 'back' && m.backEnd <= t) {
@@ -61,7 +62,7 @@ function tickSave(s) {
   return { changed, done, ev };
 }
 
-function startBack(m, t) { m.phase = 'back'; m.backStart = t; m.backEnd = t + Math.max(8000, (m.arrive - m.start) * 0.85); }
+function startBack(m, t) { m.phase = 'back'; m.backStart = t; m.backEnd = t + Math.max(4000, (m.arrive - m.start) * 0.7); }
 const unitsOf = (army) => Object.entries(army || {}).reduce((a, [k, n]) => a + n * T[k].sz, 0);
 const sumArmy = (army) => Object.values(army || {}).reduce((a, b) => a + b, 0);
 const today = () => new Date().toDateString();
@@ -73,21 +74,47 @@ function Res({ k, v, cap }) { return <span className={'sl-res r-' + k}><i />{fmt
 function Cost({ c, s }) { return <span className="sl-cost">{c.a > 0 && <span className={s && s.res.a < c.a ? 'no' : ''}><i className="ra" />{fmt(c.a)}</span>}{c.o > 0 && <span className={s && s.res.o < c.o ? 'no' : ''}><i className="ro" />{fmt(c.o)}</span>}{c.y > 0 && <span className={s && s.res.y < c.y ? 'no' : ''}><i className="ry" />{fmt(c.y)}</span>}</span>; }
 function Stars({ n, size = 18 }) { return <span className="sl-stars">{[0, 1, 2].map((i) => <svg key={i} width={size} height={size} viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z" fill={i < n ? '#ffd23f' : '#4a3f7a'} stroke="#1c1442" strokeWidth="1" /></svg>)}</span>; }
 
+// ---------- asker simgesi ----------
+function TroopIcon({ k, size = 46 }) {
+  const cv = useRef(null);
+  useEffect(() => {
+    const c = cv.current, ctx = c.getContext('2d'); c.width = c.height = size * 2; ctx.setTransform(2, 0, 0, 2, 0, 0);
+    const S = size / (k === 'kocbasi' ? 4 : k === 'muhafiz' ? 4.6 : 3.8);
+    drawFigure(ctx, size / 2, size - 4, S, { k, col: T[k].col, walk: 0, dir: 1 });
+  }, [k, size]);
+  return <canvas ref={cv} className="sl-ticon" style={{ width: size, height: size }} />;
+}
+
+// köyde gezinen askerler: ordugâhın çevresinde küçük turlar atar
+function wanderers(s, t) {
+  const camp = s.bs.find((b) => b.k === 'ordugah') || s.bs.find((b) => b.k === 'konak');
+  if (!camp) return [];
+  const out = [];
+  for (const [k, n] of Object.entries(s.army)) for (let i = 0; i < n && out.length < 24; i++) {
+    const j = out.length, a = j * 2.4, r = 1.35 + (j % 4) * 0.42, w = t / 2600 + j * 1.7;
+    const x = camp.x + 1 + Math.cos(a) * r + Math.sin(w) * 0.45, y = camp.y + 1 + Math.sin(a) * r + Math.cos(w * 0.8) * 0.45;
+    const moving = Math.sin(w * 1.3) > -0.3;
+    out.push({ k, x, y, col: T[k].col, sz: T[k].sz, walk: moving ? t / 110 + j : 0, dir: Math.cos(w) >= 0 ? 1 : -1 });
+  }
+  return out;
+}
+
 // ---------- köy tuvali ----------
-function Village({ save, sel, place, onTap, bad }) {
+function Village({ save, sel, place, onTap, bad, api }) {
   const cv = useRef(null), V = useRef(null), sr = useRef({ save, sel, place }); sr.current = { save, sel, place };
   const ptrs = useRef(new Map()), drag = useRef(null);
   useEffect(() => {
     const c = cv.current, ctx = c.getContext('2d'); let raf;
     const loop = () => {
       const dpr = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight;
-      if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); if (!V.current) V.current = fitView(w, h, 1.3); }
-      if (!V.current) V.current = fitView(w, h, 1.3);
+      if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); if (!V.current) V.current = fitView(w, h, 1.7); }
+      if (!V.current) V.current = fitView(w, h, 1.7);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const { save: s, sel: sl, place: pl } = sr.current, t = now();
       const list = s.bs.slice();
       if (pl && pl.at) list.push({ k: pl.k, lv: 1, x: pl.at[0], y: pl.at[1], ghost: true, id: -1 });
       drawScene(ctx, V.current, w, h, list, {
+        units: wanderers(s, t),
         bad: pl ? (gx, gy) => bad(gx, gy, pl) : null,
         decor: (b) => {
           if (b.ghost) return { ghost: true, sel: true };
@@ -101,6 +128,8 @@ function Village({ save, sel, place, onTap, bad }) {
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
+    // bir binanın ekrandaki yeri (uçan yazılar için)
+    if (api) api.current = { pos: (b) => { const v = V.current; if (!v) return null; const r = c.getBoundingClientRect(), [x, y] = toScreen(v, b.x + B[b.k].sz / 2, b.y + B[b.k].sz / 2, 30); return [r.left + x, r.top + y]; } };
     const wheel = (e) => { e.preventDefault(); zoomAt(e.offsetX, e.offsetY, e.deltaY < 0 ? 1.1 : 0.9); };
     c.addEventListener('wheel', wheel, { passive: false });
     return () => { cancelAnimationFrame(raf); c.removeEventListener('wheel', wheel); };
@@ -140,13 +169,17 @@ function Battle({ layout, army, smith, title, loot, onEnd }) {
   useEffect(() => {
     const s = createBattle(layout, army, smith);
     st.current = s; if (QS.has('test')) window.__slb = s;
-    s.onEnd = (x) => setTimeout(() => setDone({ stars: x.stars, pct: x.pct }), 700);
-    const c = cv.current, ctx = c.getContext('2d'); let raf, last = performance.now(), lh = '';
+    s.onEnd = (x) => setTimeout(() => { x.stars ? FX.win() : FX.lose(); setDone({ stars: x.stars, pct: x.pct }); }, 1100);
+    const c = cv.current, ctx = c.getContext('2d'); let raf, last = performance.now(), lh = '', stars_ = 0;
+    const last_ = {}; unlock();
     const loop = (tm) => {
       const dt = Math.min(0.05, (tm - last) / 1000); last = tm;
       for (let i = 0; i < sp.current; i++) stepBattle(s, dt);
+      // aynı sesi üst üste çalma
+      for (const n of new Set(s.sfx.splice(0))) { const gap = n === 'boom' || n === 'hit' ? 180 : 140; if (!last_[n] || tm - last_[n] > gap) { last_[n] = tm; FX[n] && FX[n](); } }
+      if (s.stars > stars_) { stars_ = s.stars; FX.win(); }
       const dpr = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight;
-      if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); V.current = fitView(w, h, 1.22); }
+      if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); V.current = fitBattle(w, h, s.bs); }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       drawBattle(ctx, V.current, w, h, s, { showBad: !s.started || pk.current });
       const k = [Math.ceil(s.dur - s.t), s.pct, s.stars, JSON.stringify(s.army)].join('|');
@@ -178,7 +211,7 @@ function Battle({ layout, army, smith, title, loot, onEnd }) {
       <div className="sl-bbar">
         {Object.entries(hud.army).filter(([, n]) => n >= 0).map(([k, n]) => (
           <button key={k} className={'sl-troop' + (pickT === k ? ' on' : '') + (!n ? ' empty' : '')} onClick={() => setPickT(k)} disabled={!n}>
-            <i style={{ background: T[k].col }} /><b>{T[k].n}</b><small>x{n}</small>
+            <TroopIcon k={k} /><b>{T[k].n}</b><small>x{n}</small>
           </button>
         ))}
         <button className="sl-sp" onClick={() => setSpeed(speed === 1 ? 2 : 1)}>x{speed}</button>
@@ -220,7 +253,22 @@ export default function App() {
   const [rallies, setRallies] = useState({ st: 'idle', list: [] });
   const [fade, setFade] = useState(false);
   const [loc, setLoc] = useState({ st: 'idle' });
-  const mapApi = useRef(null), subs = useRef({});
+  const mapApi = useRef(null), subs = useRef({}), villageApi = useRef(null);
+  const [flies, setFlies] = useState([]);
+  const flyId = useRef(0);
+  // ekranda uçup kaybolan yazı/simge; from ve to ekran koordinatı
+  const fly = (items) => {
+    const added = items.map((f) => ({ ...f, id: ++flyId.current }));
+    setFlies((x) => [...x.slice(-30), ...added]);
+    setTimeout(() => setFlies((x) => x.filter((f) => !added.some((a) => a.id === f.id))), 1700);
+  };
+  const flyRes = (res, amt, from) => {
+    if (!from) return;
+    const el = document.querySelector('.sl-top .r-' + res), r = el && el.getBoundingClientRect();
+    const to = r ? [r.left + 12, r.top + r.height / 2] : [from[0], from[1] - 200];
+    fly([{ cls: 'text', text: '+' + fmt(amt), from, to: [from[0], from[1] - 46], delay: 0 },
+      ...[0, 1, 2, 3, 4, 5].map((i) => ({ cls: 'coin ' + res, text: '', from: [from[0] + (i - 2.5) * 9, from[1] + (i % 2) * 8], to, delay: i * 70 }))]);
+  };
   const [, force] = useState(0);
   useEffect(() => { document.title = 'Sultanlık Dünya'; }, []);
 
@@ -232,8 +280,17 @@ export default function App() {
   useEffect(() => {
     if (!save) return undefined;
     const id = setInterval(() => {
-      const s = clone(S.current); const r = tickSave(s);
-      if (r.changed) { persist(s); S.current = s; setSave(s); r.done.forEach((b) => say(`${B[b.k].n} ${b.lv}. seviye hazır!`)); r.ev.forEach((x) => say(x)); upload(s); }
+      const s = clone(S.current); const before = { ...S.current.army }; const trained = S.current.queue.filter((q) => q.until <= Date.now()); const r = tickSave(s);
+      if (r.changed) {
+        persist(s); S.current = s; setSave(s);
+        const at = (b, text) => { const p = villageApi.current && b && villageApi.current.pos(b); if (p) fly([{ cls: 'text big', text, from: p, to: [p[0], p[1] - 70], delay: 0 }]); };
+        if (trained.length) {
+          unlock(); FX.pick();
+          const n = {}; trained.forEach((q) => { n[q.k] = (n[q.k] || 0) + 1; });
+          at(s.bs.find((b) => b.k === 'kisla'), Object.entries(n).map(([k, c]) => `+${c} ${T[k].n}`).join(' '));
+        }
+        r.done.forEach((b) => { unlock(); FX.win(); at(b, '✨ Hazır!'); });
+        r.done.forEach((b) => say(`${B[b.k].n} ${b.lv}. seviye hazır!`)); r.ev.forEach((x) => say(x)); upload(s); }
       else force((x) => x + 1);
     }, 1000);
     return () => clearInterval(id);
@@ -369,11 +426,14 @@ export default function App() {
     setSel(b.id); setPanel({ k: 'bld', id: b.id });
   };
   const collect = (id) => {
+    const cur = s.bs.find((q) => q.id === id), res = B[cur.k].prod;
+    const got = Math.min(Math.floor(pending(cur)), capOf(s) - s.res[res]);
+    if (got > 0) { unlock(); FX.pick(); flyRes(res, got, villageApi.current && villageApi.current.pos(cur)); }
     mut((x) => {
       const b = x.bs.find((q) => q.id === id), r = B[b.k].prod, amt = Math.floor(pending(b)), room = capOf(x) - x.res[r];
       const take = Math.max(0, Math.min(amt, room));
       x.res[r] += take; const rest = amt - take;
-      b.t = now() - (rest / prodRate(b.k, b.lv)) * 3600000;
+      b.t = now() - (rest / prodRate(b.k, b.lv)) * PROD_MS;
       if (rest > 0) setTimeout(() => say('Depo dolu! Ambar yap ya da geliştir.'), 0);
     });
   };
@@ -415,6 +475,7 @@ export default function App() {
     if (t.kisla > kislaLv(s)) return say(`Kışla ${t.kisla}. seviye gerekli.`);
     if (au + t.sz > ac) return say('Ordugâh dolu. Yeni ordugâh yap ya da geliştir.');
     if (s.res.y < t.cost) return say('Yemek yetmiyor.');
+    unlock(); FX.latch();
     mut((sv) => { sv.res.y -= t.cost; const last = sv.queue.length ? sv.queue[sv.queue.length - 1].until : now(); sv.queue.push({ k, until: Math.max(last, now()) + t.t * 1000 }); });
   };
   const finishQueue = () => {
@@ -469,7 +530,7 @@ export default function App() {
     else if (m.phase === 'gather') m.gatherEnd = t + Math.max(0, (m.gatherEnd - t) / 2);
     else if (m.phase === 'back') { m.backEnd = t + Math.max(0, (m.backEnd - t) / 2); }
   }), 'Sefer yarı yarıya hızlandı!');
-  const recall = (id) => mut((sv) => { const m = sv.marches.find((q) => q.id === id); if (!m || m.phase === 'back') return; const t = now(); if (m.phase === 'go') { const gone = t - m.start; m.backStart = t; m.backEnd = t + Math.max(4000, gone); m.phase = 'back'; m.to = { lat: m.from.lat + (m.to.lat - m.from.lat) * Math.min(1, gone / (m.arrive - m.start)), lon: m.from.lon + (m.to.lon - m.from.lon) * Math.min(1, gone / (m.arrive - m.start)) }; } else { if (m.phase === 'gather') { const f = 1 - Math.max(0, m.gatherEnd - t) / ((50 + m.tlv * 12) * 1000); m.loot = { a: 0, o: 0, y: 0, [m.res]: Math.round(m.amount * f) }; } startBack(m, t); } });
+  const recall = (id) => mut((sv) => { const m = sv.marches.find((q) => q.id === id); if (!m || m.phase === 'back') return; const t = now(); if (m.phase === 'go') { const gone = t - m.start; m.backStart = t; m.backEnd = t + Math.max(4000, gone); m.phase = 'back'; m.to = { lat: m.from.lat + (m.to.lat - m.from.lat) * Math.min(1, gone / (m.arrive - m.start)), lon: m.from.lon + (m.to.lon - m.from.lon) * Math.min(1, gone / (m.arrive - m.start)) }; } else { if (m.phase === 'gather') { const f = 1 - Math.max(0, m.gatherEnd - t) / ((10 + m.tlv * 3) * 1000); m.loot = { a: 0, o: 0, y: 0, [m.res]: Math.round(m.amount * f) }; } startBack(m, t); } });
   const attackFromMarch = async (m) => {
     let lay, loot, title = m.tname;
     if (m.tk === 'oyuncu') {
@@ -492,7 +553,7 @@ export default function App() {
       if (r.heal) for (const [k, n] of Object.entries(cfg.army)) left[k] = Math.max(left[k] || 0, Math.min(n, (left[k] || 0) + Math.ceil((n - (left[k] || 0)) / 2)));
       if (m) { m.army = left; m.loot = got; startBack(m, now()); if (!sumArmy(left)) { m.backEnd = m.backStart + 4000; } }
       if (cfg.tk === 'oyuncu') { if (r.stars >= 1) { sv.stats.yagma++; sv.tro += r.stars * 10; } else sv.tro = Math.max(0, sv.tro - 8); }
-      else { sv.sefer[cfg.tid] = Math.max(sv.sefer[cfg.tid] || 0, r.stars); if (r.stars >= 1) sv.cleared[cfg.tid] = now() + 6 * 3600e3; if (r.stars === 3) sv.gems += 1; }
+      else { sv.sefer[cfg.tid] = Math.max(sv.sefer[cfg.tid] || 0, r.stars); if (r.stars >= 1) sv.cleared[cfg.tid] = now() + 15 * 60e3; if (r.stars === 3) sv.gems += 1; }
       sv.news.unshift(`${cfg.title}: ${r.stars} yıldız, %${r.pct}`); sv.news = sv.news.slice(0, 30);
       for (const k of Object.keys(sv.cleared)) if (sv.cleared[k] < now()) delete sv.cleared[k];
     });
@@ -524,7 +585,7 @@ export default function App() {
   };
   const adBuild = (id) => {
     if (adsToday.sp >= 8) return say('Bugünkü reklamla hızlandırma hakkın bitti.');
-    watchAd(() => mut((sv) => { const q = sv.bs.find((x) => x.id === id); if (!q || !q.busy) return; q.busy.until -= 30 * 60 * 1000; const a = sv.ads && sv.ads.day === today() ? sv.ads : { day: today(), n: 0, sp: 0 }; sv.ads = { ...a, sp: a.sp + 1 }; tickSave(sv); }), '30 dakika kazandın!');
+    watchAd(() => mut((sv) => { const q = sv.bs.find((x) => x.id === id); if (!q || !q.busy) return; q.busy.until = now(); const a = sv.ads && sv.ads.day === today() ? sv.ads : { day: today(), n: 0, sp: 0 }; sv.ads = { ...a, sp: a.sp + 1 }; tickSave(sv); }), 'İnşaat bitti!');
   };
 
   // ---------- yakındakiler ve bölge sohbeti ----------
@@ -801,6 +862,10 @@ export default function App() {
       )}
       {toast && <div className="sl-toast" key={toast}>{toast}</div>}
       {fade && <div className="sl-fade" />}
+      {flies.map((f) => {
+        const top = document.querySelector('.sl'), r = top ? top.getBoundingClientRect() : { left: 0, top: 0 };
+        return <span key={f.id} className={'sl-fly ' + f.cls} style={{ left: f.from[0] - r.left, top: f.from[1] - r.top, '--dx': f.to[0] - f.from[0] + 'px', '--dy': f.to[1] - f.from[1] + 'px', animationDelay: f.delay + 'ms' }}>{f.text}</span>;
+      })}
     </>
   );
 
@@ -856,7 +921,7 @@ export default function App() {
           <div className="sl-sheet pop">
             <div className="sl-sh-h"><b>Ordunu seç</b><span>{send.t.kind === 'oyuncu' ? send.t.n : send.t.name}</span><button className="x" onClick={() => setSend(null)}>×</button></div>
             {Object.entries(s.army).filter(([, n]) => n > 0).map(([k, n]) => (
-              <div key={k} className="sl-pick"><i style={{ background: T[k].col }} /><b>{T[k].n}</b><small>hız {T[k].sp}</small>
+              <div key={k} className="sl-pick"><TroopIcon k={k} size={40} /><b>{T[k].n}</b><small>hız {T[k].sp}</small>
                 <button onClick={() => setSend((x) => ({ ...x, army: { ...x.army, [k]: Math.max(0, (x.army[k] || 0) - (n > 10 ? 5 : 1)) } }))}>−</button>
                 <em>{send.army[k] || 0}/{n}</em>
                 <button onClick={() => setSend((x) => ({ ...x, army: { ...x.army, [k]: Math.min(n, (x.army[k] || 0) + (n > 10 ? 5 : 1)) } }))}>+</button>
@@ -896,7 +961,17 @@ export default function App() {
       <div className="sl-hint">{hint}</div>
       <button className="sl-chest" onClick={() => setPanel({ k: 'chest' })}>🎁{adsToday.n < AD_LADDER.length && <em>{AD_LADDER.length - adsToday.n}</em>}</button>
       {eventReady && !place && !panel && !ev && <button className="sc-letter" title="Haber var" onClick={openEvent}>✉️</button>}
-      <Village save={s} sel={sel} place={place} onTap={onTap} bad={badCell} />
+      {(() => {
+        const ready = s.bs.filter((b) => B[b.k].prod && !b.busy && pending(b) >= Math.max(10, prodCap(b.k, b.lv) * 0.15));
+        return ready.length > 1 && !place && !panel && !ev && <button className="sc-all" onClick={() => ready.forEach((b, i) => setTimeout(() => collect(b.id), i * 140))}>🧺 Hepsini topla</button>;
+      })()}
+      {s.queue.length > 0 && !place && !panel && !ev && (
+        <button className="sl-train" onClick={() => setPanel({ k: 'army' })}>
+          <TroopIcon k={s.queue[0].k} size={40} />
+          <span><b>{T[s.queue[0].k].n} eğitiliyor · {s.queue.length}</b><i><em style={{ animationDuration: T[s.queue[0].k].t + 's' }} key={s.queue[0].until} /></i></span>
+        </button>
+      )}
+      <Village save={s} sel={sel} place={place} onTap={onTap} bad={badCell} api={villageApi} />
       {place ? (
         <div className="sl-placebar">
           <span>{place.move ? 'Taşı' : B[place.k].n}: yer seç</span>
@@ -918,7 +993,7 @@ export default function App() {
           <p className="sl-d">{B[selB.k].d}</p>
           <div className="sl-info">
             <span>Can {bhp(selB.k, Math.max(1, selB.lv))}</span>
-            {B[selB.k].prod && <span>Üretim {prodRate(selB.k, Math.max(1, selB.lv))}/saat · biriken {fmt(pending(selB))}</span>}
+            {B[selB.k].prod && <span>Üretim {prodRate(selB.k, Math.max(1, selB.lv))}/5 dk · biriken {fmt(pending(selB))}</span>}
             {selB.k === 'ambar' && <span>Depo +{fmt(B.ambar.cap * selB.lv)}</span>}
             {selB.k === 'ordugah' && <span>Ordu +{armyCapOf(selB.lv)}</span>}
             {B[selB.k].def && <span>Menzil {B[selB.k].def.r} · güç x{(1 + 0.3 * (selB.lv - 1)).toFixed(1)}</span>}
@@ -926,7 +1001,7 @@ export default function App() {
             {selB.k === 'kisla' && <span>Açılan: {Object.values(T).filter((t) => t.kisla <= selB.lv).map((t) => t.n).join(', ')}</span>}
           </div>
           {selB.busy ? (
-            <div className="sl-row"><span>Bitiş: {dur((selB.busy.until - now()) / 1000)}</span><button className="gem" onClick={() => speedup(selB.id)}>{gemFor((selB.busy.until - now()) / 1000)} elmas</button><button className="ad" onClick={() => adBuild(selB.id)}>📺 −30 dk</button></div>
+            <div className="sl-row"><span>Bitiş: {dur((selB.busy.until - now()) / 1000)}</span><button className="gem" onClick={() => speedup(selB.id)}>{gemFor((selB.busy.until - now()) / 1000)} elmas</button><button className="ad" onClick={() => adBuild(selB.id)}>📺 Hemen bitir</button></div>
           ) : selB.lv < B[selB.k].max ? (
             <div className="sl-row"><span>{selB.lv + 1}. seviye: <Cost c={cost(selB.k, selB.lv + 1)} s={s} /> · {dur(btime(selB.k, selB.lv + 1))}</span><button className="pri" onClick={() => upgrade(selB.id)}>Geliştir</button></div>
           ) : <p className="sl-d">En üst seviyede.</p>}
@@ -962,12 +1037,13 @@ export default function App() {
             const st = tStat(k, smithLv(s)), lock = t.kisla > kislaLv(s);
             return (
               <div key={k} className={'sl-trow' + (lock ? ' lock' : '')}>
-                <i style={{ background: t.col }} />
+                <TroopIcon k={k} size={54} />
                 <div><b>{t.n} <small>x{s.army[k] || 0}</small></b><small>{lock ? `Kışla ${t.kisla}. seviye gerekli` : `${t.d} Can ${st.hp}, hasar ${Math.round(st.dps)}/sn, yer ${t.sz}`}</small></div>
                 <button disabled={lock} onClick={() => train(k)}><i className="ry" />{t.cost}<small>{t.t} sn</small></button>
               </div>
             );
           })}
+          {s.queue.length > 0 && <div className="sl-queue">{s.queue.slice(0, 8).map((q, i) => <span key={q.until} className={i === 0 ? 'now' : ''}><TroopIcon k={q.k} size={34} />{i === 0 && <em style={{ animationDuration: T[q.k].t + 's' }} />}</span>)}{s.queue.length > 8 && <b>+{s.queue.length - 8}</b>}</div>}
           {s.queue.length > 0 && <div className="sl-row"><span>Sırada {s.queue.length} asker · {dur((s.queue[s.queue.length - 1].until - now()) / 1000)}</span><button className="gem" onClick={finishQueue}>Bitir · {gemFor((s.queue[s.queue.length - 1].until - now()) / 1000)} elmas</button></div>}
           <p className="sl-d">Savaşta sahaya sürdüğün askerler geri dönmez; sürmediklerin ordunda kalır.</p>
         </div></div>

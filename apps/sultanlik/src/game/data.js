@@ -24,18 +24,19 @@ export const LIMIT = {
   top: [0, 0, 1, 1, 2, 2, 3, 3], sur: [0, 10, 18, 26, 34, 40, 46, 52], demirci: [0, 0, 1, 1, 1, 1, 1, 1], usta: [0, 1, 1, 1, 1, 1, 1, 1],
 };
 export const cost = (k, lv) => { const c = B[k].c, f = Math.pow(k === 'sur' ? 1.6 : 1.85, lv - 1); return { a: Math.round(c.a * f / 5) * 5, o: Math.round(c.o * f / 5) * 5 }; };
-export const btime = (k, lv) => Math.min(6 * 3600, Math.round(B[k].t * Math.pow(k === 'sur' ? 1.5 : 2.25, lv - 1)));
+export const btime = (k, lv) => Math.max(3, Math.min(150, Math.round(B[k].t * 0.3 * Math.pow(k === 'sur' ? 1.3 : 1.6, lv - 1))));
 export const bhp = (k, lv) => Math.round(B[k].hp * (1 + 0.38 * (lv - 1)));
 export const prodRate = (k, lv) => (B[k].rate ? Math.round(B[k].rate * (1 + 0.55 * (lv - 1))) : 0);
+export const PROD_MS = 5 * 60 * 1000; // prodRate kadar üretim bu sürede
 export const prodCap = (k, lv) => prodRate(k, lv) * 2;
 export const armyCapOf = (lv) => 15 + lv * 10;
 
 export const T = {
-  piyade: { n: 'Piyade', hp: 75, dps: 12, r: 0.7, sp: 1.1, sz: 1, cost: 25, t: 5, kisla: 1, col: '#e8505b', d: 'Ucuz ve dengeli. En yakın binaya saldırır.' },
-  okcu: { n: 'Okçu', hp: 34, dps: 10, r: 3.2, sp: 1.25, sz: 1, cost: 45, t: 7, kisla: 2, col: '#3fb27f', d: 'Uzaktan ok atar, surların arkasını vurabilir.' },
-  atli: { n: 'Atlı', hp: 170, dps: 18, r: 0.7, sp: 2.1, sz: 3, cost: 130, t: 14, kisla: 3, col: '#f08c00', pref: 'res', d: 'Çok hızlı. Önce tarla, maden ve ambarlara koşar.' },
-  kocbasi: { n: 'Koçbaşı', hp: 320, dps: 60, r: 0.8, sp: 0.7, sz: 5, cost: 280, t: 25, kisla: 4, col: '#8d6e63', pref: 'def', d: 'Yavaş ama binalara büyük hasar. Önce savunma kulelerine gider.' },
-  muhafiz: { n: 'Muhafız', hp: 760, dps: 34, r: 0.75, sp: 0.85, sz: 8, cost: 520, t: 40, kisla: 5, col: '#5c7cfa', pref: 'def', d: 'Zırhlı dev. Savunmaların ateşini üstüne çeker.' },
+  piyade: { n: 'Piyade', hp: 75, dps: 12, r: 0.7, sp: 1.1, sz: 1, cost: 25, t: 2, kisla: 1, col: '#e8505b', d: 'Ucuz ve dengeli. En yakın binaya saldırır.' },
+  okcu: { n: 'Okçu', hp: 34, dps: 10, r: 3.2, sp: 1.25, sz: 1, cost: 45, t: 2, kisla: 2, col: '#3fb27f', d: 'Uzaktan ok atar, surların arkasını vurabilir.' },
+  atli: { n: 'Atlı', hp: 170, dps: 18, r: 0.7, sp: 2.1, sz: 3, cost: 130, t: 4, kisla: 3, col: '#f08c00', pref: 'res', d: 'Çok hızlı. Önce tarla, maden ve ambarlara koşar.' },
+  kocbasi: { n: 'Koçbaşı', hp: 320, dps: 60, r: 0.8, sp: 0.7, sz: 5, cost: 280, t: 6, kisla: 4, col: '#8d6e63', pref: 'def', d: 'Yavaş ama binalara büyük hasar. Önce savunma kulelerine gider.' },
+  muhafiz: { n: 'Muhafız', hp: 760, dps: 34, r: 0.75, sp: 0.85, sz: 8, cost: 520, t: 9, kisla: 5, col: '#5c7cfa', pref: 'def', d: 'Zırhlı dev. Savunmaların ateşini üstüne çeker.' },
 };
 export const tStat = (k, smith) => { const f = 1 + 0.15 * (smith || 0); return { ...T[k], hp: Math.round(T[k].hp * f), dps: T[k].dps * f }; };
 

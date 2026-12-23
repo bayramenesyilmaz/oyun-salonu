@@ -2,5 +2,6 @@
   "appId": "com.bayram.sultanlik",
   "appName": "Sultanlık Dünya",
   "webDir": "dist",
-  "backgroundColor": "#1f3b5c"
+  "backgroundColor": "#1f3b5c",
+  "plugins": { "SystemBars": { "insetsHandling": "css", "style": "DARK" } }
 }

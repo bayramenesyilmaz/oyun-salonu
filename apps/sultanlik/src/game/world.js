@@ -1,6 +1,7 @@
 // Sultanlık Yolu: izometrik çizim + savaş motoru (köy ve savaş aynı çizimi kullanır).
 import { B, GRID, bhp, tStat } from './data.js';
 import { art, drawArt } from './art.js';
+import { drawFigure } from './units.js';
 
 export const TW = 64, TH = 32;
 export const iso = (gx, gy) => [(gx - gy) * (TW / 2), (gx + gy) * (TH / 2)];
@@ -13,6 +14,14 @@ export function fitView(w, h, k = 1.3) {
   const z = Math.min((w / (GRID * TW)) * k, (h / (GRID * TH)) * 0.95, 1.8);
   const [cx, cy] = iso(GRID / 2, GRID / 2);
   return { z, ox: w / 2 - cx * z, oy: h / 2 - cy * z + 10 * z };
+}
+
+// savaş kamerası: binaları ve çevresindeki asker koyma boşluğunu ekrana sığdırır
+export function fitBattle(w, h, bs) {
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const b of bs) { const s = B[b.k].sz; for (const [gx, gy] of [[b.x, b.y], [b.x + s, b.y], [b.x, b.y + s], [b.x + s, b.y + s]]) { const [x, y] = iso(gx, gy); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
+  const z = Math.max(0.6, Math.min(1.6, w / (x1 - x0 + 3.2 * TW), h / (y1 - y0 + 7 * TH)));
+  return { z, ox: w / 2 - ((x0 + x1) / 2) * z, oy: h / 2 - ((y0 + y1) / 2) * z + 8 * z };
 }
 
 const shade = (hex, f) => {
@@ -169,23 +178,11 @@ export function drawScene(ctx, v, w, h, bs, opt = {}) {
 }
 
 export function drawUnit(ctx, v, u) {
-  const [x, y] = toScreen(v, u.x, u.y, 0), r = (u.big ? 9 : 6) * v.z * (u.sz >= 5 ? 1.35 : 1);
+  const [x, y] = toScreen(v, u.x, u.y, 0), S = 9 * v.z * (u.sz >= 5 ? 1.15 : 1);
   const img = art('asker', u.k);
-  if (img) {
-    const hop = Math.abs(Math.sin(u.walk || 0)) * 2 * v.z;
-    drawArt(ctx, img, x, y - hop, r * 3.6);
-    if (u.hp < u.max) { const w = 16 * v.z; ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(x - w / 2, y - r * 4.4, w, 3 * v.z); ctx.fillStyle = '#51cf66'; ctx.fillRect(x - w / 2, y - r * 4.4, w * Math.max(0, u.hp / u.max), 3 * v.z); }
-    return;
-  }
-  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.5, 0, 0, 7); ctx.fill();
-  const bob = Math.abs(Math.sin(u.walk || 0)) * 2 * v.z;
-  ctx.fillStyle = u.col; ctx.beginPath(); ctx.arc(x, y - r - bob, r, 0, 7); ctx.fill(); ctx.strokeStyle = '#1c1442'; ctx.lineWidth = 1.5; ctx.stroke();
-  ctx.fillStyle = '#f2c9a0'; ctx.beginPath(); ctx.arc(x, y - r * 2.1 - bob, r * 0.55, 0, 7); ctx.fill();
-  if (u.k === 'okcu') { ctx.strokeStyle = '#6b4226'; ctx.lineWidth = 1.5 * v.z; ctx.beginPath(); ctx.arc(x + r, y - r - bob, r * 0.9, -1.2, 1.2); ctx.stroke(); }
-  else if (u.k === 'kocbasi') { ctx.fillStyle = '#5d4037'; ctx.fillRect(x - r * 1.4, y - r * 0.8 - bob, r * 2.8, r * 0.7); }
-  else if (u.k === 'atli') { ctx.fillStyle = '#6d4c41'; ctx.beginPath(); ctx.ellipse(x, y - r * 0.5, r * 1.3, r * 0.6, 0, 0, 7); ctx.fill(); ctx.fillStyle = u.col; ctx.beginPath(); ctx.arc(x, y - r * 1.3 - bob, r * 0.8, 0, 7); ctx.fill(); }
-  else { ctx.strokeStyle = '#dfe6e9'; ctx.lineWidth = 2 * v.z; ctx.beginPath(); ctx.moveTo(x + r * 0.6, y - r - bob); ctx.lineTo(x + r * 1.6, y - r * 2 - bob - (u.hit ? 4 : 0)); ctx.stroke(); }
-  if (u.hp < u.max) { const w = 16 * v.z; ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(x - w / 2, y - r * 3.2 - bob, w, 3 * v.z); ctx.fillStyle = '#51cf66'; ctx.fillRect(x - w / 2, y - r * 3.2 - bob, w * Math.max(0, u.hp / u.max), 3 * v.z); }
+  if (img) drawArt(ctx, img, x, y - Math.abs(Math.sin(u.walk || 0)) * 2 * v.z, S * 3);
+  else drawFigure(ctx, x, y, S, u);
+  if (u.max && u.hp < u.max) { const w = 18 * v.z, top = y - S * 4.2; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - w / 2, top, w, 3.5 * v.z); ctx.fillStyle = '#51cf66'; ctx.fillRect(x - w / 2, top, w * Math.max(0, u.hp / u.max), 3.5 * v.z); }
 }
 
 // ---------------- savaş ----------------
@@ -200,7 +197,7 @@ export function createBattle(layout, army, smith = 0, dur = 180) {
   const bad = Array.from({ length: GRID + 6 }, () => Array(GRID + 6).fill(false));
   for (const b of bs) for (let i = -1; i <= b.s; i++) for (let j = -1; j <= b.s; j++) { const x = b.x + i + 3, y = b.y + j + 3; if (bad[y] && x >= 0 && x < GRID + 6) bad[y][x] = true; }
   const total = bs.filter((b) => b.k !== 'sur').length;
-  return { bs, occ, bad, units: [], army: { ...army }, smith, t: 0, dur, proj: [], fx: [], pct: 0, stars: 0, konakDown: false, over: false, total, started: false, deployed: 0, uid: 1 };
+  return { bs, occ, bad, units: [], army: { ...army }, smith, t: 0, dur, proj: [], fx: [], sfx: [], shake: 0, pct: 0, stars: 0, konakDown: false, over: false, total, started: false, deployed: 0, uid: 1 };
 }
 export const canDeploy = (st, gx, gy) => {
   if (gx < -3 || gy < -3 || gx >= GRID + 3 || gy >= GRID + 3) return false;
@@ -210,6 +207,7 @@ export function deploy(st, k, gx, gy) {
   if (st.over || !st.army[k] || !canDeploy(st, gx, gy)) return false;
   st.army[k]--; st.started = true; st.deployed++;
   const s = tStat(k, st.smith);
+  st.fx.push({ x: gx, y: gy, t: 0, T: 0.35, k: 'poof' }); st.sfx.push('land');
   st.units.push({ id: st.uid++, k, x: gx + (Math.random() - 0.5) * 0.3, y: gy + (Math.random() - 0.5) * 0.3, hp: s.hp, max: s.hp, s, col: s.col, sz: s.sz, big: s.sz >= 5, tgt: null, walk: 0, cd: 0 });
   return true;
 }
@@ -235,19 +233,22 @@ export function stepBattle(st, dt) {
     const tg = u.wall && u.wall.alive ? u.wall : u.tgt;
     if (!tg) continue;
     const d = edgeDist(u, tg);
+    u.dir = (tg.cx - u.x) - (tg.cy - u.y) >= 0 ? 1 : -1; // ekranda sağa mı sola mı
     if (d <= u.s.r) {
       u.cd -= dt; u.hit = u.cd > 0.25;
       if (u.cd <= 0) {
         u.cd = 0.5;
         const dmg = u.s.dps * 0.5 * (u.k === 'kocbasi' && tg.k !== 'sur' ? 1.6 : 1);
         if (u.k === 'okcu') st.proj.push({ x: u.x, y: u.y, tx: tg.cx, ty: tg.cy, t: 0, T: 0.3, kind: 'ok', h0: 10, h1: 20 });
-        tg.hp -= dmg;
+        tg.hp -= dmg; tg.flash = 0.12;
+        if (u.k !== 'okcu' && st.fx.length < 60) { const hx = Math.max(tg.x, Math.min(u.x, tg.x + tg.s)), hy = Math.max(tg.y, Math.min(u.y, tg.y + tg.s)); st.fx.push({ x: hx, y: hy, t: 0, T: 0.25, k: 'spark' }); }
+        st.sfx.push(u.k === 'kocbasi' ? 'ko' : u.k === 'okcu' ? 'jump' : 'latch');
         if (tg.hp <= 0 && tg.alive) killBuilding(st, tg);
       }
     } else {
       u.wall = null;
       const dx = tg.cx - u.x, dy = tg.cy - u.y, l = Math.hypot(dx, dy) || 1;
-      const nx = u.x + (dx / l) * u.s.sp * dt, ny = u.y + (dy / l) * u.s.sp * dt;
+      const nx = u.x + (dx / l) * u.s.sp * 1.4 * dt, ny = u.y + (dy / l) * u.s.sp * 1.4 * dt;
       const cell = st.occ[Math.floor(ny)] && st.occ[Math.floor(ny)][Math.floor(nx)];
       if (cell && cell.alive && cell.k === 'sur' && cell !== tg) { u.wall = cell; }
       else { u.x = nx; u.y = ny; u.walk += dt * 12; }
@@ -274,6 +275,7 @@ export function stepBattle(st, dt) {
     }
     if (D.kind === 'top' && b.cool <= 0) {
       b.cool = D.rate; b.aim = Math.atan2((tgt.y - b.cy) + (tgt.x - b.cx), (tgt.x - b.cx) - (tgt.y - b.cy));
+      st.sfx.push('shot'); st.fx.push({ x: b.cx, y: b.cy, t: 0, T: 0.2, k: 'spark' });
       st.proj.push({ x: b.cx, y: b.cy, tx: tgt.x, ty: tgt.y, t: 0, T: 0.7, kind: 'top', h0: 18, h1: 0, dmg: D.dmg * lvf, splash: D.splash });
     }
   }
@@ -283,12 +285,14 @@ export function stepBattle(st, dt) {
     if (p.t >= p.T && !p.done) {
       p.done = true;
       if (p.kind === 'ok' && p.u) { p.u.hp -= p.dmg; }
-      if (p.kind === 'top') { st.fx.push({ x: p.tx, y: p.ty, t: 0, T: 0.4, k: 'boom' }); for (const u of st.units) if (u.hp > 0 && Math.hypot(u.x - p.tx, u.y - p.ty) < p.splash) u.hp -= p.dmg; }
+      if (p.kind === 'top') { st.fx.push({ x: p.tx, y: p.ty, t: 0, T: 0.4, k: 'boom' }); st.shake = Math.max(st.shake, 4); st.sfx.push('boom'); for (const u of st.units) if (u.hp > 0 && Math.hypot(u.x - p.tx, u.y - p.ty) < p.splash) u.hp -= p.dmg; }
     }
   }
   st.proj = st.proj.filter((p) => !p.done);
   for (const u of st.units) if (u.hp <= 0 && !u.dead) { u.dead = true; st.fx.push({ x: u.x, y: u.y, t: 0, T: 0.5, k: 'poof' }); }
   st.units = st.units.filter((u) => !u.dead);
+  for (const b of st.bs) if (b.flash > 0) b.flash -= dt;
+  st.shake = Math.max(0, st.shake - dt * 30);
   for (const f of st.fx) f.t += dt; st.fx = st.fx.filter((f) => f.t < f.T);
   // sonuç
   const left = Object.values(st.army).reduce((a, b) => a + b, 0);
@@ -296,7 +300,9 @@ export function stepBattle(st, dt) {
 }
 function killBuilding(st, b) {
   b.alive = false; b.hp = 0;
-  st.fx.push({ x: b.cx, y: b.cy, t: 0, T: 0.7, k: 'boom', big: true });
+  st.fx.push({ x: b.cx, y: b.cy, t: 0, T: 0.7, k: 'boom', big: true }); st.shake = 9; st.sfx.push('hit');
+  for (let i = 0; i < 9; i++) st.fx.push({ x: b.cx, y: b.cy, t: 0, T: 0.6 + Math.random() * 0.3, k: 'rubble', vx: (Math.random() - 0.5) * 70, vy: 30 + Math.random() * 60 });
+  if (b.k !== 'sur') st.fx.push({ x: b.cx, y: b.cy, t: 0, T: 1, k: 'loot' });
   if (b.k === 'konak') st.konakDown = true;
   const dead = st.bs.filter((x) => !x.alive && x.k !== 'sur').length;
   st.pct = Math.round((dead / Math.max(1, st.total)) * 100);
@@ -305,22 +311,52 @@ function killBuilding(st, b) {
 }
 function end(st) { st.over = true; if (st.onEnd) st.onEnd(st); }
 
-export function drawBattle(ctx, v, w, h, st, opt = {}) {
+export function drawBattle(ctx, v0, w, h, st, opt = {}) {
+  const k = st.shake || 0;
+  const v = k ? { z: v0.z, ox: v0.ox + (Math.random() - 0.5) * k, oy: v0.oy + (Math.random() - 0.5) * k } : v0;
   drawScene(ctx, v, w, h, st.bs, {
     units: st.units,
     bad: opt.showBad ? (gx, gy) => !canDeploy(st, gx + 0.5, gy + 0.5) : null,
     decor: (b) => ({ dead: !b.alive, hp: b.alive ? b.hp / b.max : null, aim: b.aim }),
   });
+  const z = v.z, t = performance.now() / 1000;
+  // hasarlı binalar titrer gibi parlar, yıkılanlardan duman çıkar
+  for (const b of st.bs) {
+    if (b.k === 'sur') continue;
+    if (b.alive && b.flash > 0) { const [x, y] = toScreen(v, b.cx, b.cy, 18); ctx.fillStyle = `rgba(255,255,255,${b.flash * 3})`; ctx.beginPath(); ctx.arc(x, y, 14 * z * b.s, 0, 7); ctx.fill(); }
+    if (!b.alive) for (let i = 0; i < 3; i++) { const p = (t * 0.5 + i / 3 + b.id * 0.17) % 1, [x, y] = toScreen(v, b.cx, b.cy, 6 + p * 46); ctx.fillStyle = `rgba(60,55,50,${0.45 * (1 - p)})`; ctx.beginPath(); ctx.arc(x + Math.sin(p * 5 + i) * 5 * z, y, (5 + p * 10) * z, 0, 7); ctx.fill(); }
+  }
   for (const p of st.proj) {
-    const f = Math.min(1, p.t / p.T), x = p.x + (p.tx - p.x) * f, y = p.y + (p.ty - p.y) * f;
-    const hgt = p.h0 + (p.h1 - p.h0) * f + Math.sin(f * Math.PI) * (p.kind === 'top' ? 40 : 10);
-    const [sx, sy] = toScreen(v, x, y, hgt);
-    if (p.kind === 'ok') { ctx.strokeStyle = '#5a3d24'; ctx.lineWidth = 2 * v.z; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - 6 * v.z, sy - 2 * v.z); ctx.stroke(); }
-    else { ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(sx, sy, 5 * v.z, 0, 7); ctx.fill(); }
+    const f = Math.min(1, p.t / p.T);
+    const at = (q) => toScreen(v, p.x + (p.tx - p.x) * q, p.y + (p.ty - p.y) * q, p.h0 + (p.h1 - p.h0) * q + Math.sin(q * Math.PI) * (p.kind === 'top' ? 40 : 14));
+    const [sx, sy] = at(f), [ax, ay] = at(Math.max(0, f - 0.14));
+    if (p.kind === 'ok') {
+      const ang = Math.atan2(sy - ay, sx - ax), L = 11 * z;
+      ctx.strokeStyle = '#4a2c16'; ctx.lineWidth = 2 * z; ctx.beginPath(); ctx.moveTo(sx - Math.cos(ang) * L, sy - Math.sin(ang) * L); ctx.lineTo(sx, sy); ctx.stroke();
+      ctx.fillStyle = '#eef2f6'; ctx.beginPath(); ctx.arc(sx, sy, 2 * z, 0, 7); ctx.fill();
+    } else {
+      ctx.strokeStyle = 'rgba(255,160,60,.6)'; ctx.lineWidth = 5 * z; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(sx, sy); ctx.stroke(); ctx.lineCap = 'butt';
+      ctx.fillStyle = '#1d1d22'; ctx.beginPath(); ctx.arc(sx, sy, 6 * z, 0, 7); ctx.fill();
+    }
   }
   for (const f of st.fx) {
-    const [sx, sy] = toScreen(v, f.x, f.y, 6), k = f.t / f.T;
-    if (f.k === 'boom') { ctx.fillStyle = `rgba(255,${160 - k * 100},40,${1 - k})`; ctx.beginPath(); ctx.arc(sx, sy, (f.big ? 30 : 16) * v.z * (0.4 + k), 0, 7); ctx.fill(); ctx.fillStyle = `rgba(120,110,100,${0.6 - k * 0.6})`; ctx.beginPath(); ctx.arc(sx, sy - 10 * v.z * k, (f.big ? 24 : 10) * v.z * (0.5 + k), 0, 7); ctx.fill(); }
-    else { ctx.fillStyle = `rgba(255,255,255,${0.8 - k})`; ctx.beginPath(); ctx.arc(sx, sy, 10 * v.z * (0.5 + k), 0, 7); ctx.fill(); }
+    const q = Math.min(1, f.t / f.T), [x, y] = toScreen(v, f.x, f.y, 12);
+    if (f.k === 'spark') {
+      ctx.strokeStyle = `rgba(255,240,150,${1 - q})`; ctx.lineWidth = 2.5 * z; ctx.beginPath();
+      for (let i = 0; i < 5; i++) { const a = i * 1.26 + f.x; ctx.moveTo(x + Math.cos(a) * 3 * z, y + Math.sin(a) * 3 * z); ctx.lineTo(x + Math.cos(a) * (6 + q * 10) * z, y + Math.sin(a) * (6 + q * 10) * z); }
+      ctx.stroke();
+    } else if (f.k === 'boom') {
+      const R = (f.big ? 44 : 24) * z;
+      ctx.fillStyle = `rgba(255,220,120,${0.9 * (1 - q)})`; ctx.beginPath(); ctx.arc(x, y, R * (0.3 + q * 0.5), 0, 7); ctx.fill();
+      ctx.fillStyle = `rgba(255,120,40,${0.7 * (1 - q)})`; for (let i = 0; i < 6; i++) { const a = i * 1.05; ctx.beginPath(); ctx.arc(x + Math.cos(a) * R * q, y + Math.sin(a) * R * q * 0.6, R * 0.28 * (1 - q * 0.5), 0, 7); ctx.fill(); }
+      ctx.strokeStyle = `rgba(255,255,255,${1 - q})`; ctx.lineWidth = 2 * z; ctx.beginPath(); ctx.ellipse(x, y + 10 * z, R * q * 1.5, R * q * 0.75, 0, 0, 7); ctx.stroke();
+    } else if (f.k === 'rubble') {
+      const px = x + f.vx * q * z, py = y - (f.vy * q - 90 * q * q) * z;
+      ctx.fillStyle = `rgba(130,110,90,${1 - q * q})`; ctx.fillRect(px - 3 * z, py - 3 * z, 6 * z, 6 * z);
+    } else if (f.k === 'poof') {
+      ctx.fillStyle = `rgba(235,225,205,${0.8 * (1 - q)})`; for (let i = 0; i < 4; i++) { const a = i * 1.57; ctx.beginPath(); ctx.arc(x + Math.cos(a) * q * 14 * z, y + 10 * z + Math.sin(a) * q * 6 * z, (6 - q * 3) * z, 0, 7); ctx.fill(); }
+    } else if (f.k === 'loot') {
+      for (let i = 0; i < 5; i++) { const px = x + (i - 2) * 9 * z, py = y - (q * 60 + Math.sin(i * 2) * 8) * z; ctx.fillStyle = `rgba(255,210,63,${1 - q * q})`; ctx.strokeStyle = `rgba(120,80,0,${1 - q * q})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(px, py, 5 * z, 0, 7); ctx.fill(); ctx.stroke(); }
+    }
   }
 }

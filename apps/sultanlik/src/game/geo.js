@@ -94,9 +94,9 @@ export function planMarch(from, to, army) {
   const slow = sea || !n ? 1 : slowSum / n;
   const kinds = Object.entries(army).filter(([, n]) => n > 0).map(([k]) => k);
   const sp = kinds.length ? Math.min(...kinds.map((k) => T[k].sp)) : 1;
-  const secPerKm = (36 / sp) * slow;
+  const secPerKm = (7 / sp) * slow;
   const units = Object.entries(army).reduce((a, [k, n]) => a + n * T[k].sz, 0);
-  return { km, brg, sea, slow, sec: Math.max(8, Math.round(km * secPerKm)), food: Math.ceil(units * km * 0.6) };
+  return { km, brg, sea, slow, sec: Math.max(5, Math.round(km * secPerKm)), food: Math.ceil(units * km * 0.6) };
 }
 export const maxRange = (konakLv) => 14 + konakLv * 9;
 export { distanceKm, bearingDeg, destination, isLand };
