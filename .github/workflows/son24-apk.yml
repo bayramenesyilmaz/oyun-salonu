@@ -40,6 +40,7 @@ jobs:
       - name: APK derle
         working-directory: apps/son24/android
         run: |
+          mkdir -p ~/.android && cp ../tools/debug.keystore ~/.android/debug.keystore
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon -q
           cp app/build/outputs/apk/debug/app-debug.apk ../son24.apk

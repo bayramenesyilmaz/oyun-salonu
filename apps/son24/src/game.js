@@ -1,5 +1,6 @@
 // Oyun yönetimi: zaman, olaylar, kayıt. Ekran işleri io üzerinden yapılır.
 import { prologue, newDay, EVENTS, CLUES, travel } from './story.js';
+import { isOpen, mission } from './missions.js';
 export class Game {
   constructor(io, S) {
     this.io = io; this.S = S || { K: {}, L: {}, t: 0, loc: 'dukkan', n: 1, hist: [], done: {}, clues: [] }; this.over = null; const G = this;
@@ -23,10 +24,11 @@ export class Game {
   async act(h) { this.snap(); await h.run(this.io); this.io.save(); }
   async wait(m) { this.snap(); await this.pass(this.S.t + m); this.io.save(); }
   async goAt(loc, t) {
-    const S = this.S, n = S.n; this.snap();
-    if (loc !== S.loc) { const d = travel(S.loc, loc); await this.pass(S.t + d); if (this.over || S.n !== n) return; await this.io.scene(loc, S.t); }
+    const S = this.S, n = S.n; if (!isOpen(S, loc)) return; this.snap();
+    if (loc !== S.loc) { const d = travel(S.loc, loc); if (t - d - 5 > S.t) { await this.pass(t - d - 5); if (this.over || S.n !== n) return; } await this.pass(S.t + d); if (this.over || S.n !== n) return; await this.io.scene(loc, S.t); }
     if (t > S.t) await this.pass(t); this.io.save();
   }
   async rewind(m = 120) { const S = this.S, to = Math.max(0, S.t - m); let h = null; for (const x of S.hist) if (x.t <= to) h = x; h ||= S.hist[0]; if (!h) return false; S.L = JSON.parse(h.L); S.hist = S.hist.filter((x) => x.t < h.t); await this.io.scene(h.loc, Math.max(h.t, 0)); this.io.save(); return true; }
+  goMission() { const m = mission(this.S); return this.goAt(m.loc, m.t); }
   newDay() { return newDay(this.io); }
 }

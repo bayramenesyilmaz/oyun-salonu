@@ -1,3 +1,4 @@
+import { mission, reached } from './missions.js';
 // SON 24 SAAT: hikâye. Ekrandan bağımsızdır; test robotu da bu dosyayı oynar.
 // S.K: döngüden döngüye kalan bilgi. S.L: yalnızca bugüne ait. S.t: dakika (0-1440).
 export const hm = (h, m = 0) => h * 60 + m;
@@ -18,11 +19,13 @@ export const CLUES = {
   kaza22: ['fren', 'Son tramvay', '24 numara 22.40’ta yokuştan indi ve meydanda duramadı. İçinde Defne vardı.'],
   raylar: ['fren', 'Vatman frene bastı', 'Vatman son ana kadar frene asıldı. Tramvay yavaşlamadı bile.'],
   fren: ['fren', 'Boş fren', '24 numaranın fren hidroliği boş. Altından sahil yoluna kadar yağ damlatıyor. Yine de "sağlam" raporu var. İmza: Selim Arda.'],
+  kodBilgi: ['fren', 'Duran saat', 'Kule saatinde akrep dördü geçmiş, yelkovan otuz sekizde kalmış.'],
   selim: ['fren', 'Selim konuştu', 'Gerçek rapor depoda, 24 numaralı dolapta. Şifre: kule saatinin durduğu an.'],
   rapor: ['fren', 'Gerçek rapor', '"24 numara sefere çıkamaz." Altında Vural Kont’un notu: "Törenden sonra bakarız."'],
   salter: ['fren', 'Kuledeki şalter', 'Hattın elektriği saat kulesinden kesilirse ray mıknatısları kapanır, tramvay frensiz de durur. Son an: 22.38.'],
   gri: ['gri', 'Adımı biliyor', 'Gri paltolu adam bana adımla seslendi. O da aynı günü yaşıyor.'],
   foto: ['gri', 'Düşen fotoğraf', 'Hastane bahçesinde gülümseyen küçük bir kız. Arkasında: "Ela, 8 yaş. Kalbim."'],
+  ela: ['gri', 'Ela', 'Kalbi hasta. Babası bu gece bir kalp geleceğini şimdiden biliyor.'],
   cemal: ['gri', 'Cemal’in kızı', 'Ela kalp bekliyor. Kaza olursa Defne’nin kalbi Ela’yı yaşatıyor. Defne yaşarsa Ela gece yarısına çıkmıyor.'],
   nakil: ['gri', 'Yoldaki kalp', 'Ela için başka bir kalp zaten yola çıkmıştı. 17.45’te hastanede olacaktı. Hiç varmadı.'],
   kurye: ['gri', '17.20, sahil yolu', 'Kurye Tayfun, 24 numaranın sızdırdığı yağda kaydı. Taşıdığı kutu kırıldı.'],
@@ -51,7 +54,8 @@ export const TIMES = [
 const T = (S, a, b) => S.t >= a && S.t < b;
 const first = (S, k) => { if (S.L['_' + k]) return false; S.L['_' + k] = 1; return true; };
 // n. gün için cümle: aynı insana her gün aynı şeyi sormak
-const by = (S, arr) => arr[Math.min(arr.length - 1, Math.max(0, S.n - 2))];
+const met = (S, k) => (S.K['n_' + k] = (S.K['n_' + k] || 0) + 1);
+const nth = (S, k, arr) => arr[Math.min(arr.length, S.K['n_' + k] || 1) - 1];
 
 export async function prologue(io) {
   const { S } = io;
@@ -77,7 +81,7 @@ export async function newDay(io, intro) {
     await io.title(); await io.say('aras', 'Tezgâhtayım. Saat... gece yarısı. Az önce hastanedeydim.'); await io.buzz(); await io.tell('DEFNE\n1 sesli mesaj');
     await io.say('aras', 'Aynı mesaj. Aynı gece. Demek Defne... hâlâ yaşıyor.');
     await io.say('aras', 'Yirmi dört saatim var.'); io.learn('kaza22'); io.learn('donus');
-    await io.tip('Parlayan işaretlere dokun. Haritadan başka yere git. Her hareket zaman harcar.');
+    await io.tip('Sıradaki görevin yukarıda yazar. Git düğmesi seni doğru saatte oraya götürür.');
   } else {
     const d = ['Yine tezgâh. Yine gece yarısı.', 'Günaydın Aras. Ya da iyi geceler. Artık fark etmiyor.', 'Çayım bile her seferinde aynı yerden soğuyor.', 'Bu sefer olacak. Geçen sefer de öyle demiştim.', 'Mandalinam yine bütün. En azından biri kazançlı çıkıyor.'];
     await io.say('aras', d[(S.n - 3) % d.length]);
@@ -86,14 +90,17 @@ export async function newDay(io, intro) {
 
 /* ---- saatte bir kendiliğinden olanlar ---- */
 export const EVENTS = [
-  { id: 'sekiz', t: hm(20), loc: 'dukkan', if: (S) => !S.L.defne, run: aksamSekiz },
-  { id: 'neriman', t: hm(10), loc: 'dukkan', if: (S) => !S.L._ner, run: neriman },
-  { id: 'kurye', t: hm(17, 20), loc: 'iskele', run: kuryeOlay },
+  { id: 'sekiz', t: hm(20), loc: 'dukkan', if: (S) => !S.L.defne, run: (io) => (reached(io.S, 'kapi') ? aksamSekiz(io) : erkenKapi(io)) },
+  { id: 'neriman', t: hm(10), loc: 'dukkan', if: nerGelir, run: neriman },
+  { id: 'kurye', t: hm(17, 20), loc: 'iskele', run: (io) => (reached(io.S, 'kurye') ? kuryeOlay(io) : io.tell('Sahil yolunun ucundan bir motor sesi geldi.\nSonra bir gürültü. Kalabalık toplandı, bir şey göremedim.')) },
   { id: 'tren', t: hm(22, 40), run: tren },
   { id: 'gelis', t: hm(23, 20), if: (S) => S.L.defne && !S.L.kalp && !S.L.durdu, run: cemalGelir },
   { id: 'gece', t: 1439, run: geceYarisi },
 ];
 
+// Neriman Hanım: ilk sırrı anlattıktan sonra yalnız son günde yeniden gelir
+function nerGelir(S) { return !S.L._ner && (!S.K.saatler || reached(S, 'rapor2')); }
+async function erkenKapi(io) { io.S.L.defneGeldi = 1; await io.tell('20.00\nKapı üç kez çalındı.\nTezgâhtan kalkıp açana kadar sokak boşalmıştı.'); await io.say('aras', 'Kimdi acaba?'); }
 async function tren(io) {
   const { S } = io; if (S.L.durdu) return;
   if (S.loc !== 'meydan') { await io.cut('uzak'); await io.tell('22.40\nŞehrin öbür ucundan bir gürültü geldi.\nSonra bütün ışıklar söndü.'); if (!S.L.defne) await io.say('aras', 'Hayır... Yine olmadı.'); else await io.say('defne', 'Abi... Ben o tramvaya binecektim.'); return; }
@@ -171,11 +178,13 @@ async function telefon(io) {
 async function riza(io) {
   const { S } = io;
   if (first(S, 'riza')) {
-    await io.say('riza', 'Taze simit! Müdür, sana değil, çek gaganı!');
-    await io.say('aras', by(S, ['Müdür kim?', 'Dur söyleme: "Martı. Kadrolu."', 'Martı. Kadrolu. Sigortası da var.', 'Günaydın Müdür. Günaydın Rıza Abi.']));
-    await io.say('riza', by(S, ['Martı. Kadrolu. Üç senedir burada, benden kıdemli.', 'Allah Allah... Ağzımdan aldın lafı.', 'Sen bu şakayı nereden biliyorsun? Ben onu daha bugün uydurdum!', 'Aaa! Müdür sana selam verdi! Bana üç yıldır vermiyor!']));
+    met(S, 'riza'); await io.say('riza', 'Taze simit! Müdür, sana değil, çek gaganı!');
+    await io.say('aras', nth(S, 'riza', ['Müdür kim?', 'Dur söyleme: "Martı. Kadrolu."', 'Martı. Kadrolu. Sigortası da var.', 'Günaydın Müdür. Günaydın Rıza Abi.']));
+    await io.say('riza', nth(S, 'riza', ['Martı. Kadrolu. Üç senedir burada, benden kıdemli.', 'Allah Allah... Ağzımdan aldın lafı.', 'Sen bu şakayı nereden biliyorsun? Ben onu daha bugün uydurdum!', 'Aaa! Müdür sana selam verdi! Bana üç yıldır vermiyor!']));
   }
-  const o = [['Meydanda bugün ne var?', async () => { await io.say('riza', 'Saat birde tören var. Vural Kont yeni hattı açacak. Dörtte keman çalan kız gelir, içini ezer insanın. Gece de lodos.'); S.K.vuralBilgi = S.K.defneBilgi = 1; await io.say('riza', 'Son tramvaya kalma derim. O 24 numara bu ara yokuşta bir garip inliyor.'); }]];
+  const haber = async () => { await io.say('riza', 'Saat birde tören var. Vural Kont yeni hattı açacak. Dörtte keman çalan kız gelir, içini ezer insanın. Gece de lodos.'); S.K.vuralBilgi = S.K.defneBilgi = 1; await io.say('riza', 'Son tramvaya kalma derim. O 24 numara bu ara yokuşta bir garip inliyor.'); };
+  if (!S.K.riza) { await io.say('aras', 'Bugün meydanda ne var, Rıza Abi?'); await haber(); S.K.riza = 1; return io.adv(15); }
+  const o = [['Meydanda bugün ne var?', haber]];
   if (S.K.donus && !S.K.griGoruldu) o.push(['Gri paltolu birini gördün mü?', async () => { await io.say('riza', 'Gördüm! Her sabah yedide iskelede dikilir. Simit verdim, yedi, ağladı. O kadar da kötü değildi be.'); S.K.griGoruldu = 1; }]);
   if (!S.K.kodBilgi) o.push(['Kule saati neden çalışmıyor?', async () => { await io.say('riza', 'Bekçisi Halit Usta öldüğü sabah durdu. O gün bugündür aynı dakikada. Yakından bakarsan görürsün.'); }]);
   if (S.K.raylar || S.K.fren) o.push(['Kimseyi o tramvaya bindirme.', async () => { await io.say('riza', 'Tamam, dedim mi derim.'); await io.tell('Akşama kadar on dört kişiye söyledi.\nOn dördü de "Rıza Abi yine başladı" dedi.'); }]);
@@ -183,7 +192,7 @@ async function riza(io) {
   const c = await io.choose(o.map((x) => x[0])); await o[c][1](); await io.adv(15);
 }
 async function kuleBak(io) {
-  const { S } = io; await io.focus('kule'); await io.say('aras', 'Kule saati yıllardır aynı anda duruyor. Akrep dördü geçmiş, yelkovan otuz sekizde.'); S.K.kodBilgi = 1; await io.adv(5);
+  const { S } = io; await io.focus('kule'); await io.say('aras', 'Kule saati yıllardır aynı anda duruyor. Akrep dördü geçmiş, yelkovan otuz sekizde.'); if (S.K.selim && !S.K.kodBilgi) await io.say('aras', 'Halit Usta’nın öldüğü dakika. Dolabın şifresi bu.'); if (S.K.selim || S.K.kodBilgi) io.learn('kodBilgi'); else S.K.kodGoruldu = 1; await io.adv(5);
 }
 async function defneMeydan(io) {
   const { S } = io; S.K.defneBilgi = 1;
@@ -200,11 +209,11 @@ async function defneMeydan(io) {
 }
 async function vural(io) {
   const { S } = io; S.K.vuralBilgi = 1; await io.say('vural', 'Sevgili hemşerilerim! Bu hat, şehrimizin kalbidir! Ve o kalp, benim şirketim sayesinde atıyor!');
-  if (S.n > 3 && first(S, 'vur')) { await io.say('aras', '(Şimdi kurdele makası kesmeyecek.)'); await io.tell('Kurdele makası kesmedi.'); await io.say('aras', '(Şimdi Müdür gelecek.)'); await io.tell('Bir martı, Vural Kont’un omzuna tam isabet kaydetti.'); }
-  const o = ['Sessizce izle']; if (S.K.fren) o.push('24 numaranın freni boş!'); if (S.L.rapor) o.push('Raporu herkesin önünde oku');
+  if (met(S, 'vural') > 1 && first(S, 'vur')) { await io.say('aras', '(Şimdi kurdele makası kesmeyecek.)'); await io.tell('Kurdele makası kesmedi.'); await io.say('aras', '(Şimdi Müdür gelecek.)'); await io.tell('Bir martı, Vural Kont’un omzuna tam isabet kaydetti.'); }
+  const o = ['Sessizce izle']; const son = reached(S, 'rapor2'); if (S.K.fren && !son) o.push('24 numaranın freni boş!'); if (S.L.rapor && !son) o.push('Raporu herkesin önünde oku');
   const c = await io.choose(o);
   if (c === 0) { await io.say('aras', 'Gülümsemesi hiç gözlerine çıkmıyor.'); return io.adv(20); }
-  if (c === 1) { await io.say('vural', 'Bu arkadaş hasta. Yardımcı olun lütfen.'); await io.tell('İki görevli beni karakola "yardımcı oldu".\nÇıktığımda hava kararıyordu.'); await io.scene('meydan', hm(19, 10)); return; }
+  if (o[c].startsWith('24')) { await io.say('vural', 'Bu arkadaş hasta. Yardımcı olun lütfen.'); await io.tell('İki görevli beni karakola "yardımcı oldu".\nÇıktığımda hava kararıyordu.'); await io.scene('meydan', hm(19, 10)); return; }
   await io.say('aras', '"24 numara sefere çıkamaz." İmza: Selim Arda. Altında sizin el yazınız.'); await io.say('vural', 'O kâğıt sahte. Alın şunu.'); await io.tell('Kâğıt elimden gitti. Ama meydan duymuştu.\nTelefonlar kalkmıştı.'); S.L.duyuldu = 1; S.L.rapor = 0; await io.adv(60);
   await io.say('aras', 'Tramvay yine de çıkacak. "Soruşturma başlatıldı" demek, "yarın bakarız" demek.');
 }
@@ -234,7 +243,7 @@ async function kule(io) {
 async function sukru(io) {
   const { S } = io;
   if (S.L.icerde) { await io.say('sukru', 'Beş harfli, "geri gelmeyen". Hâlâ bulamadım.'); return io.adv(5); }
-  await io.say('sukru', by(S, ['Kimdir o? Depo kapalı birader.', 'Kimdir o? Depo kapalı birader.', 'Kimdir... Sen bana hiç yabancı gelmiyorsun.']));
+  met(S, 'sukru'); await io.say('sukru', nth(S, 'sukru', ['Kimdir o? Depo kapalı birader.', 'Kimdir... Sen bana hiç yabancı gelmiyorsun.']));
   const o = [['Karanlıktan süzül', async () => {
     if (await io.mini('gizlen', {})) { S.L.icerde = 1; await io.say('aras', 'İçerideyim.'); return io.adv(20); }
     await io.say('sukru', 'Hop hop hop! Nereye? Kedi bile benden izinsiz geçemez.'); await io.say('sukru', 'Geçti gerçi. Üç tane.'); S.K.bulmaca = 1; await io.say('sukru', 'Hadi git de bulmacamı bitireyim. Beş harfli, "geri gelmeyen"...'); await io.adv(30);
@@ -267,6 +276,9 @@ async function selim(io) {
   const { S } = io;
   if (!S.K.fren) { await io.tell('Elinde tek bir bavul, gözü vapur tarifesinde.\nHer korna sesinde irkiliyor.'); await io.say('selim', 'Bir şey mi istediniz? Hayır mı? İyi günler o zaman.'); return io.adv(10); }
   if (S.L.selim) { await io.say('selim', 'Vapuru kaçırdım. İlk defa bir şey kaçırdığıma seviniyorum.'); return io.adv(5); }
+  if (S.L.rapor && S.K.salter) {
+    await io.say('aras', 'Bu senin raporun. Gerçek olanı. Kuledeki şalteri de biliyorum.'); await io.say('selim', 'Bunu... bana kim anlattı ki sana anlatsın?'); await io.say('aras', 'Sen. Ama önemli değil. Gitme Selim, bunu mahkemede anlatacak biri lazım.'); await io.tell('Vapur düdüğünü çaldı.\nSelim bavulunu yere bıraktı.'); await io.say('selim', 'Raporu bana ver. Savcılık öğleden sonra açık.'); S.L.selim = 1; S.L.rapor = 0; return io.adv(20);
+  }
   if (S.L.rapor) {
     await io.say('aras', 'Dolabındaki rapor. Gerçek olanı.'); await io.say('selim', 'Bunu... nasıl açtın?'); await io.say('aras', '04.38. Halit Usta’nın öldüğü dakika.'); await io.say('selim', 'O benim dedemdi.');
     await io.say('selim', 'Dinle. O tramvay yokuşta frenle durmaz artık. Ama kulede ana şalter var. Hattın elektriğini kesersen ray mıknatısları kendiliğinden kapanır. En geç 22.38!');
@@ -280,10 +292,14 @@ async function selim(io) {
 async function griKovala(io) {
   const { S } = io; S.K.griGoruldu = 1; await io.say('cemal', 'Yine mi sen? Bu sefer biraz erken geldin Aras.'); await io.say('aras', 'Dur! Kimsin sen?'); await io.tell('Koştu.');
   if (await io.mini('kos', {})) { await io.tell('Köşeyi dönerken cebinden bir fotoğraf düştü.'); await io.say('aras', '"Ela, 8 yaş. Kalbim." Arkada hastanenin çınarı var.'); io.learn('gri'); io.learn('foto'); }
-  else { await io.say('aras', 'Kaybettim. Ama yarın sabah da burada olacak. Yarın sabah... yani bu sabah.'); io.learn('gri'); }
+  else { io.learn('gri'); await io.say('aras', 'Kaybediyorum onu!'); if (await io.choose(['Yeniden dene', 'Bırak gitsin']) === 0) return griKovala2(io); S.L._gri = 0; return io.adv(10); }
   await io.adv(25);
 }
-async function marti(io) { const { S } = io; await io.say('aras', S.n % 2 ? 'Müdür buraya da bakıyormuş. İki şube birden.' : 'Müdür, sen de mi hatırlıyorsun?'); await io.tell(S.n % 2 ? 'Martı başını çevirdi. Mesaisi bitmişti.' : 'Martı uzun uzun baktı.\nSonra simidimi kaptı.'); await io.adv(5); }
+async function griKovala2(io) {
+  let ok = false; while (!ok) { ok = await io.mini('kos', {}); if (!ok && await io.choose(['Yeniden dene', 'Bırak gitsin']) === 1) { io.S.L._gri = 0; return io.adv(10); } }
+  await io.tell('Köşeyi dönerken cebinden bir fotoğraf düştü.'); await io.say('aras', '"Ela, 8 yaş. Kalbim." Arkada hastanenin çınarı var.'); io.learn('foto'); await io.adv(25);
+}
+async function marti(io) { const { S } = io; const k = met(S, 'marti') % 2; await io.say('aras', k ? 'Müdür buraya da bakıyormuş. İki şube birden.' : 'Müdür, sen de mi hatırlıyorsun?'); await io.tell(k ? 'Martı başını çevirdi. Mesaisi bitmişti.' : 'Martı uzun uzun baktı.\nSonra simidimi kaptı.'); await io.adv(5); }
 async function yag(io) {
   const { S } = io; await io.say('aras', '24 numaranın yağı. Tayfun tam burada kayacak. Şu kum kovası işimi görür.');
   if (!await io.mini('kum', {})) { await io.say('aras', 'Yetmedi, hâlâ kaygan. Acele etmeliyim!'); if (!await io.mini('kum', { easy: 1 })) return; }
@@ -303,7 +319,7 @@ async function kuryeOlay(io) {
 async function sevgi(io) {
   const { S } = io;
   if (S.L.kalp && S.t > hm(17, 50)) { await io.say('sevgi', 'Kalp geldi! Kutunun üstünde yağ lekesi, kuryenin ağzında türkü... Ama geldi. Ameliyat başladı.'); return io.adv(5); }
-  if ((S.K.cemal || S.K.foto) && S.t >= hm(17, 45)) { await io.say('aras', 'Ela Karaca için bir kalp bekliyor muydunuz?'); await io.say('sevgi', 'Bunu size söylememem lazım... 17.45’te burada olacaktı. Helikopter lodostan inemedi, motorla yola çıkardılar. Sahil yolunda kayboldu.'); io.learn('nakil'); await io.say('aras', 'Demek başka bir kalp vardı. En başından beri.'); return io.adv(10); }
+  if (reached(S, 'nakil') && S.t >= hm(17, 45)) { await io.say('aras', 'Ela Karaca için bir kalp bekliyor muydunuz?'); await io.say('sevgi', 'Bunu size söylememem lazım... 17.45’te burada olacaktı. Helikopter lodostan inemedi, motorla yola çıkardılar. Sahil yolunda kayboldu.'); io.learn('nakil'); await io.say('aras', 'Demek başka bir kalp vardı. En başından beri.'); return io.adv(10); }
   if (S.K.foto && !S.K.cemal) { await io.say('sevgi', 'Bu fotoğraf... Ela bu. Üç ila beş arası bahçeye iner. Babası gri paltolu, sessiz bir adam. Üçe kadar bekleyin isterseniz.'); return io.adv(10); }
   await io.say('sevgi', S.K.cemal ? 'Ela için dua ediyoruz. Haber akşama doğru gelir.' : 'Ziyaret saati değil beyefendi. Birini mi aramıştınız?'); if (!S.K.cemal) await io.say('aras', 'Henüz değil. Umarım hiç aramam.'); await io.adv(5);
 }
@@ -313,7 +329,7 @@ async function ela(io) {
     await io.say('ela', 'Sen saatçisin.'); await io.say('aras', 'Nereden bildin?'); await io.say('ela', 'Cebinden tık tık geliyor. Benimkinden de geliyor ama benimki bozuk.');
     const c = await io.choose(['Ben bozuk şeyleri onarırım.', 'Kim söyledi bozuk olduğunu?', 'Bir sır ister misin?']);
     await io.say('ela', ['Kalbi de mi? Doktorlar yenisini takacak dedi. Garantisi var mı acaba?', 'Doktor. Ama yüzünü bir görsen, sanki onunki bozulmuş.', 'İsterim! Babamın da sırrı var. Her sabah bana "bugün son" diyor.'][c]);
-    if (!S.K.cemal) { await io.say('ela', 'Babam bu gece bir kalp geleceğini biliyor. Nereden bildiğini söylemiyor. Söylerken hep ağlıyor.'); await io.say('aras', 'Bu gece... 22.40’tan sonra. Aman Allah’ım.'); io.learn('gri'); io.learn('cemal'); io.name('cemal'); }
+    if (!S.K.cemal) { await io.say('ela', 'Babam bu gece bir kalp geleceğini biliyor. Nereden bildiğini söylemiyor. Söylerken hep ağlıyor.'); await io.say('aras', 'Bu gece... 22.40’tan sonra. Bir kalbin geleceğini nereden bilir ki insan?'); io.learn('gri'); io.learn('ela'); }
     else await io.say('ela', 'Dün rüyamda seni gördüm. Koşuyordun. Yetişiyordun ama.');
     return io.adv(25);
   }
@@ -340,8 +356,8 @@ export function hotspots(S) {
     add('saat', 330, 'Cep saati', async (io) => { await io.say('aras', S.K.saatler ? 'İki saat, tek gece yarısı. Cemal’e ihtiyacım var.' : S.K.cemal ? 'Cemal’de de aynısı var. Bunun sırrını yapan bilir. Ya da karısı.' : 'Akrep ileri gidiyor. Ben gidemiyorum.'); if (await io.choose(['Bırak', 'Bu günü bitir, başa dön']) === 1) { await io.cut('gece'); await newDay(io); } }, { y: 590 });
     if (t < hm(9)) add('uyu', 800, 'Biraz uyu', async (io) => { const o = [['Altıya kadar', hm(6)], ['Dokuza kadar', hm(9)]].filter((x) => x[1] > t + 20); const c = await io.choose([...o.map((x) => x[0]), 'Vazgeç']); if (o[c]) await io.advTo(o[c][1]); }, { y: 640 });
     if (S.L.defne && !S.L.durdu && t > hm(20)) add('defne', 520, 'Defne', async (io) => { await io.say('defne', t > hm(22, 40) ? 'Ellerim hâlâ titriyor abi.' : 'Guguklu saati sana geri getirdim. Yanlış ötmesini seviyorum aslında.'); await io.adv(15); }, { who: 'defne' });
-    if (T(S, hm(20), hm(21)) && !S.L.defne && !S.L.defneGeldi) add('defne', 700, 'Kapı çalıyor', aksamSekiz, { y: 560, fresh: 1 });
-    if (T(S, hm(10), hm(11)) && !S.L._ner) add('neriman', 560, 'Neriman Hanım', neriman, { who: 'neriman', fresh: 1 });
+    if (T(S, hm(20), hm(21)) && !S.L.defne && !S.L.defneGeldi && reached(S, 'kapi')) add('defne', 700, 'Kapı çalıyor', aksamSekiz, { y: 560, fresh: 1 });
+    if (T(S, hm(10), hm(11)) && nerGelir(S)) add('neriman', 560, 'Neriman Hanım', neriman, { who: 'neriman', fresh: 1 });
   }
   if (S.loc === 'meydan') {
     const son = T(S, hm(21, 40), hm(22, 38)) && !S.L.durdu;
@@ -349,8 +365,8 @@ export function hotspots(S) {
     if (T(S, hm(6), hm(20))) add('riza', 480, 'Simitçi Rıza', riza, { who: 'riza', fresh: !S.L._riza && (!S.K.vuralBilgi || !S.K.griGoruldu) });
     if (T(S, hm(13), hm(14)) && !S.L.duyuldu) add('vural', 1010, 'Vural Kont', vural, { who: 'vural' });
     if (T(S, hm(16), hm(19))) add('defne', 1160, 'Defne', defneMeydan, { who: 'defne', act: 'keman', fresh: !S.K.defne });
-    if (son) add('raylar', 1080, 'Raylar', raylar, { y: 740, fresh: !S.K.raylar && !S.K.fren });
-    if (son && !S.L.cemal) add('cemal', 850, S.K.cemal ? 'Cemal' : 'Gri paltolu adam', async (io) => { await io.say('cemal', 'Bazı şeylere bakmamayı öğreniyorsun. Sonra o da yetmiyor.'); io.learn('gri'); S.K.griGoruldu = 1; await io.adv(5); }, { who: 'cemal' });
+    if (son && !S.K.raylar) add('raylar', 1080, 'Raylar', raylar, { y: 740, fresh: !S.K.raylar && !S.K.fren });
+    if (son && !S.L.cemal) add('cemal', 850, S.K.cemal ? 'Cemal' : 'Gri paltolu adam', async (io) => { await io.say('cemal', 'Bazı şeylere bakmamayı öğreniyorsun. Sonra o da yetmiyor, Aras.'); io.learn('gri'); S.K.griGoruldu = 1; await io.adv(5); }, { who: 'cemal' });
     if (S.L.cemal && t > hm(21, 40)) add('cemal', 850, 'Cemal', async (io) => { await io.say('cemal2', S.L.durdu ? 'Bak. Hepsi iniyor. Hepsi... yürüyor.' : 'Hazırım. Sen yukarı, ben kapıya.'); }, { who: 'cemal' });
   }
   if (S.loc === 'depo') {
@@ -370,26 +386,12 @@ export function hotspots(S) {
     if (T(S, hm(15), hm(17)) && (S.K.foto || S.K.cemal)) add('ela', 700, 'Ela', ela, { who: 'ela', fresh: !S.K.cemal });
     if (T(S, hm(18), hm(21, 30))) add('cemal', 940, S.K.cemal ? 'Cemal' : 'Gri paltolu adam', cemal, { who: 'cemal', fresh: S.L.kalp && !S.L.cemal });
   }
+  const m = mission(S); for (const x of h) x.fresh = x.id === m.hot && S.loc === m.loc; // yalnız sıradaki görev parlar
   return h;
 }
 
-// saatin fısıltısı: şu anki en yararlı adım
-export function hint(S) {
-  const { K, L } = S, n = (h) => S.t < h ? '' : 'Bugün geç kaldın, başa dön. ';
-  if (!K.fren) return n(hm(5)) + 'Gece yarısından sonra depoda yalnız bekçi var. 24 numaraya yakından bak.';
-  if (!K.selim) return n(hm(11, 30)) + 'Raporu imzalayan Selim, öğlene kadar iskelede vapur bekliyor.';
-  if (!K.salter) return !L.rapor ? n(hm(5)) + 'Kule saatine bak, şifre orada. Gece depodaki 24 numaralı dolabı aç, raporu sabah Selim’e götür.' : 'Raporu öğleden önce iskelede Selim’e göster.';
-  if (!K.defne) return n(hm(18, 30)) + 'Defne saat dörtte meydanda keman çalıyor. Git, konuş.';
-  if (!K.mesaj) return 'Defne’nin mesajını dinle. Telefon dükkânda.';
-  if (!K.cemal) return n(hm(20)) + 'Akşam sekizde dükkânda ol ve kapıyı aç. Sonra gecenin bitmesini bekle.';
-  if (!K.kurye) return n(hm(17, 15)) + 'Ela’nın beklediği kalp sahil yolunda kayboldu. Saat beşi yirmi geçe iskelede ol.';
-  if (!K.saatler) return n(hm(10, 30)) + 'Saatin sırrını Neriman Hanım biliyor. Sabah onda dükkâna geliyor.';
-  if (!L.anahtar) return n(hm(10, 30)) + 'Bugün o gün. Sabah onda Neriman Hanım’dan kule anahtarını al.';
-  if (!L.kalp) return n(hm(17, 10)) + 'Beşten önce iskeleye git, yağın üstüne kum dök.';
-  if (!L.cemal) return 'Kalp yerine ulaştı. Şimdi hastanede Cemal’le konuş.';
-  if (!L.defne && S.t < hm(20)) return 'Defne sekizde kapıya gelecek. Dükkânda ol.';
-  return 'Saat onda kuleye git. Cemal kapıda bekliyor.';
-}
+// saatin fısıltısı: sıradaki görevin nasıl yapılacağı
+export const hint = (S) => mission(S).tip;
 export const travel = (a, b) => (a === b ? 0 : 25);
 
 async function finalTrue(io) {
