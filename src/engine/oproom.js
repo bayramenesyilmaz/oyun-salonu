@@ -221,6 +221,16 @@ export async function createRoom(info, meta = {}, backend) {
   throw new OnlineError('kod', 'Oda kodu üretilemedi, tekrar dene.');
 }
 
+// Koda bakıp odanın hangi oyuna ait olduğunu bulur (parti ekranındaki tek kod kutusu için).
+export async function peekRoom(codeIn, backend) {
+  const code = String(codeIn || '').trim().toUpperCase();
+  if (!/^[A-Z0-9]{4,6}$/.test(code)) throw new OnlineError('kod', 'Oda kodu 4 harf/rakamdan oluşur.');
+  const B = backend || (await withTimeout(firebaseBackend()));
+  const meta = await withTimeout(B.get(`ops/${code}/meta`));
+  if (!meta) throw new OnlineError('yok', 'Bu kodla bir oda bulunamadı.');
+  return { code, ...meta };
+}
+
 export async function joinRoom(codeIn, info, backend) {
   const code = String(codeIn || '').trim().toUpperCase();
   if (!/^[A-Z0-9]{4,6}$/.test(code)) throw new OnlineError('kod', 'Oda kodu 4 harf/rakamdan oluşur.');

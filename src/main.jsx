@@ -22,9 +22,16 @@ if (/[?&]v=/.test(location.search)) {
   history.replaceState(null, '', u.pathname + u.search + u.hash);
 }
 
+// /parti: arkadaş oyunlarının kendi ana ekranı (ayrı uygulama gibi eklenebilir)
+const PARTI = path === '/parti' || path === '/parti/index.html';
+try { if (!PARTI && sessionStorage.getItem('parti')) window.__home = '/parti'; if (path === '/') sessionStorage.removeItem('parti'); } catch { /* yok */ }
+
 async function boot() {
   let mod;
-  if (game) {
+  if (PARTI) {
+    loadFonts('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap');
+    mod = await import('./parti/Parti.jsx');
+  } else if (game) {
     // oyun açılırken yeni yayın varsa önbelleği bir kez kendiliğinden temizle
     const v = await checkUpdate(1500);
     const key = 'oyun-guncel-' + (v && v.id);

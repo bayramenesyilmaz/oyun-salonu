@@ -3,21 +3,21 @@
 import { FX } from './sfx.js';
 export class Match {
   constructor(o) {
-    Object.assign(this, { stage: o.stage, def: o.def, P: o.players, room: o.room || null, me: o.me, hud: o.onHud, onOver: o.onOver }); this.busy = false; this.pend = null; this.out = { n: -1 }; this.sent = 0; this.gone = new Set(); this.dead = false; this.toastT = 0; this.H = {};
+    Object.assign(this, { stage: o.stage, def: o.def, P: o.players, room: o.room || null, me: o.me, hud: o.onHud, onOver: o.onOver }); this.opt = o.opt || null; this.busy = false; this.pend = null; this.out = { n: -1 }; this.sent = 0; this.gone = new Set(); this.dead = false; this.toastT = 0; this.H = {};
     this.S = this.fresh(o.seed, 0); this.game = new this.def.Game(this.stage, this); if (this.room) this.wire();
   }
-  fresh(seed, n) { return { n, turn: (seed || 0) % this.P.length, sc: this.P.map(() => 0), over: null, seed: seed || 1, g: this.def.init(this.P.length, seed || 1) }; }
+  fresh(seed, n) { return { n, turn: (seed || 0) % this.P.length, sc: this.P.map(() => 0), over: null, seed: seed || 1, g: this.def.init(this.P.length, seed || 1, this.opt) }; }
   async start() { await this.game.ready?.(); if (this.dead) return; this.begin(); }
   get cur() { return this.P[this.S.turn]; }
   get mine() { const p = this.cur; return !this.S.over && (this.room ? p.id === this.me : p.kind !== 'bot'); }
   get owner() { return this.room ? this.cur.id === this.me : true; }
   begin() {
     const S = this.S; this.busy = false; this.waiting = false; this.left = this.def.time || 45; this.game.load(S.g, S); if (S.over) { this.push(); this.game.idle?.(); FX.win(); this.stage.burst(...(this.game.party?.() || [0, 4, 0]), 80); this.onOver?.(S.over); return; }
-    const p = this.cur; this.game.turn({ mine: this.mine, idx: S.turn, bot: p.kind === 'bot' }); if (this.mine) FX.turn(); this.push(); if (p.kind === 'bot') { clearTimeout(this.bt); this.bt = setTimeout(() => !this.dead && !this.busy && this.game.bot(), 900 + Math.random() * 500); }
+    const p = this.cur; this.game.turn({ mine: this.mine, idx: S.turn, bot: p.kind === 'bot' }); if (this.mine && this.P.length > 1) FX.turn(); this.push(); if (p.kind === 'bot') { clearTimeout(this.bt); this.bt = setTimeout(() => !this.dead && !this.busy && this.game.bot(), 900 + Math.random() * 500); }
   }
   toast(t, ms = 1900) { this.H.toast = t; this.H.tk = (this.H.tk || 0) + 1; this.toastT = ms / 1000; this.push(); }
   set(o) { Object.assign(this.H, o); this.push(); }
-  push() { this.hud?.({ ...this.H, sc: this.S.sc, turn: this.S.turn, mine: this.mine, busy: this.busy, over: this.S.over, info: this.def.info?.(this.S, this.P), left: this.mine && !this.busy ? Math.ceil(this.left) : 0, P: this.P, gone: [...this.gone] }); }
+  push() { this.hud?.({ ...this.H, sc: this.S.sc, turn: this.S.turn, mine: this.mine, busy: this.busy, over: this.S.over, info: this.def.info?.(this.S, this.P), left: this.mine && !this.busy && this.P.length > 1 ? Math.ceil(this.left) : 0, P: this.P, gone: [...this.gone] }); }
   // oyuncu/bot atışı
   shoot(d, played) { if (this.busy || this.S.over || !this.owner) return; this.busy = true; this.push(); this.last = d; if (this.room) this.send({ shot: { n: this.S.n, d } }); if (played) return; this.game.play(d, true); }
   done(res) { // canlandırma bitti
@@ -45,7 +45,7 @@ export class Match {
   rematch() { const N = this.fresh(1 + Math.floor(Math.random() * 9999), this.S.n + 1); this.commit(N); }
   update(dt) {
     if (this.dead) return; if (this.pend) { this.pt += dt; if (this.pt > (this.def.late || 7)) this.tryApply(true); } if (this.toastT > 0) { this.toastT -= dt; if (this.toastT <= 0) { this.H.toast = null; this.push(); } }
-    if (!this.busy && !this.S.over) { const b = Math.ceil(this.left); this.left -= dt; if (this.mine && Math.ceil(this.left) !== b) this.push(); if (this.left <= 0) { if (this.mine) { this.toast('Süre doldu'); this.game.cancel?.(); this.skip(); } else if (this.room && this.left < -20 && this.leader()) this.skip(); } } else if (this.room && this.busy && !this.owner) { this.vw = (this.vw || 0) + dt; }
+    if (!this.busy && !this.S.over) { const b = Math.ceil(this.left); this.left -= dt; if (this.mine && Math.ceil(this.left) !== b) this.push(); if (this.left <= 0 && this.P.length > 1) { if (this.mine) { this.toast('Süre doldu'); this.game.cancel?.(); this.skip(); } else if (this.room && this.left < -20 && this.leader()) this.skip(); } } else if (this.room && this.busy && !this.owner) { this.vw = (this.vw || 0) + dt; }
     this.game.update(dt);
   }
   dispose() { this.dead = true; clearTimeout(this.bt); this.game.dispose?.(); this.room?.leave?.(); }

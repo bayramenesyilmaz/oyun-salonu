@@ -68,7 +68,15 @@ export default function RoomLobby({ path, title = 'ONLİNE ODA', info, hostMeta 
     onStart(rm, true, { ...rm.meta, ...m });
   };
   const copy = async () => {
-    const url = location.origin + path + '?oda=' + room.code;
+    const url = (window.__site || location.origin) + path + '?oda=' + room.code;
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) {
+      try {
+        await navigator.share({ title, text: `${title} oynuyoruz, gel! Oda kodu: ${room.code}`, url });
+        return;
+      } catch (e) {
+        if (e?.name === 'AbortError') return;
+      }
+    }
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -109,7 +117,7 @@ export default function RoomLobby({ path, title = 'ONLİNE ODA', info, hostMeta 
         <div className="rl-box">
           <p className="rl-fine">Oda kodu</p>
           <div className="rl-code">{room.code}</div>
-          <button className="rl-btn ghost" onClick={copy}>{copied ? 'Kopyalandı' : 'Bağlantıyı kopyala'}</button>
+          <button className="rl-btn ghost" onClick={copy}>{copied ? 'Kopyalandı' : 'Arkadaşını çağır'}</button>
           <div className="rl-list">
             {list.map(([u, p]) => (
               <div key={u} className="rl-row">
