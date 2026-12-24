@@ -63,7 +63,7 @@ export default {
     }
     X(x) { return x - this.W / 2; } Z(y) { return y - this.L / 2; }
     view(k = 4) { if (!this.C) return; const d = this.st.dist(this.W + 0.6, this.L + 6.4); this.st.aim(0, d * 0.9, d * 0.42 + 0.6, 0, 0, 0.6, k); }
-    load(g, S) { this.g = g; this.build(g.hs[g.h]); this.mv = null; g.b.forEach((b, i) => { const m = this.B[i]; m.visible = !g.dn[i] && (g.s[i] > 0 || i === S.turn); m.position.set(this.X(b[0]), r, this.Z(b[1])); }); this.view(3); }
+    load(g, S) { this.g = g; this.build(g.hs[g.h]); this.mv = null; g.b.forEach((b, i) => { const m = this.B[i]; m.visible = !g.dn[i] && (g.s[i] > 0 || i === S.turn); m.position.set(this.X(b[0]), r, this.Z(b[1])); }); this.view(this.seen ? 3 : 0); this.seen = 1; }
     turn(t) { this.t = t; const b = (this.b = this.g.b[t.idx]); this.ring.visible = true; this.ring.position.set(this.X(b[0]), 0.03, this.Z(b[1])); this.M.set({ tip: t.mine ? 'Topu geri çek, nişan al, bırak.' : null }); this.pull = null; }
     idle() { this.ring.visible = false; this.dots.forEach((d) => (d.visible = false)); this.M.set({ tip: null }); }
     down(x, y) { if (!this.t?.mine || this.M.busy) return; const p = this.st.onPlane(x, y, UP, 0); if (p) this.dr = [p.x, p.z]; }
