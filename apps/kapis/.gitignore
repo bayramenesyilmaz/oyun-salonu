@@ -3,3 +3,6 @@ dist
 android
 public
 *.apk
+emu*.png
+emu.txt
+emu.log
