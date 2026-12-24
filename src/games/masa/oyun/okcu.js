@@ -6,7 +6,7 @@ const windOf = (seed, r, t) => { const q = Math.sin(seed * 12.9 + r * 78.2 + t *
 const tx = (R, T) => (R.mv ? Math.sin(T * 0.9) * 5 : 0);
 const fly = (d, dist) => { const t = dist / (V * d.p * d.c); return { t, x: d.s * V * d.p * t + 0.5 * d.w * t * t, y: EY + d.v * V * d.p * t - 0.5 * G * t * t }; };
 export default {
-  time: 30, init: (n) => ({ r: 0, k: 0, a: [], n: Array(n).fill(0) }), info: (S) => `${S.g.r + 1}. tur · ${RND[S.g.r].n} · ${RND[S.g.r].d} m`,
+  tie: 1, time: 30, init: (n) => ({ r: 0, k: 0, a: [], n: Array(n).fill(0) }), info: (S) => `${S.g.r + 1}. tur · ${RND[S.g.r].n} · ${RND[S.g.r].d} m`,
   rules(S, R, P, M) { const g = S.g; S.sc[S.turn] += R.p; M.toast(R.p ? (R.b ? `Balon! +${R.p}` : R.p === 10 ? 'TAM 10!' : `+${R.p}`) : 'Iska!'); if (R.p >= 9) FX.good(); g.a.push([S.turn, R.x, R.y, R.p && !R.b ? 1 : 0]); if (R.b) g.bal = 1; g.k++; if (g.k < 3) return S; g.k = 0; g.n[S.turn]++; M.next(S); g.r = Math.min(RND.length - 1, g.n[S.turn]); if (P.every((p, i) => M.gone.has(p.id) || g.n[i] >= RND.length)) S.over = { rank: rankBy(S.sc), txt: 'Oklar bitti' }; g.a = []; g.bal = 0; return S; },
   skip(S, M) { S.g.k = 2; return this.rules(S, { p: 0, x: 99, y: 0 }, M.P, M); },
   Game: class {

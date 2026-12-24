@@ -6,7 +6,8 @@ export class Match {
     Object.assign(this, { stage: o.stage, def: o.def, P: o.players, room: o.room || null, me: o.me, hud: o.onHud, onOver: o.onOver }); this.opt = o.opt || null; this.busy = false; this.pend = null; this.out = { n: -1 }; this.sent = 0; this.gone = new Set(); this.dead = false; this.toastT = 0; this.H = {};
     this.S = this.fresh(o.seed, 0); this.game = new this.def.Game(this.stage, this); if (this.room) this.wire();
   }
-  fresh(seed, n) { return { n, turn: (seed || 0) % this.P.length, sc: this.P.map(() => 0), over: null, seed: seed || 1, g: this.def.init(this.P.length, seed || 1, this.opt) }; }
+  fresh(seed, n) { const S = this.fresh0(seed, n); return this.def.start ? this.def.start(S, this.P) : S; }
+  fresh0(seed, n) { return { n, turn: (seed || 0) % this.P.length, sc: this.P.map(() => 0), over: null, seed: seed || 1, g: this.def.init(this.P.length, seed || 1, this.opt) }; }
   async start() { await this.game.ready?.(); if (this.dead) return; this.begin(); }
   get cur() { return this.P[this.S.turn]; }
   get mine() { const p = this.cur; return !this.S.over && (this.room ? p.id === this.me : p.kind !== 'bot'); }

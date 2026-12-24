@@ -6,7 +6,7 @@ const R0 = 5.2, r = 0.4, RS = 0.58, LINE = 9.6;
 const PAL = [['#2fa8ff', '#0b3f9a'], ['#ff5a7a', '#8a0f35'], ['#ffcf3a', '#c26a00'], ['#4fe08a', '#0b7a4a'], ['#c08aff', '#4a1f9a'], ['#ff9a4a', '#a83210']];
 const start = (seed) => { let q = seed * 7919 + 13; const R = () => ((q = (q * 16807) % 2147483647) / 2147483647), b = [[0, 0, 1]]; for (const [n, d] of [[6, 1.35], [8, 2.9]]) for (let i = 0; i < n; i++) { const a = (i / n) * 6.28318 + R() * 0.3 + d; b.push([+(Math.cos(a) * (d + R() * 0.25)).toFixed(3), +(Math.sin(a) * (d + R() * 0.25)).toFixed(3), 1]); } return b; };
 export default {
-  time: 40, init: (n, seed) => ({ b: start(seed), left: 15 }),
+  tie: 1, time: 40, init: (n, seed) => ({ b: start(seed), left: 15 }),
   info: (S) => `Dairede ${S.g.b.filter((b) => b[2]).length} misket kaldı`,
   rules(S, R, P, M) { S.g.b = R.b; S.sc[S.turn] += R.out; if (R.out) { FX.good(); M.toast(R.out > 1 ? `${R.out} misket birden!` : 'Misketi kaptın! Bir daha at'); } else M.toast('Iska'); const left = S.g.b.filter((b) => b[2]).length, sort = [...S.sc].sort((a, b) => b - a); if (!left || sort[0] > (sort[1] || 0) + left) { S.over = { rank: rankBy(S.sc), txt: 'Misketler paylaşıldı' }; return S; } return R.out ? S : M.next(S); },
   Game: class {

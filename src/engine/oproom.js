@@ -239,7 +239,7 @@ export async function joinRoom(codeIn, info, backend) {
   if (!meta) throw new OnlineError('yok', 'Bu kodla bir oda bulunamadı.');
   if (meta.st !== 'lobby') throw new OnlineError('basladi', 'Bu odada oyun başlamış.');
   const pl = (await withTimeout(B.get(`ops/${code}/pl`))) || {};
-  if (!pl[B.uid] && Object.keys(pl).length >= MAX_PLAYERS) throw new OnlineError('dolu', 'Oda dolu (4 kişi).');
+  if (!pl[B.uid] && Object.keys(pl).length >= (meta.max || MAX_PLAYERS)) throw new OnlineError('dolu', `Oda dolu (${meta.max || MAX_PLAYERS} kişi).`);
   try {
     await withTimeout(B.set(`ops/${code}/pl/${B.uid}`, info));
   } catch (e) {

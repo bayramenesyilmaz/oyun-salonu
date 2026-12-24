@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createRoom, joinRoom, explain, MAX_PLAYERS } from './oproom.js';
 import './RoomLobby.css';
 
-export default function RoomLobby({ path, title = 'ONLİNE ODA', info, hostMeta = {}, initialCode = '', hostPanel, guestNote, rowExtra, buildStartMeta, onStart, onBack, minPlayers = 2 }) {
+export default function RoomLobby({ path, title = 'ONLİNE ODA', info, hostMeta = {}, initialCode = '', hostPanel, guestNote, rowExtra, buildStartMeta, onStart, onBack, minPlayers = 2, maxPlayers = MAX_PLAYERS }) {
   const [kind, setKind] = useState(initialCode ? 'join' : 'host');
   const [code, setCode] = useState((initialCode || '').toUpperCase());
   const [busy, setBusy] = useState(false);
@@ -61,7 +61,7 @@ export default function RoomLobby({ path, title = 'ONLİNE ODA', info, hostMeta 
   const start = () => {
     const rm = rr.current;
     if (!rm || handed.current) return;
-    const order = Object.keys(rm.players).sort().slice(0, MAX_PLAYERS);
+    const order = Object.keys(rm.players).sort().slice(0, maxPlayers);
     const m = { st: 'play', order, ...(buildStartMeta ? buildStartMeta(rm.players, order) : {}) };
     rm.setMeta(m);
     handed.current = true;
@@ -104,7 +104,7 @@ export default function RoomLobby({ path, title = 'ONLİNE ODA', info, hostMeta 
             <button className={kind === 'join' ? 'on' : ''} onClick={() => setKind('join')}>Koda katıl</button>
           </div>
           {kind === 'host' ? (
-            <p className="rl-fine">Oda kur, 4 harfli kodu ya da bağlantıyı arkadaşlarına gönder (en fazla 4 kişi).</p>
+            <p className="rl-fine">Oda kur, 4 harfli kodu ya da bağlantıyı arkadaşlarına gönder (en fazla {maxPlayers} kişi).</p>
           ) : (
             <label className="rl-fine">Oda kodu
               <input className="rl-in" value={code} maxLength={6} placeholder="ABCD" autoCapitalize="characters" autoCorrect="off" autoComplete="off" spellCheck={false} onChange={(e) => setCode(e.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase())} />
@@ -125,7 +125,7 @@ export default function RoomLobby({ path, title = 'ONLİNE ODA', info, hostMeta 
                 <small>{rowExtra ? rowExtra(p, u, Object.keys(players).sort().indexOf(u)) : ''}</small>
               </div>
             ))}
-            {Array.from({ length: Math.max(0, MAX_PLAYERS - n) }).map((_, i) => <div key={'e' + i} className="rl-row empty">Boş yer</div>)}
+            {Array.from({ length: Math.max(0, Math.min(4, maxPlayers) - n) }).map((_, i) => <div key={'e' + i} className="rl-row empty">Boş yer</div>)}
           </div>
           {room.isHost ? (
             <>
