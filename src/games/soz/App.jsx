@@ -1,4 +1,5 @@
 // Çiz Bakalım, Casus Kim?, İsim Şehir: ortak menü ve oda ekranı. Hangi oyun olduğu adresten gelir.
+import '../../parti/cevir.js';
 import { useEffect, useState } from 'react';
 import Oda, { Kapak, useAd } from '../../parti/ui.jsx';
 import { FX, unlock, setSound } from '../masa/sfx.js';

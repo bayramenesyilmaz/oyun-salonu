@@ -4,7 +4,7 @@ const masa = () => import('../games/masa/App.jsx'), soz = () => import('../games
 export const BOLUM = [['kapis', 'Karşı karşıya'], ['masa', 'Masa başında'], ['sohbet', 'Kalabalıkken']];
 export const OYUN = [
   { id: 'kostebek', b: 'kapis', t: 'Köstebek Savaşı', a: 'Sırayla ateş et, bahçeyi patlat', c: '#4ea3d8', k: '#123a52', load: masa },
-  { id: 'okculuk', b: 'kapis', t: 'Ok Düellosu', a: 'Karşıdakini ilk sen vur', c: '#e2703a', k: '#3a1a35', load: masa },
+  { id: 'okculuk', b: 'kapis', t: 'Ok Savaşı', a: 'Durmadan at, silah kazan', c: '#e2703a', k: '#3a1a35', load: canli },
   { id: 'kafa', b: 'kapis', t: 'Kafa Kafaya', a: 'Bire bir hızlı futbol', c: '#2f9e5b', k: '#0c3a2a', load: canli },
   { id: 'hokey', b: 'kapis', t: 'Hava Hokeyi', a: 'Yedi golü ilk atan kazanır', c: '#d6e6f0', k: '#0f2747', load: canli },
   { id: 'bilardo', b: 'masa', t: 'Mahalle Bilardo', a: 'Siyahı sona sakla', c: '#1f8f63', k: '#0a3527', load: masa },

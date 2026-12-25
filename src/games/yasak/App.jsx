@@ -1,5 +1,6 @@
 // Yasak Kelime: anlat, ama yasaklı kelimeleri söyleme. Tek telefonda iki takım ya da herkes kendi telefonunda.
 // Online: anlatanın telefonu durumu yazar (pos kaydı), en büyük n geçerlidir. Rakip kartı görür ve "yasak" diyebilir.
+import '../../parti/cevir.js';
 import { useEffect, useRef, useState } from 'react';
 import Oda, { Kapak, useAd } from '../../parti/ui.jsx';
 import { FX, unlock, setSound } from '../masa/sfx.js';

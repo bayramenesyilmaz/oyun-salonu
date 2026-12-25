@@ -9,7 +9,7 @@ window.__app = true; window.__home = '/'; window.__site = 'https://oyun-salonu.v
 navigator.share = (o) => Share.share({ title: o.title, text: o.text, url: o.url, dialogTitle: 'Arkadaşını çağır' });
 const o = OYUN.find((x) => location.pathname.replace(/\/+$/, '') === '/' + x.id);
 if (o) ads.banner(false);
-// yalnız futbol yan çevrilebilir, ötekiler dik oynanır
-if (o?.id === 'kafa') ScreenOrientation.unlock().catch(() => {}); else ScreenOrientation.lock({ orientation: 'portrait' }).catch(() => {});
-Cap.addListener('backButton', () => { const b = document.querySelector('.ms-x,.cn-x,.yk-top>button,.sz-x,.od-g,.ms-tp .yv'); if (b) b.click(); else if (o) location.href = '/'; else Cap.exitApp(); });
+// ekran telefonla birlikte döner (AndroidManifest: fullSensor); düğme ise elle çevirir
+window.__cevir = async () => { const y = innerWidth > innerHeight ? 'portrait' : 'landscape'; try { await ScreenOrientation.lock({ orientation: y }); } catch { /* yok */ } };
+Cap.addListener('backButton', () => { const b = document.querySelector('.ms-top .ms-x,.cn-x,.yk-top>button,.sz-x,.od-g,.ms-tp .yv'); if (b) b.click(); else if (o) location.href = '/'; else Cap.exitApp(); });
 (o ? o.load() : import('../../../src/parti/Parti.jsx')).then((mod) => createRoot(document.getElementById("root")).render(<mod.default />));

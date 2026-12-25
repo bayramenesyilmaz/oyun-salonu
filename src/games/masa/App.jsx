@@ -1,14 +1,16 @@
 // Arkadaşla oynanan masa oyunları: her oyun kendi adresinde ayrı oyundur, menü ve oda ekranı ortaktır.
+import '../../parti/cevir.js';
 import { useEffect, useRef, useState } from 'react';
 import Oda, { Kapak, useAd, Ik } from '../../parti/ui.jsx';
 import { OYUN } from '../../parti/liste.js';
+import Lig, { Odul } from '../../parti/Lig.jsx';
+import { LIG, donanim, odul } from '../../parti/lig.js';
 import { Stage, COLORS } from './stage.js';
 import { Stage2 } from './stage2.js';
 import { Match } from './match.js';
 import { FX, unlock, setSound } from './sfx.js';
 import './masa.css';
 const LIST = {
-  okculuk: { max: 2, s: 'İki okçu, sırayla atış, her elde başka bir harita.', load: () => import('./oyun/duello.js'), how: ['Ekrana dokunup geriye çek: yay gerilir, noktalar okun yolunu gösterir. Bırakınca atarsın.', 'Kafadan vurmak iki kat can götürür. Rüzgâra ve aradaki engellere dikkat et.', 'Sağ alttan silah değiştir: üçlü ok, ateşli ok, bomba ve balta sayılıdır.', 'Canı biten eli kaybeder. İki el alan kazanır, her elde harita değişir.'] },
   kostebek: { s: 'Bahçe paylaşılamadı. Köstebek takımını seç, ötekileri havaya uçur!', load: () => import('./oyun/kostebek.js'), how: ['Sıran gelince köstebeğini oklarla yürüt, zıplat.', 'Köstebeğe dokunup geriye çek, nişan al, bırak. Boş yeri sürüklersen haritaya bakarsın.', 'Sağ alttan silah seç. Havuç roketini rüzgâr iter, patates bombası seker ve biraz sonra patlar.', 'Toprak gerçekten kazılır. Suya düşen oyundan çıkar, bir süre sonra su yükselmeye başlar.', 'Takımı ayakta kalan son oyuncu kazanır.'] },
   denge: { s: 'Bir blok çek, en üste koy. Kuleyi deviren kaybeder.', load: () => import('./oyun/kule.js'), how: ['Bir bloğa dokun: kule kararır, seçtiğin blok parlar ve iki ucunda ok çıkar.', 'Bloğu okların yönüne yavaşça çek. Gevşek olan kolay gelir, sıkışığı zorlama.', 'Boş yerde sürükleyince kule döner. Yandaki düğmelerle yukarı ve aşağı bakarsın.', 'Çıkan bloğu en üste yerleştirip bırak. Kule kimin sırasında yıkılırsa o kaybeder.'] },
   bilardo: { s: 'Topları deliğe gönder, siyahı en sona sakla.', load: () => import('./oyun/bilardo.js'), how: ['Masada sürükleyerek nişan al. Sarı çizgi topun gideceği yönü gösterir.', 'Sağdaki çubuğu aşağı çekip bırak: ne kadar çekersen o kadar sert vurur.', 'Soldaki beyaz toptan falso ver: üstte ileri gider, altta geri gelir, yanlar banttan saptırır.', '2 ve 4 kişide düz ya da çizgili topların hepsini sok, sonra siyahı. 4 kişide 1 ve 3 takım, 2 ve 4 takım.', '3 kişide her top 1 puan, en çok sokan kazanır.'] },
@@ -22,7 +24,7 @@ const pref = () => { try { return JSON.parse(localStorage.getItem('masa') || '{}
 const BOTS = ['Kaptan', 'Zeynep', 'Usta'];
 
 export default function App() {
-  const cv = useRef(null), eng = useRef({}), [scr, setScr] = useState(QS.get('oda') ? 'lobby' : 'menu'), [nick, sor] = useAd(), [ok, setOk] = useState({ k: G.tip?.[0].id, y: G.yer?.[0][0] }), [niyet, setNiyet] = useState(null), [snd, setSnd] = useState(pref().snd !== false), [h, setH] = useState(null), [over, setOver] = useState(null), [msg, setMsg] = useState(''), [names, setNames] = useState(pref().names || ['', '', '', '']), [cnt, setCnt] = useState(2), [busy, setBusy] = useState(false), [call, setCall] = useState(null);
+  const cv = useRef(null), eng = useRef({}), [scr, setScr] = useState(QS.get('oda') ? 'lobby' : 'menu'), [nick, sor] = useAd(), [ok, setOk] = useState({ k: G.tip?.[0].id, y: G.yer?.[0][0] }), [niyet, setNiyet] = useState(null), [od, setOd] = useState(null), [snd, setSnd] = useState(pref().snd !== false), [h, setH] = useState(null), [over, setOver] = useState(null), [msg, setMsg] = useState(''), [names, setNames] = useState(pref().names || ['', '', '', '']), [cnt, setCnt] = useState(2), [busy, setBusy] = useState(false), [call, setCall] = useState(null);
   useEffect(() => { try { localStorage.setItem('masa', JSON.stringify({ ...pref(), snd, names })); } catch { /* yok */ } setSound(snd); }, [nick, snd, names]);
   useEffect(() => { document.documentElement.style.setProperty('--a', KIM.c); document.documentElement.style.setProperty('--b', KIM.k); return () => stop(); /* eslint-disable-next-line */ }, []);
   const me = nick.trim() || 'Oyuncu';
@@ -31,7 +33,7 @@ export default function App() {
     stop(); setBusy(true); setOver(null); setH(null); setMsg(''); setScr('play'); unlock(); await new Promise((r) => setTimeout(r, 30));
     try {
       const def = (await G.load()).default; if (def.renk) players = players.map((p, i) => ({ ...p, c: def.renk[i] })); const old = cv.current, c = old.cloneNode(); old.replaceWith(c); cv.current = c; const stage = def.flat ? new Stage2(c) : new Stage(c); let lastTurn = -1;
-      const M = new Match({ stage, def, players, room, me: room?.uid, opt, seed: meta?.seed || Math.floor(Math.random() * 9999) + 1, onHud: (x) => { setH(x); }, onOver: (o) => { if (o.stars) setStars(saveStar(o.lv, o.stars)); setTimeout(() => !M.dead && setOver(o), o.stars === undefined ? 1500 : 1000); } }); void lastTurn; const e = (eng.current = { stage, match: M });
+      const M = new Match({ stage, def, players, room, me: room?.uid, opt, seed: meta?.seed || Math.floor(Math.random() * 9999) + 1, onHud: (x) => { setH(x); }, onOver: (o) => { if (o.stars) setStars(saveStar(o.lv, o.stars)); if (LIG[id] && (room || opt?.lig)) { const w = o.rank[0] === (room ? M.P.findIndex((p) => p.id === room.uid) : 0); setOd(odul(id, { n: opt?.lig?.n || 0, kazandi: w, online: !!room })); } else setOd(null); setTimeout(() => !M.dead && setOver(o), o.stars === undefined ? 1500 : 1000); } }); void lastTurn; const e = (eng.current = { stage, match: M });
       M.onClosed = () => { stop(); setScr('menu'); setMsg('Kurucu odadan ayrıldı.'); }; const beg = M.begin.bind(M); M.begin = () => { setOver(null); beg(); const s = M.S; if (!s.over && s.turn !== M.lt) { M.lt = s.turn; if (players.length > 1 && !opt?.lv) { setCall({ n: M.cur.n, c: M.cur.c, me: M.mine && !!room, k: s.n }); clearTimeout(M.ct); M.ct = setTimeout(() => setCall(null), 1300); } } };
       await M.start(); let t = performance.now(); const loop = (n) => { if (eng.current !== e) return; const dt = Math.min(0.05, (n - t) / 1000); t = n; if (!window.__hold) { M.update(dt); if (eng.current === e) stage.frame(dt); } e.raf = requestAnimationFrame(loop); }; e.raf = requestAnimationFrame(loop); if (import.meta.env.DEV) window.__m = M;
     } catch (x) { console.error(x); stop(); setScr('menu'); setMsg('Oyun açılamadı. Sayfayı yenileyip tekrar dene.'); }
@@ -41,6 +43,8 @@ export default function App() {
   const again = (d) => { window.__ads?.between?.(); const m = eng.current.match, lv = Math.min(G.solo, m.opt.lv + d); setOver(null); m.opt.lv = lv; m.rematch(); }, sec = (f) => { FX.ui(); setMsg(''); if (G.tip) { setNiyet(() => f); setScr('tip'); } else f(); };
   if (import.meta.env.DEV) { window.__play = play; window.__solo = solo; }
   const O = G.tip ? ok : undefined, local = () => play(Array.from({ length: cnt }, (_, i) => ({ id: 'y' + i, n: names[i].trim() || (i ? `${i + 1}. Oyuncu` : me), kind: 'local', c: COLORS[i] })), null, {}, O);
+  const mac = (n) => play([{ id: 'ben', n: me, kind: 'me', c: COLORS[0] }, { id: 'bot', n: LIG[id].ad[n], kind: 'bot', c: COLORS[1] }], null, {}, { lig: { n }, don: donanim(id) });
+  if (import.meta.env.DEV && LIG[id]) window.__bot = (n = 0) => mac(n);
   const bot = () => play([{ id: 'ben', n: me, kind: 'me', c: COLORS[0] }, { id: 'bot', n: BOTS[Math.floor(Math.random() * 3)], kind: 'bot', c: COLORS[1] }], null, {}, O);
   const online = (room, host, meta) => { const pl = room.players; play(meta.order.map((u, i) => ({ id: u, n: pl[u]?.n || 'Oyuncu', kind: u === room.uid ? 'me' : 'remote', c: COLORS[i] })), room, meta, meta.opt); };
   const ptr = (f) => (e) => { const g = eng.current.match?.game; if (!g || eng.current.match.dead) return; if (f === 'down') { unlock(); e.currentTarget.setPointerCapture?.(e.pointerId); eng.current.pid = e.pointerId; } else if (eng.current.pid !== e.pointerId) return; g[f]?.(e.clientX, e.clientY); if (f === 'up') eng.current.pid = null; };
@@ -57,6 +61,7 @@ export default function App() {
             <button className="ms-x" onClick={quit} aria-label="Çık"><Ik n="geri" /></button>
             <div className="ms-ps">{M?.opt?.lv ? <div className="ms-p on solo"><small>Bölüm</small><b>{M.opt.lv}</b></div> : h.P.map((p, i) => <div key={p.id} className={'ms-p' + (i === h.turn ? ' on' : '') + (h.gone.includes(p.id) ? ' gone' : '')} style={{ '--c': p.c }}><small>{p.n}</small>{h.hp ? <u><i style={{ width: h.hp[i] * 100 + '%' }} /></u> : null}<b>{sc(i)}</b></div>)}</div>
             {h.left > 0 && h.left <= 15 && <div className="ms-time">{h.left}</div>}
+            {window.__cevir && <button className="ms-x" onClick={() => window.__cevir()} aria-label="Ekranı çevir"><svg viewBox="0 0 24 24"><path d="M4 9V5h4M4.5 5.5a9 9 0 0115 4M20 15v4h-4M19.5 18.5a9 9 0 01-15-4" /></svg></button>}
           </div>
           <div className={"ms-info" + (h.hp ? " cn2" : "")}>{h.info}</div>
           {h.wind != null && <div className="ms-wind"><i style={{ transform: `rotate(${h.wind < 0 ? 180 : 0}deg)`, opacity: Math.abs(h.wind) < 0.2 ? 0.25 : 1 }}>➜</i><b>{Math.abs(h.wind).toFixed(1)}</b><small>rüzgâr</small></div>}
@@ -78,7 +83,8 @@ export default function App() {
       {scr === 'menu' && <Kapak id={id} s={G.s} msg={msg} how={G.how} snd={snd} setSnd={setSnd}>
         {G.solo && <button className="bt" onClick={() => { FX.ui(); unlock(); setScr('levels'); }}>Parkurlar</button>}
         <button className={'bt kp-on' + (G.solo ? ' i2' : '')} onClick={() => sec(() => setScr('lobby'))}>Arkadaşlarınla online</button>
-        <div className="kp-iki"><button className="bt i2 kp-yr" onClick={() => sec(() => setScr('local'))}>Aynı telefonda</button><button className="bt i2 kp-bt" onClick={() => sec(bot)}>Bota karşı</button></div></Kapak>}
+        <div className="kp-iki"><button className="bt i2 kp-yr" onClick={() => sec(() => setScr('local'))}>Aynı telefonda</button><button className="bt i2 kp-bt" onClick={() => (LIG[id] ? (FX.ui(), setMsg(''), setScr('lig')) : sec(bot))}>{LIG[id] ? 'Macera' : 'Bota karşı'}</button></div></Kapak>}
+      {scr === 'lig' && <Lig id={id} onGeri={() => setScr('menu')} onOyna={(n) => { FX.ui(); unlock(); mac(n); }} />}
       {scr === 'tip' && <div className="pt kp ms-tp"><div className="kp-u"><button className="yv" onClick={() => setScr('menu')} aria-label="Geri"><Ik n="geri" /></button></div><div className="ms-tg"><h2>Hangisini oynayalım?</h2>{G.tip.map((t) => <button key={t.id} className={'ms-tk' + (ok.k === t.id ? ' on' : '')} onClick={() => { FX.ui(); setOk({ ...ok, k: t.id }); }}><b>{t.t}</b><small>{t.a}</small></button>)}<h2>Nerede?</h2><div className="ms-yr">{G.yer.map(([k, t]) => <button key={k} className={k + (ok.y === k ? ' on' : '')} onClick={() => { FX.ui(); setOk({ ...ok, y: k }); }}>{t}</button>)}</div><button className="bt ms-dv" onClick={() => niyet?.()}>Devam</button></div></div>}
       {scr === 'levels' && (() => { let open = 1; while (open < G.solo && stars[open]) open++; return <div className="ms-menu lv"><h2>Bölümler</h2><div className="ms-lv">{Array.from({ length: G.solo }, (_, i) => i + 1).map((n) => <button key={n} disabled={n > open} className={n === open ? 'on' : ''} onClick={() => solo(n)}>{n > open ? <svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0110 0v3M5 11h14v9H5z" /></svg> : <b>{n}</b>}<Stars n={n > open ? -1 : stars[n] || 0} /></button>)}</div><button className="ms-plain" onClick={() => setScr('menu')}>Geri</button></div>; })()}
       {scr === 'local' && (
@@ -94,7 +100,8 @@ export default function App() {
       {over && h && over.stars === undefined && (
         <div className="ms-over"><small>{over.txt}</small><h2>{M?.def.tie && over.rank.length > 1 && h.sc[over.rank[0]] === h.sc[over.rank[1]] ? 'Berabere!' : over.team ? 'Takım kazandı!' : `${h.P[over.rank[0]].n} kazandı!`}</h2>
           <ol>{over.rank.map((i, k) => <li key={i} style={{ '--c': h.P[i].c }}><b>{over.loser === i ? '✕' : over.team ? (k < 2 ? 1 : 2) : k + 1}</b><span>{h.P[i].n}</span><em>{id === 'denge' ? `${h.sc[i]} hamle` : sc(i)}</em></li>)}</ol>
-          {!M?.room || M.room.isHost ? <button className="ms-go" onClick={() => { window.__ads?.between?.(); setOver(null); M.lt = -1; M.rematch(); }}>Rövanş</button> : <p>Rövanşı kurucu başlatır</p>}<button className="ms-plain" onClick={quit}>Menü</button></div>
+          <Odul key={over.txt} o={od} />{M?.opt?.lig && over.rank[0] === 0 && M.opt.lig.n < 11 && <button className="ms-go" onClick={() => { window.__ads?.between?.(); setOver(null); mac(M.opt.lig.n + 1); }}>Sıradaki rakip</button>}{M?.opt?.lig && <button className="ms-go alt" onClick={() => { quit(); setScr('lig'); }}>Güçlen</button>}
+          {!M?.room || M.room.isHost ? <button className={'ms-go' + (M?.opt?.lig && over.rank[0] === 0 ? ' alt' : '')} onClick={() => { window.__ads?.between?.(); setOver(null); M.lt = -1; M.rematch(); }}>{M?.opt?.lig ? 'Tekrar oyna' : 'Rövanş'}</button> : <p>Rövanşı kurucu başlatır</p>}<button className="ms-plain" onClick={quit}>Menü</button></div>
       )}
       {sor}
     </div>
