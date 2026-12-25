@@ -3,7 +3,7 @@ name: "Kapışalım APK"
 on:
   push:
     branches: [main, kapis, nisan]
-    paths: ['apps/kapis/**', 'src/parti/**', 'src/games/masa/**', 'src/games/yasak/**', 'src/games/soz/**', '.github/workflows/kapis-apk.yml']
+    paths: ['apps/kapis/**', 'src/parti/**', 'src/games/masa/**', 'src/games/yasak/**', 'src/games/soz/**', 'src/games/canli/**', '.github/workflows/kapis-apk.yml']
   workflow_dispatch:
 
 permissions:

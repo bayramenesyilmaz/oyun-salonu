@@ -1,7 +1,7 @@
 // Yasak Kelime: anlat, ama yasaklı kelimeleri söyleme. Tek telefonda iki takım ya da herkes kendi telefonunda.
 // Online: anlatanın telefonu durumu yazar (pos kaydı), en büyük n geçerlidir. Rakip kartı görür ve "yasak" diyebilir.
 import { useEffect, useRef, useState } from 'react';
-import RoomLobby from '../../engine/RoomLobby.jsx';
+import Oda, { Kapak, useAd } from '../../parti/ui.jsx';
 import { FX, unlock, setSound } from '../masa/sfx.js';
 import { deste, KART } from './kartlar.js';
 import './yasak.css';
@@ -9,9 +9,9 @@ const QS = new URLSearchParams(location.search), COL = ['#ff5a5f', '#2f8cff', '#
 const vib = (p) => { try { navigator.vibrate?.(p); } catch { /* yok */ } };
 const fresh = (n, opt) => ({ n: n + 1, ph: 'hazir', t: 0, sc: Array(opt.units).fill(0), ci: 0, pas: 3, log: [], opt });
 export default function App() {
-  const p0 = pref(), [scr, setScr] = useState(QS.get('oda') ? 'lobby' : 'menu'), [nick, setNick] = useState(p0.nick || (() => { try { return JSON.parse(localStorage.getItem('masa') || '{}').nick || ''; } catch { return ''; } })()), [tn, setTn] = useState(p0.tn || ['', '']), [sec, setSec] = useState(p0.sec || 60), [rounds, setRounds] = useState(p0.rounds || 4), [snd, setSnd] = useState(p0.snd !== false), [how, setHow] = useState(false), [msg, setMsg] = useState('');
+  const p0 = pref(), [scr, setScr] = useState(QS.get('oda') ? 'lobby' : 'menu'), [nick, sor] = useAd(), [tn, setTn] = useState(p0.tn || ['', '']), [sec, setSec] = useState(p0.sec || 60), [rounds, setRounds] = useState(p0.rounds || 4), [snd, setSnd] = useState(p0.snd !== false), [msg, setMsg] = useState('');
   const [S, setS_] = useState(null), [left, setLeft] = useState(0), g = useRef({}), sr = useRef(null); const setS = (v) => { sr.current = v; setS_(v); };
-  useEffect(() => { try { localStorage.setItem('yasak', JSON.stringify({ nick, tn, sec, rounds, snd })); } catch { /* yok */ } setSound(snd); }, [nick, tn, sec, rounds, snd]);
+  useEffect(() => { try { localStorage.setItem('yasak', JSON.stringify({ tn, sec, rounds, snd })); } catch { /* yok */ } setSound(snd); }, [tn, sec, rounds, snd]);
   useEffect(() => () => g.current.room?.leave?.(), []);
   const me = nick.trim() || 'Oyuncu', G = g.current, net = !!G.room;
   // birim: puan alan taraf (takım, oyuncu ya da 2 kişide ortak)
@@ -37,11 +37,9 @@ export default function App() {
   const Scores = () => <div className="yk-sc">{S.sc.map((v, i) => <div key={i} className={i === u && S.ph !== 'son' ? 'on' : ''} style={{ '--c': COL[i] }}><small>{unitName(i)}</small><b>{v}</b></div>)}</div>;
   return (
     <div className="yk" style={{ '--t': COL[u] }}>
-      {scr === 'menu' && <div className="yk-menu"><a className="yk-back" href={window.__home || '/'}>‹ {window.__home ? 'Oyunlar' : 'Salon'}</a><h1>YASAK<span>KELİME</span></h1><p>Anlat, ama yasaklı kelimeleri söyleme!</p>{msg && <p className="yk-err">{msg}</p>}
-        <button className="yk-go" onClick={() => { unlock(); FX.ui(); setScr('local'); }}>Tek telefonda<small>İki takım, telefonu elden ele</small></button><button className="yk-go alt" onClick={() => { unlock(); FX.ui(); setMsg(''); setScr('lobby'); }}>Herkes kendi telefonunda<small>2-4 kişi, yan yana ya da telefonda konuşurken</small></button>
-        <div className="yk-ln"><button onClick={() => setHow(true)}>Nasıl oynanır?</button><button onClick={() => setSnd(!snd)}>Ses: {snd ? 'açık' : 'kapalı'}</button></div></div>}
+      {scr === 'menu' && <Kapak id="yasak" s="Kelimeyi anlat, ama yasaklı kelimeleri sakın söyleme." msg={msg} snd={snd} setSnd={setSnd} how={['Üstteki kelimeyi takımına anlat.', 'Alttaki beş kelimeyi, kelimenin kendisini ve parçasını söylemek yasak.', 'Bilirlerse Doğru, yasaklıyı söylersen Yasak (bir puan gider). Üç pas hakkın var.', 'Kendi telefonlarınızda dört kişiyseniz rakip takım da kartı görür ve yasağı yakalar.']}><button className="bt kp-yr" onClick={() => { unlock(); FX.ui(); setScr('local'); }}>Tek telefonda, iki takım</button><button className="bt i2 kp-on" onClick={() => { unlock(); FX.ui(); setMsg(''); setScr('lobby'); }}>Herkes kendi telefonunda</button></Kapak>}
       {scr === 'local' && <div className="yk-menu"><h2>Takımlar</h2>{[0, 1].map((i) => <label key={i} style={{ '--c': COL[i] }}><i /><input value={tn[i]} maxLength={14} placeholder={['Kırmızılar', 'Maviler'][i]} onChange={(e) => setTn(tn.map((x, k) => (k === i ? e.target.value : x)))} /></label>)}<h3>Süre</h3><div className="yk-op">{[45, 60, 90].map((x) => <button key={x} className={sec === x ? 'on' : ''} onClick={() => setSec(x)}>{x} sn</button>)}</div><h3>Her takım kaç kez anlatsın?</h3><div className="yk-op">{[3, 4, 6].map((x) => <button key={x} className={rounds === x ? 'on' : ''} onClick={() => setRounds(x)}>{x}</button>)}</div><button className="yk-go" onClick={local}>Başla</button><button className="yk-pl" onClick={() => setScr('menu')}>Geri</button></div>}
-      {scr === 'lobby' && <RoomLobby path="/yasak" title="YASAK KELİME" info={{ n: me }} hostMeta={{ game: 'yasak' }} initialCode={QS.get('oda') || ''} buildStartMeta={() => ({ seed: 1 + Math.floor(Math.random() * 1e6), sec, rounds: 2 })} guestNote={(m) => (m?.game && m.game !== 'yasak' ? 'Bu oda başka bir oyuna ait.' : '')} onStart={(room, host, meta) => wire(room, meta)} onBack={() => setScr('menu')} hostPanel={() => <label className="rl-fine">Adın<input className="rl-in" style={{ letterSpacing: 0, textTransform: 'none', fontSize: 20 }} value={nick} maxLength={12} placeholder="Oyuncu" onChange={(e) => setNick(e.target.value)} /></label>} />}
+      {scr === 'lobby' && <Oda path="/yasak" info={{ n: me }} maxPlayers={4} hostMeta={{ game: 'yasak' }} initialCode={QS.get('oda') || ''} buildStartMeta={() => ({ seed: 1 + Math.floor(Math.random() * 1e6), sec, rounds: 2 })} onStart={(room, host, meta) => wire(room, meta)} onBack={() => setScr('menu')} />}
       {scr === 'oyun' && S && <div className="yk-play">
         <div className="yk-top"><button onClick={() => leave()} aria-label="Çık">‹</button><Scores /></div>
         {S.ph === 'hazir' && <div className="yk-mid"><small>{Math.floor(S.t / (net ? G.P.length : 2)) + 1}. tur</small><h2>{net ? (mine ? 'Sen anlatıyorsun!' : `${tell} anlatıyor`) : `${unitName(u)} anlatıyor`}</h2><p>{net ? (mine ? 'Kartı yalnız sen göreceksin.' : rival ? 'Kartı sen de göreceksin. Yasaklı kelimeyi yakala!' : 'Sen bileceksin, kulağını dört aç.') : 'Telefonu anlatacak kişiye ver.'}</p>{mine ? <button className="yk-go" onClick={start}>Hazırım</button> : <p className="yk-wt">Başlaması bekleniyor…</p>}</div>}
@@ -52,7 +50,7 @@ export default function App() {
         {S.ph === 'ozet' && <div className="yk-mid oz"><small>Süre doldu</small><h2>{(() => { const t = S.log.reduce((a, x) => a + x[1], 0); return t > 0 ? `+${t} puan` : `${t} puan`; })()}</h2><ul>{S.log.map(([c, r], i) => <li key={i} className={'r' + r}>{KART[c][0]}<b>{r > 0 ? 'Doğru' : r < 0 ? 'Yasak' : 'Pas'}</b></li>)}</ul>{mine ? <button className="yk-go" onClick={next}>{S.t + 1 >= S.opt.turns ? 'Sonucu gör' : 'Sıradaki'}</button> : <p className="yk-wt">{tell} devam edecek</p>}</div>}
         {S.ph === 'son' && <div className="yk-mid"><small>Oyun bitti</small><h2>{S.sc.length === 1 ? `${S.sc[0]} puan topladınız!` : S.sc.filter((x) => x === best).length > 1 ? 'Berabere!' : `${unitName(S.sc.indexOf(best))} kazandı!`}</h2>{!net || G.room.isHost ? <button className="yk-go" onClick={again}>Yeniden</button> : <p className="yk-wt">Rövanşı kurucu başlatır</p>}<button className="yk-pl" onClick={() => leave()}>Menü</button></div>}
       </div>}
-      {how && <div className="yk-how" onClick={() => setHow(false)}><div><h2>Nasıl oynanır?</h2><ol><li>Üstteki kelimeyi takımına anlat.</li><li>Alttaki beş kelimeyi, kelimenin kendisini ve parçasını söylemek yasak.</li><li>Bilirlerse Doğru, yasaklıyı söylersen Yasak (−1). Üç pas hakkın var.</li><li>Kendi telefonlarınızda 4 kişiyseniz rakip takım da kartı görür ve yasağı yakalar.</li></ol><button className="yk-go">Anladım</button></div></div>}
+      {sor}
     </div>
   );
 }

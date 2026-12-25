@@ -14,6 +14,9 @@ const withTimeout = (p, ms = 15000) => Promise.race([p, new Promise((_, rej) => 
 
 // ---------- Firebase backend ----------
 let fbPromise = null;
+let openRooms = 0;
+const lineUp = (B) => { openRooms++; B.line?.(true); };
+const lineDown = (B) => { openRooms = Math.max(0, openRooms - 1); setTimeout(() => openRooms === 0 && B.line?.(false), 1500); }; // silme istekleri gitsin diye biraz bekler
 async function firebaseBackend() {
   // geliştirme testinde aynı sayfadaki iki pencere bellek içi odayı paylaşır
   if (import.meta.env.DEV && window.parent.__hub) return window.parent.__hub.backend((window.__uid ||= 'u' + Math.random().toString(36).slice(2, 9)));
@@ -27,6 +30,7 @@ async function firebaseBackend() {
       const ref = (p) => m.ref(db, p);
       return {
         uid: a.currentUser.uid,
+        line: (on) => (on ? m.goOnline(db) : m.goOffline(db)),
         get: async (p) => (await m.get(ref(p))).val(),
         set: (p, v) => m.set(ref(p), v),
         update: (p, v) => m.update(ref(p), v),
@@ -189,6 +193,7 @@ class Room {
   leave() {
     if (this.closed) return;
     this.closed = true;
+    lineDown(this.B);
     this.unsubs.forEach((u) => {
       try {
         u();
@@ -206,6 +211,15 @@ class Room {
 
 export async function createRoom(info, meta = {}, backend) {
   const B = backend || (await withTimeout(firebaseBackend()));
+  lineUp(B);
+  try {
+    return await openRoom(B, info, meta);
+  } catch (e) {
+    lineDown(B);
+    throw e;
+  }
+}
+async function openRoom(B, info, meta) {
   for (let i = 0; i < 6; i++) {
     const code = genCode();
     if (await withTimeout(B.get(`ops/${code}/meta`))) continue;
@@ -226,15 +240,29 @@ export async function peekRoom(codeIn, backend) {
   const code = String(codeIn || '').trim().toUpperCase();
   if (!/^[A-Z0-9]{4,6}$/.test(code)) throw new OnlineError('kod', 'Oda kodu 4 harf/rakamdan oluşur.');
   const B = backend || (await withTimeout(firebaseBackend()));
-  const meta = await withTimeout(B.get(`ops/${code}/meta`));
-  if (!meta) throw new OnlineError('yok', 'Bu kodla bir oda bulunamadı.');
-  return { code, ...meta };
+  lineUp(B);
+  try {
+    const meta = await withTimeout(B.get(`ops/${code}/meta`));
+    if (!meta) throw new OnlineError('yok', 'Bu kodla bir oda bulunamadı.');
+    return { code, ...meta };
+  } finally {
+    lineDown(B);
+  }
 }
 
 export async function joinRoom(codeIn, info, backend) {
   const code = String(codeIn || '').trim().toUpperCase();
   if (!/^[A-Z0-9]{4,6}$/.test(code)) throw new OnlineError('kod', 'Oda kodu 4 harf/rakamdan oluşur.');
   const B = backend || (await withTimeout(firebaseBackend()));
+  lineUp(B);
+  try {
+    return await enterRoom(B, code, info);
+  } catch (e) {
+    lineDown(B);
+    throw e;
+  }
+}
+async function enterRoom(B, code, info) {
   const meta = await withTimeout(B.get(`ops/${code}/meta`));
   if (!meta) throw new OnlineError('yok', 'Bu kodla bir oda bulunamadı.');
   if (meta.st !== 'lobby') throw new OnlineError('basladi', 'Bu odada oyun başlamış.');

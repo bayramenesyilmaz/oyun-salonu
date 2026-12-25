@@ -1,19 +1,20 @@
 // Arkadaşla oynanan oyunlar: hem sitedeki /parti sayfası hem telefon uygulaması bu listeyi kullanır.
-const masa = () => import('../games/masa/App.jsx'), soz = () => import('../games/soz/App.jsx');
+// c: kart rengi, k: kapak ve oda ekranının koyu rengi
+const masa = () => import('../games/masa/App.jsx'), soz = () => import('../games/soz/App.jsx'), canli = () => import('../games/canli/App.jsx');
+export const BOLUM = [['kapis', 'Karşı karşıya'], ['masa', 'Masa başında'], ['sohbet', 'Kalabalıkken']];
 export const OYUN = [
-  { id: 'yasak', t: 'Yasak Kelime', k: 'Anlat, söyleme', c: '#ffd21f', d: 1, load: () => import('../games/yasak/App.jsx') },
-  { id: 'ciz', t: 'Çiz Bakalım', k: '2-8 kişi, çiz ve bil', c: '#2f8cff', load: soz },
-  { id: 'casus', t: 'Casus Kim?', k: '3-8 kişi, blöf yap', c: '#3a3158', load: soz },
-  { id: 'isim', t: 'İsim Şehir', k: '2-8 kişi, hızlı yaz', c: '#12a16b', load: soz },
-  { id: 'penalti', t: 'Penaltı', k: 'Köşeyi doğru bil', c: '#2c5fa8', load: masa },
-  { id: 'kale', t: 'Kale Yıkmaca', k: 'Kralı devir', c: '#c9643a', load: masa },
-  { id: 'golf', t: 'Mini Golf', k: '12 komik parkur', c: '#46b85c', load: masa },
-  { id: 'sapan', t: 'Sapan Ustası', k: 'Devir, kır, patlat', c: '#ff8a3d', load: masa },
-  { id: 'bilardo', t: 'Mahalle Bilardo', k: 'Siyahı sona sakla', c: '#1faa72', load: masa },
-  { id: 'denge', t: 'Denge Kulesi', k: 'Deviren kaybeder', c: '#e9a04c', load: masa },
-  { id: 'misket', t: 'Toprak Misket', k: 'Daireden çıkar', c: '#c9803a', load: masa },
-  { id: 'okculuk', t: 'Usta Okçu', k: 'Rüzgârı hesapla', c: '#6cc04a', load: masa },
-  { id: 'bowling', t: 'Gece Bowling', k: 'Hepsini devir', c: '#c04ad6', load: masa },
-  { id: 'dart', t: 'Son Dart', k: '301’den sıfıra', c: '#e5484d', load: masa },
-  { id: 'tassektir', t: 'Taş Sektir', k: 'En uzağa sek', c: '#4b93a8', load: masa },
+  { id: 'kostebek', b: 'kapis', t: 'Köstebek Savaşı', a: 'Sırayla ateş et, bahçeyi patlat', c: '#4ea3d8', k: '#123a52', load: masa },
+  { id: 'okculuk', b: 'kapis', t: 'Ok Düellosu', a: 'Karşıdakini ilk sen vur', c: '#e2703a', k: '#3a1a35', load: masa },
+  { id: 'kafa', b: 'kapis', t: 'Kafa Kafaya', a: 'Bire bir hızlı futbol', c: '#2f9e5b', k: '#0c3a2a', load: canli },
+  { id: 'hokey', b: 'kapis', t: 'Hava Hokeyi', a: 'Yedi golü ilk atan kazanır', c: '#d6e6f0', k: '#0f2747', load: canli },
+  { id: 'bilardo', b: 'masa', t: 'Mahalle Bilardo', a: 'Siyahı sona sakla', c: '#1f8f63', k: '#0a3527', load: masa },
+  { id: 'tavla', b: 'masa', t: 'Tavla', a: 'Zar senin, hamle senin', c: '#9a5a2c', k: '#33180d', load: masa },
+  { id: 'denge', b: 'masa', t: 'Denge Kulesi', a: 'Bloğu çek, kuleyi devirme', c: '#d79148', k: '#3b2013', load: masa },
+  { id: 'misket', b: 'masa', t: 'Misket', a: 'Üç oyun, dört mekân', c: '#c48a4c', k: '#432a16', load: masa },
+  { id: 'golf', b: 'masa', t: 'Mini Golf', a: '12 komik parkur', c: '#6cbf6a', k: '#14432b', load: masa },
+  { id: 'dart', b: 'masa', t: 'Son Dart', a: '301’den sıfıra', c: '#b5333b', k: '#3a1018', load: masa },
+  { id: 'yasak', b: 'sohbet', t: 'Yasak Kelime', a: 'Anlat ama söyleme', c: '#ffd21f', k: '#8a1626', load: () => import('../games/yasak/App.jsx') },
+  { id: 'ciz', b: 'sohbet', t: 'Çiz Bakalım', a: 'Çiz, ötekiler bilsin', c: '#2f8cff', k: '#12407f', load: soz },
+  { id: 'casus', b: 'sohbet', t: 'Casus Kim?', a: 'Biri yeri bilmiyor, bul onu', c: '#4a3c74', k: '#221a3b', load: soz },
+  { id: 'isim', b: 'sohbet', t: 'İsim Şehir', a: 'Harf geldi, hızlı yaz', c: '#12a16b', k: '#075039', load: soz },
 ];
