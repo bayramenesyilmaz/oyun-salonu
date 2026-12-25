@@ -5,7 +5,7 @@ import { ScreenOrientation } from '@capacitor/screen-orientation';
 import { OYUN } from '../../../src/parti/liste.js';
 import { ads } from './reklam.js';
 // Davet bağlantısı siteyi açar: uygulaması olmayan (ya da iPhone'lu) arkadaş aynı odaya tarayıcıdan girer.
-window.__app = true; window.__home = '/'; window.__site = 'https://oyun-salonu.vercel.app'; window.__ads = ads;
+window.__app = true; window.__home = '/'; window.__site = 'https://beygame.vercel.app'; window.__ads = ads;
 navigator.share = (o) => Share.share({ title: o.title, text: o.text, url: o.url, dialogTitle: 'Arkadaşını çağır' });
 const o = OYUN.find((x) => location.pathname.replace(/\/+$/, '') === '/' + x.id);
 if (o) ads.banner(false);
