@@ -58,7 +58,7 @@ export default function App() {
             <div className="ms-ps">{M?.opt?.lv ? <div className="ms-p on solo"><small>Bölüm</small><b>{M.opt.lv}</b></div> : h.P.map((p, i) => <div key={p.id} className={'ms-p' + (i === h.turn ? ' on' : '') + (h.gone.includes(p.id) ? ' gone' : '')} style={{ '--c': p.c }}><small>{p.n}</small>{h.hp ? <u><i style={{ width: h.hp[i] * 100 + '%' }} /></u> : null}<b>{sc(i)}</b></div>)}</div>
             {h.left > 0 && h.left <= 15 && <div className="ms-time">{h.left}</div>}
           </div>
-          <div className="ms-info">{h.info}</div>
+          <div className={"ms-info" + (h.hp ? " cn2" : "")}>{h.info}</div>
           {h.wind != null && <div className="ms-wind"><i style={{ transform: `rotate(${h.wind < 0 ? 180 : 0}deg)`, opacity: Math.abs(h.wind) < 0.2 ? 0.25 : 1 }}>➜</i><b>{Math.abs(h.wind).toFixed(1)}</b><small>rüzgâr</small></div>}
           {h.toast && <div className="ms-toast" key={h.tk}>{h.toast}</div>}
           {call && <div className="ms-call" key={'c' + call.k} style={{ '--c': call.c }}><small>SIRA</small><b>{call.me ? 'SENDE!' : call.n}</b></div>}
