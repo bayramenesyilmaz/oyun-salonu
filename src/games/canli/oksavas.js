@@ -3,7 +3,7 @@ import { clamp, lerp, layer, rng } from '../masa/stage2.js';
 import { FX } from '../masa/sfx.js';
 import { PAL, okcu, mermi, kutuk } from './okcizim.js';
 import { LIG } from '../../parti/lig.js';
-const G = 17, VM = 37, DT = 1 / 120, B = 1.25, ARA = 0.62, GEZ = 7, W = 112;
+const G = 17, VM = 37, DT = 1 / 120, B = 1.25, ARA = 0.62, GEZ = 5.5, W = 112;
 // D: iki okçunun arası, dag: ortadaki tepe [yükseklik, genişlik], e: engeller
 const HARITA = [
   { n: 'Kızıldağ', p: 'aksam', D: 42, h: [0, 0], dag: [9.5, 8], e: [] },
@@ -26,7 +26,7 @@ export default class {
   say(a, k) { let n = 0; for (const q of a.k) if (q === k) n++; return n; }
   hud(x = {}) { const [a, b] = this.A; this.o.hud({ sc: this.sc, hp: [clamp(a.h / a.enc, 0, 1), clamp(b.h / b.enc, 0, 1)], kart: this.kart, xp: this.xpo(), lv: this.A[this.ben].lv + 1, sil: this.A[this.ben].k, ...x }); }
   xpo() { const a = this.A[this.ben]; return clamp(a.xp / this.esik(a), 0, 1); } esik(a) { return 34 + a.lv * 20; }
-  fit(k = 3) { const s = this.st, D = this.m.D, dik = s.H > s.W; this.dik = dik; const z = dik ? s.W / 34 : Math.min(s.W / (D + 11), s.H / 25); this.zoom = z; const b = this.A[this.ben]; s.aim(dik ? b.x + (this.ben ? -1 : 1) * 10 : 0, dik ? -s.H * 0.13 / z : -(s.H * 0.5 - 96) / z + 0.5, z, k); }
+  fit(k = 3) { const s = this.st, D = this.m.D, dik = s.H > s.W; this.dik = dik; const z = dik ? s.W / 34 : Math.min(s.W / (D + GEZ * 2 + 4), s.H / 25); this.zoom = z; const b = this.A[this.ben]; s.aim(dik ? b.x + (this.ben ? -1 : 1) * 10 : 0, dik ? -s.H * 0.13 / z : -(s.H * 0.5 - 96) / z + 0.5, z, k); }
   // ---- girdi
   down(id, x, y) { if (this.pid !== undefined) return; this.pid = id; this.d0 = [x, y]; } up(id) { if (id === this.pid) { this.pid = undefined; this.A[this.ben].p = 0; } }
   move(id, x, y) { if (id !== this.pid) return; const dx = this.d0[0] - x, dy = this.d0[1] - y, l = Math.hypot(dx, dy), a = this.A[this.ben], f = this.ben ? -1 : 1, M = Math.min(170, this.st.H * 0.3); if (l < 10) { a.p = 0; return; } if (l > M) { this.d0 = [x + (dx / l) * M, y + (dy / l) * M]; } let q = Math.atan2(dy, dx); if (Math.cos(q) * f < 0.03) q = Math.atan2(dy, f * 0.03 * l); a.a = q; a.p = clamp(l / M, 0.16, 1); }
