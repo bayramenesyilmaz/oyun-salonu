@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { VISIBLE as GAMES } from '../games.js';
+import { OYUN } from '../parti/liste.js';
 import AdSlot from './AdSlot.jsx';
 import { BUILT_AT, checkUpdate, fmtBuild, hardRefresh } from '../update.js';
 import './portal.css';
@@ -167,6 +168,14 @@ export default function Portal() {
       )}
 
       <main>
+        <a className="p-kapis" href="/parti">
+          <img src="/icons-kapis/icon-192.png" alt="" />
+          <span>
+            <b>Kapışalım</b>
+            <em>Arkadaşlarınla oynanan {OYUN.length} oyun, online ya da aynı telefonda</em>
+          </span>
+          <i aria-hidden="true">→</i>
+        </a>
         <section className="p-hero">
           <div>
             <h1>Tarayıcıda oynanan,<br />Anadolu'dan hikâyeler.</h1>

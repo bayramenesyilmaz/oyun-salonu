@@ -29,7 +29,6 @@ try { if (!PARTI && sessionStorage.getItem('parti')) window.__home = '/parti'; i
 async function boot() {
   let mod;
   if (PARTI) {
-    loadFonts('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap');
     mod = await import('./parti/Parti.jsx');
   } else if (game) {
     // oyun açılırken yeni yayın varsa önbelleği bir kez kendiliğinden temizle

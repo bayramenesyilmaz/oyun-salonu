@@ -137,3 +137,8 @@ h1 { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: c
 .ad-slot span{font-weight:700;color:inherit}
 .ad-slot em{font-style:normal;font-size:12px;opacity:.8}
 .ad-slot.feed{grid-column:1/-1;margin:4px 0}
+
+/* Kapışalım'a geçiş */
+.p-kapis{display:flex;align-items:center;gap:16px;margin:0 0 clamp(28px,5vw,48px);padding:14px 18px 14px 14px;border-radius:20px;background:#ff5a2b;color:#fff;text-decoration:none;transition:transform .15s}
+.p-kapis:hover{transform:translateY(-2px)}.p-kapis:active{transform:scale(.985)}.p-kapis:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.p-kapis img{width:64px;height:64px;border-radius:16px;flex:none}.p-kapis span{flex:1;min-width:0}.p-kapis b{display:block;font-size:27px;line-height:1.05;font-weight:700}.p-kapis em{display:block;font-style:normal;font-size:16px;line-height:1.3;margin-top:4px;color:#fff}.p-kapis i{font-style:normal;font-size:28px;font-weight:700}
