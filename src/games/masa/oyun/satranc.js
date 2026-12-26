@@ -17,7 +17,7 @@ export default {
     constructor(st, M) { this.st = st; this.M = M; this.sec = -1; this.renk = TAHTA[M.opt?.don?.sec?.[0]] || TAHTA[M.def.th] || TAHTA.ceviz; st.draw = (g) => this.draw(g); st.onResize = () => { this.res = 0; this.fit(); }; }
     fit() { const s = this.st, dik = s.H > s.W, z = Math.min((s.W - (dik ? 16 : 40)) / 8.5, (s.H - (dik ? 260 : 112)) / 8.5); this.dik = dik; s.aim(0, -(dik ? 14 : 38) / z, z, 0); }
     load(g) { this.g = g; const P = this.M.P, me = P.findIndex((p) => (this.M.room ? p.id === this.M.me : p.kind === 'me')); P.forEach((p, i) => { p.c = i === g.w ? '#f7ead0' : '#5b6796'; }); this.ters = me >= 0 && me !== g.w; this.an = null; this.sec = -1; this.sur = null; this.ter = null; this.Y = this.M.S.over ? [] : C.yasal(g); this.sah = C.sahta(g) ? g.b.indexOf(6 * g.t) : -1; if (this.tersO !== this.ters) { this.tersO = this.ters; this.res = 0; } this.fit(); }
-    turn(t) { this.t = t; this.M.set({ tip: t.mine && this.M.S.n < 2 ? 'Taşına dokun, sonra gideceği kareye' : null, dg: t.mine && !t.bot && this.g.H.length > 5 ? [{ k: 'pes', t: this.pes ? 'Emin misin?' : 'Terk et', a: 1 }] : null }); }
+    turn(t) { this.t = t; this.M.set({ tip: t.mine && this.dik && this.M.S.n < 2 ? 'Taşına dokun, sonra gideceği kareye' : null, dg: t.mine && !t.bot && this.g.H.length > 5 ? [{ k: 'pes', t: this.pes ? 'Emin misin?' : 'Terk et', a: 1 }] : null }); }
     idle() { this.t = null; this.M.set({ tip: null, dg: null }); }
     dugme() { if (!this.pes) { this.pes = 1; this.turn(this.t); setTimeout(() => { this.pes = 0; if (this.t?.mine && !this.M.dead) this.turn(this.t); }, 2600); } else { this.pes = 0; this.M.shoot({ pes: 1 }); } }
     xy(s) { const x = s & 7, y = s >> 3; return this.ters ? [3.5 - x, 3.5 - y] : [x - 3.5, y - 3.5]; }
