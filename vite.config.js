@@ -25,8 +25,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: false,
       manifest: {
-        name: 'Oyunbaz',
-        short_name: 'Oyunbaz',
+        name: 'Hodri',
+        short_name: 'Hodri',
         description: 'Arkadaşınla ya da tek başına oynanan 43 oyun.',
         lang: 'tr',
         start_url: '/',

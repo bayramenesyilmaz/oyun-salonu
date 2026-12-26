@@ -8,7 +8,7 @@ import { AdSor, Av, RENK, useAd } from './ui.jsx';
 import { checkUpdate, guncelle } from '../update.js';
 import './ana.css';
 const app = !!window.__app, ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), inst = matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches || navigator.standalone, sakin = matchMedia('(prefers-reduced-motion: reduce)').matches;
-export const AD = 'Oyunbaz';
+export const AD = 'Hodri';
 const HEP = [...OYUN.map((o) => ({ ...o, tur: 'a' })), ...(app ? [] : TEKLI)], bul = (id) => HEP.find((o) => o.id === id), kucuk = (s) => s.toLocaleLowerCase('tr').replace(/[çğıöşü]/g, (c) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' })[c]);
 const VITRIN = [['yokus', 1, 'Gaza bas, tepeyi aş, havada takla at'], ['okey', 0, 'Istakanı diz, okeyi yakala'], ['kostebek', 1, 'Bombayı çek, bırak, bahçeyi uçur'], ['kafa', 1, '90 saniye, iki kafa, bir top'], ['sumo', 1, 'Ada küçülüyor. Rakibini suya it'], ['satranc', 0, 'On iki rakip, tek şah'], ['okculuk', 0, 'Durmadan at, seviye atla, silah kap'], ['operasyon', 0, 'Gece, sanayi tesisi, üç rehine'], ['xox', 0, '3 × 3 başlar, 12 × 12 biter']].filter(([k]) => bul(k));
 const SOZ = ['Sıra sende', 'Rövanş var mı?', 'Kule sallanıyor', 'Gol!', 'Nitro doldu', 'Mars ettim', 'Tam isabet', 'Kutu benim', 'Bu el sayılmaz', 'Casus sensin', 'Son bir el', 'Şah mat', 'Okey bende'];
