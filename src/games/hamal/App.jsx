@@ -218,7 +218,7 @@ export default function App() {
               {!IS_TOUCH && <label>Fare hassasiyeti <input type="range" min="0.4" max="2.2" step="0.05" value={settings.sens} onChange={(e) => set('sens', +e.target.value)} /></label>}
               <label className="chk"><input type="checkbox" checked={settings.low} onChange={(e) => set('low', e.target.checked)} /> Düşük grafik (yeniden açılışta)</label>
             </div>
-            <a className="back" href="/">← Oyun Salonu</a>
+            <a className="back" href="/">← Oyunlar</a>
           </div>
         </div>
       )}
@@ -316,7 +316,7 @@ export default function App() {
               {!IS_TOUCH && <label>Fare hassasiyeti <input type="range" min="0.4" max="2.2" step="0.05" value={settings.sens} onChange={(e) => set('sens', +e.target.value)} /></label>}
             </div>
             <div className="keys">{(IS_TOUCH ? TOUCH_KEYS : KEYS).map(([k, v]) => <div key={k}><kbd>{k}</kbd><span>{v}</span></div>)}</div>
-            <a className="back" href="/">← Oyun Salonu</a>
+            <a className="back" href="/">← Oyunlar</a>
           </div>
         </div>
       )}
@@ -352,7 +352,7 @@ export default function App() {
               <p>Kese: {ending.money} lira · {ending.results.reduce((s, r) => s + (r ? r.stars : 0), 0)} / {JOBS.length * 3} yıldız</p>
               <p className="dim">Kemal: Microsoft Rocketbox (MIT) · Eşyalar ve dokular: Poly Haven (CC0) · Fizik: Rapier (Apache 2.0) · Sokaklar, sesler ve efektler kodla üretildi.</p>
               <button className="primary" onClick={() => { g.newGame(); g.showBoard(); }}>Yeni gün</button>
-              <a className="back" href="/">← Oyun Salonu</a>
+              <a className="back" href="/">← Oyunlar</a>
             </div>
           )}
         </div>

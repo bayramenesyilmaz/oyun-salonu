@@ -142,7 +142,7 @@ export default function App() {
     <div className="hs-root menu">
       <div className="hs-menu">
         <a className="hs-back" href="/">
-          ← Oyun Salonu
+          ← Oyunlar
         </a>
         <h1>
           Radyonun <em>İçinde</em>

@@ -394,7 +394,7 @@ export default function App() {
         <div className="gd-menu">
           <div className="gd-menu-in">
             <a className="gd-back" href="/">
-              ← Oyun Salonu
+              ← Oyunlar
             </a>
             <h1>
               Gölge <em>Dövüş</em>

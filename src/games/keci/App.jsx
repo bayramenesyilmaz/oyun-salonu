@@ -139,7 +139,7 @@ export default function App() {
             <h2>Bir şeyler ters gitti</h2>
             <p>Tarayıcın WebGL veya WebAssembly desteklemiyor olabilir.</p>
             <code>{err}</code>
-            <a className="k-btn ghost" href="/">← Oyun Salonu</a>
+            <a className="k-btn ghost" href="/">← Oyunlar</a>
           </div>
         </div>
       )}
@@ -163,7 +163,7 @@ export default function App() {
               <button className="k-btn big" onClick={start}>Oyna</button>
               <button className="k-btn" onClick={() => setPanel('controls')}>Kontroller</button>
               <button className="k-btn" onClick={() => setPanel('settings')}>Ayarlar</button>
-              <a className="k-btn ghost" href="/">← Oyun Salonu</a>
+              <a className="k-btn ghost" href="/">← Oyunlar</a>
               {best.current && (
                 <p className="k-best">En iyi kaos: <b>{best.current.chaos}</b> · halay %{best.current.halay}</p>
               )}
@@ -244,7 +244,7 @@ export default function App() {
                 <button className="k-btn" onClick={() => setPanel('controls')}>Kontroller</button>
                 <button className="k-btn" onClick={() => setPanel('settings')}>Ayarlar</button>
                 <button className="k-btn ghost" onClick={() => location.reload()}>Baştan başla</button>
-                <a className="k-btn ghost" href="/">← Oyun Salonu</a>
+                <a className="k-btn ghost" href="/">← Oyunlar</a>
                 <p className="k-tip">{TIPS[Math.floor(Date.now() / 10000) % TIPS.length]}</p>
               </div>
             )}
@@ -272,7 +272,7 @@ export default function App() {
             {result.best && result.chaos > result.best.chaos && <p className="k-record">Yeni rekor!</p>}
             <div className="k-menu row">
               <button className="k-btn big" onClick={() => location.reload()}>Tekrar oyna</button>
-              <a className="k-btn ghost" href="/">← Oyun Salonu</a>
+              <a className="k-btn ghost" href="/">← Oyunlar</a>
             </div>
           </div>
         </div>

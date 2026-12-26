@@ -429,7 +429,7 @@ function Menu({ data, settings, setSettings, onStart }) {
         </div>
         <p className="small">Kulaklık önerilir. Kişiler, yerler ve olaylar kurgudur.</p>
         <div className="links">
-          <a href="/">← Oyun salonu</a>
+          <a href="/">← Oyunlar</a>
           <a href={BASE + 'KAYNAKLAR.txt'} target="_blank" rel="noreferrer">
             Kaynaklar ve lisanslar
           </a>

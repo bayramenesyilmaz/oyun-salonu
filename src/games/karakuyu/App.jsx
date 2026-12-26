@@ -398,7 +398,7 @@ export default function App() {
             <button className="ghost" onClick={() => setShowSettings((s) => !s)}>{showSettings ? 'Ayarları gizle' : 'Ayarlar'}</button>
             {showSettings && SettingsPanel}
             {installEvt && <button className="ghost" onClick={install}>Uygulama olarak yükle</button>}
-            <a className="ghost back-link" href="/">← Oyun Salonu</a>
+            <a className="ghost back-link" href="/">← Oyunlar</a>
             {!installEvt && isIOS && !standalone && <p className="hint">Uygulama gibi oynamak için: Paylaş → Ana Ekrana Ekle</p>}
             {Controls}
             <p className="hint">{isTouch ? 'Telefonu yan çevir, kulaklık tak.' : 'Kulaklıkla, karanlık bir odada oyna.'} {chapter === 2 ? 'Yaklaşık 15 dakika.' : 'Yaklaşık 20 dakika.'}</p>

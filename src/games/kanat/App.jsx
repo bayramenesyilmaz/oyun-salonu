@@ -62,7 +62,7 @@ export default function App() {
           <div className="kn-chips">{['Kolay', 'Normal', 'Zor'].map((t, i) => <button key={t} className={i === level ? 'on' : ''} onClick={() => setLevel(i)}>{t}</button>)}</div>
           <button className="kn-go" onClick={play}>UÇ!</button>
           <button className="kn-snd" onClick={() => setSound(!sound)}>Ses: {sound ? 'açık' : 'kapalı'}</button>
-          <a className="kn-back" href="/">← Oyun salonu</a>
+          <a className="kn-back" href="/">← Oyunlar</a>
         </div>
       )}
       {screen === 'end' && end && (

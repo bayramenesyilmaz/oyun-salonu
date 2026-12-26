@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { GAMES } from './games.js';
+import { oynandi } from './parti/sayac.js';
 import { checkUpdate, hardRefresh } from './update.js';
 
 // Basit yönlendirme: her oyun kendi adresinde, tam sayfa yüklemesiyle açılır.
@@ -22,13 +23,12 @@ if (/[?&]v=/.test(location.search)) {
   history.replaceState(null, '', u.pathname + u.search + u.hash);
 }
 
-// /parti: arkadaş oyunlarının kendi ana ekranı (ayrı uygulama gibi eklenebilir)
-const PARTI = path === '/parti' || path === '/parti/index.html';
-try { if (!PARTI && sessionStorage.getItem('parti')) window.__home = '/parti'; if (path === '/') sessionStorage.removeItem('parti'); } catch { /* yok */ }
+// Ana sayfa / adresinde; eski /parti kısayolu da aynı yere çıkar.
+const ANA = !game;
 
 async function boot() {
   let mod;
-  if (PARTI) {
+  if (ANA) {
     mod = await import('./parti/Parti.jsx');
   } else if (game) {
     // oyun açılırken yeni yayın varsa önbelleği bir kez kendiliğinden temizle
@@ -38,13 +38,10 @@ async function boot() {
       sessionStorage.setItem(key, '1');
       return hardRefresh();
     }
+    oynandi(game.id);
     document.title = game.title;
     loadFonts(game.fonts);
     mod = await game.load();
-  } else {
-    document.title = 'Oyun Salonu';
-    loadFonts('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500&display=swap');
-    mod = await import('./portal/Portal.jsx');
   }
   const App = mod.default;
   createRoot(document.getElementById('root')).render(<App />);

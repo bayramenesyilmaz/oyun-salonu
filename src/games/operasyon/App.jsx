@@ -397,7 +397,7 @@ export default function App() {
 
       {screen === 'menu' && (
         <div className="op-menu">
-          <a className="op-back" href="/">← Oyun Salonu</a>
+          <a className="op-back" href="/">← Oyunlar</a>
           <div className="op-logo">
             <Emblem />
             <div>

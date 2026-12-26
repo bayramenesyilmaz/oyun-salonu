@@ -137,7 +137,7 @@ export default function App() {
               <div className="ev-row">
                 <button className="ev-btn ghost" onClick={() => setPanel('how')}>Nasıl oynanır?</button>
                 <button className="ev-btn ghost" onClick={() => setPanel('settings')}>Ayarlar</button>
-                <a className="ev-btn ghost" href="/">← Oyun Salonu</a>
+                <a className="ev-btn ghost" href="/">← Oyunlar</a>
               </div>
             </div>
           )}

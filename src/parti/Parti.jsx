@@ -1,21 +1,62 @@
-// Kapışalım: arkadaş oyunlarının ana ekranı. Sitede /parti, uygulamada açılış ekranı. Veritabanına bağlanmaz.
-import { useEffect, useState } from 'react';
+// Ana sayfa. Sitede bütün oyunlar, telefon uygulamasında arkadaş oyunları. Veritabanına bağlanmaz.
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { OYUN, BOLUM } from './liste.js';
-import { AdSor, Av, RENK, kapak, useAd } from './ui.jsx';
-const app = !!window.__app, ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), inst = matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches || navigator.standalone;
-const Kart = ({ o }) => <a href={'/' + o.id} style={{ '--c': o.c }}><div className="ev-k"><img src={kapak(o.id)} alt="" loading="lazy" /></div><b>{o.t}</b><small>{o.a}</small></a>;
+import { TEKLI, resim } from './tekli.js';
+import { enCok } from './sayac.js';
+import AdSlot from './AdSlot.jsx';
+import { AdSor, Av, RENK, useAd } from './ui.jsx';
+import { checkUpdate, hardRefresh } from '../update.js';
+import './ana.css';
+const app = !!window.__app, ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), inst = matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches || navigator.standalone, sakin = matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const AD = 'Bir El Daha';
+const HEP = [...OYUN.map((o) => ({ ...o, tur: 'a' })), ...(app ? [] : TEKLI)], bul = (id) => HEP.find((o) => o.id === id), kucuk = (s) => s.toLocaleLowerCase('tr').replace(/[çğıöşü]/g, (c) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' })[c]);
+const VITRIN = [['yokus', 1, 'Gaza bas, tepeyi aş, havada takla at'], ['kostebek', 1, 'Bombayı çek, bırak, bahçeyi uçur'], ['kafa', 1, '90 saniye, iki kafa, bir top'], ['sumo', 1, 'Ada küçülüyor. Rakibini suya it'], ['okculuk', 0, 'Durmadan at, seviye atla, silah kap'], ['operasyon', 0, 'Gece, sanayi tesisi, üç rehine'], ['xox', 0, '3 × 3 başlar, 12 × 12 biter']].filter(([k]) => bul(k));
+const SOZ = ['Sıra sende', 'Rövanş var mı?', 'Kule sallanıyor', 'Gol!', 'Nitro doldu', 'Mars ettim', 'Tam isabet', 'Kutu benim', 'Bu el sayılmaz', 'Casus sensin', 'Son bir el'];
+const SUZ = app ? [['', 'Hepsi'], ...BOLUM] : [['', 'Hepsi'], ['a', 'Arkadaşınla'], ['t', 'Tek başına'], ['h', 'Hikâyeli']];
+const Isaret = ({ n }) => <svg viewBox="0 0 24 24" aria-hidden="true">{[<path key="0" d="M6 6l12 12M18 6L6 18" />, <circle key="1" cx="12" cy="12" r="7" />, <path key="2" d="M12 5v14M5 12h14" />][n % 3]}</svg>;
+const Kart = ({ o, sira }) => <a href={'/' + o.id} className="kr" style={{ '--c': o.c }}><span className="kr-g"><img src={resim(o.id)} alt="" loading="lazy" draggable="false" />{sira && <i>{sira}</i>}</span><b>{o.t}</b><small>{o.a}</small></a>;
+const Sira = ({ b, l, no, git }) => (l.length ? <section className="sr"><header><h2>{b}</h2>{git && <button onClick={git}>Hepsi</button>}</header><div className="sr-k">{l.map((o, i) => <Kart key={o.id} o={o} sira={no ? i + 1 : 0} />)}</div></section> : null);
+
+// büyük kayan vitrin: ortadaki kart oyunun içinden bir kesit oynatır
+function Vitrin() {
+  const r = useRef(null), [a, setA] = useState(0), el = useRef(0), hedef = useRef(null);
+  const git = (i) => { const k = r.current, c = k?.children[i]; if (!c) return; hedef.current = i; k.scrollTo({ left: c.offsetLeft - (k.clientWidth - c.clientWidth) / 2, behavior: sakin ? 'auto' : 'smooth' }); };
+  const kay = () => { const k = r.current, m = k.scrollLeft + k.clientWidth / 2; let e = 0, d = 1e9; [...k.children].forEach((c, i) => { const u = Math.abs(c.offsetLeft + c.clientWidth / 2 - m); if (u < d) { d = u; e = i; } }); setA(e); };
+  useEffect(() => { if (sakin) return undefined; const t = setInterval(() => { if (document.hidden || performance.now() - el.current < 7000) return; git((a + 1) % VITRIN.length); }, 5200); return () => clearInterval(t); }, [a]);
+  useEffect(() => { [...r.current.querySelectorAll('video')].forEach((v) => { if (+v.dataset.i === a && !sakin) { v.play().catch(() => {}); } else v.pause(); }); }, [a]);
+  useEffect(() => { if (innerWidth > 900) { const k = r.current, c = k.children[1]; k.scrollLeft = c.offsetLeft - (k.clientWidth - c.clientWidth) / 2; } }, []);
+  const dok = () => { el.current = performance.now(); };
+  return <div className="vt"><div className="vt-k" ref={r} onScroll={kay} onPointerDown={dok} onWheel={dok} onTouchMove={dok}>{VITRIN.map(([id, v, s], i) => { const o = bul(id); return <a key={id} href={'/' + id} className={'vt-s' + (i === a ? ' on' : '')} style={{ '--k': o.k || o.c }} onClick={(e) => { if (i !== a) { e.preventDefault(); dok(); git(i); } }} aria-label={`${o.t}, oyna`}>
+    <img src={resim(id)} alt="" draggable="false" />{v ? <video data-i={i} src={Math.abs(i - a) < 2 || (a === VITRIN.length - 1 && !i) ? `/vitrin/${id}.mp4` : undefined} muted loop playsInline preload="auto" /> : null}<span><b>{o.t}</b><small>{s}</small><em>Oyna</em></span></a>; })}</div>
+    <div className="vt-n">{VITRIN.map(([id], i) => <button key={id} className={i === a ? 'on' : ''} onClick={() => { dok(); git(i); }} aria-label={bul(id).t} />)}</div></div>;
+}
+// Zar: sıradaki oyunu şansa bırakanlar için
+function Zar({ l }) {
+  const [o, setO] = useState(null), [n, setN] = useState(5), t = useRef(0); useEffect(() => () => clearTimeout(t.current), []);
+  const at = () => { if (o) return; let k = 0; const f = () => { setN(1 + Math.floor(Math.random() * 6)); setO(l[Math.floor(Math.random() * l.length)]); if (++k < 13) t.current = setTimeout(f, 60 + k * 14); else t.current = setTimeout(() => setO((q) => { location.href = '/' + q.id; return q; }), 850); }; f(); };
+  const Y = { 1: [[1, 1]], 2: [[0, 0], [2, 2]], 3: [[0, 0], [1, 1], [2, 2]], 4: [[0, 0], [2, 0], [0, 2], [2, 2]], 5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]], 6: [[0, 0], [2, 0], [0, 1], [2, 1], [0, 2], [2, 2]] }[n];
+  return <button className={'zr' + (o ? ' at' : '')} onClick={at}><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="16" fill="#fff" />{Y.map(([x, y]) => <circle key={x + '' + y} cx={18 + x * 14} cy={18 + y * 14} r="5.4" fill={n === 1 ? '#ff5a2b' : '#13203a'} />)}</svg><span><b>{o ? o.t : 'Zar at, ne çıkarsa'}</b><small>{o ? 'Hazır ol…' : 'Kararsızsan oyunu zar seçsin'}</small></span></button>;
+}
 export default function Parti() {
-  const [ad, sor, k, setK] = useAd(), [duz, setDuz] = useState(false), [pr, setPr] = useState(null), [ip, setIp] = useState(false), bas = OYUN[new Date().getDate() % 4];
+  const [ad, sor, k, setK] = useAd(), [duz, setDuz] = useState(false), [pr, setPr] = useState(null), [ip, setIp] = useState(false), [s, setS] = useState(''), [ara, setAra] = useState(null), [yeni, setYeni] = useState(null), sz = useRef(null), sk = useMemo(() => enCok().map(bul).filter(Boolean).slice(0, 8), []);
   useEffect(() => {
-    if (!app) { try { sessionStorage.setItem('parti', '1'); } catch { /* yok */ } document.title = 'Kapışalım'; const m = document.querySelector('link[rel=manifest]') || document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'manifest' })); m.href = '/parti.webmanifest'; const a = document.querySelector('link[rel=apple-touch-icon]'); if (a) a.href = '/icons-kapis/apple-touch-icon.png'; const t = document.querySelector('meta[name=apple-mobile-web-app-title]'); if (t) t.content = 'Kapışalım'; const f = (e) => { e.preventDefault(); setPr(e); }; addEventListener('beforeinstallprompt', f); return () => removeEventListener('beforeinstallprompt', f); }
-    return undefined;
+    document.title = AD; if (app) return undefined; const t = document.querySelector('meta[name=theme-color]'); if (t) t.content = '#e8ecf3'; const f = (e) => { e.preventDefault(); setPr(e); }; addEventListener('beforeinstallprompt', f); const bak = () => !document.hidden && checkUpdate().then((v) => v && setYeni(v)); bak(); document.addEventListener('visibilitychange', bak); return () => { removeEventListener('beforeinstallprompt', f); document.removeEventListener('visibilitychange', bak); };
   }, []);
   useEffect(() => { if (app && ad) window.__ads?.banner?.(true); }, [ad]);
-  return <div className={'pt ev' + (app ? ' ap' : '')}>
-    <header><h1>Kapışalım<i>.</i></h1>{ad && <button className="ev-ad" onClick={() => setDuz(true)} aria-label="Adını değiştir"><Av n={ad} c={RENK[k.renk]} /><span>{ad}</span></button>}</header>
-    <a className="bas" href={'/' + bas.id} style={{ '--c': bas.k }}><div className="ev-k"><img src={kapak(bas.id)} alt="" /><div><b>{bas.t}</b><small>{bas.a}</small></div></div></a>
-    {BOLUM.map(([b, t]) => <section key={b}><h2>{t}</h2><div className="ev-g">{OYUN.filter((o) => o.b === b).map((o) => <Kart key={o.id} o={o} />)}</div></section>)}
-    {!app && !inst && (pr || ios) && <button className="ev-e" onClick={async () => { if (pr) { pr.prompt(); await pr.userChoice; setPr(null); } else setIp(!ip); }}>Telefonuna ekle{ip && <small>Safari’de alttaki Paylaş düğmesine bas, “Ana Ekrana Ekle”yi seç.</small>}</button>}
+  const sec = (v) => { setAra(null); setS(v); requestAnimationFrame(() => { const y = sz.current?.offsetTop || 0, e = sz.current?.parentElement; if (e && e.scrollTop > y) e.scrollTo({ top: y }); }); }, B = (b) => HEP.filter((o) => o.b === b), T = (t) => HEP.filter((o) => o.tur.includes(t)), L = app ? HEP.filter((o) => o.b === s) : T(s), bas = ['yokus', 'xox', 'kostebek', 'bilardo', 'casus', 'keci', 'sumo', 'tavla'].map(bul).filter(Boolean), q = kucuk((ara || '').trim()), bulunan = ara === null ? null : q ? HEP.filter((o) => kucuk(o.t + ' ' + o.a).includes(q)) : HEP;
+  return <div className={'pt an' + (app ? ' ap' : '')}>
+    <header className="an-u"><h1><svg viewBox="100 170 824 690" aria-hidden="true"><path d="M210 512h210M315 407v210M660 390l132-96v468" /></svg>{AD}</h1>{ad && <button className="an-ad" onClick={() => setDuz(true)} aria-label="Adını değiştir"><Av n={ad} c={RENK[k.renk]} /><span>{ad}</span></button>}</header>
+    <Vitrin />
+    <div className="by" aria-hidden="true"><div>{[0, 1].map((x) => <p key={x}>{SOZ.map((t, i) => <span key={t}>{t}<Isaret n={i} /></span>)}</p>)}</div></div>
+    <nav className="sz" ref={sz} aria-label="Oyunları süz">{ara === null ? <><div>{SUZ.map(([v, t]) => <button key={v} className={s === v ? 'on' : ''} onClick={() => sec(v)}>{t}</button>)}</div><button className="sz-a" onClick={() => setAra('')} aria-label="Oyun ara"><svg viewBox="0 0 24 24"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM16.2 16.2L21 21" /></svg></button></> : <label><input autoFocus value={ara} placeholder="Hangi oyun?" aria-label="Oyun ara" onChange={(e) => setAra(e.target.value)} /><button onClick={() => setAra(null)}>Kapat</button></label>}</nav>
+    <main>{bulunan ? (bulunan.length ? <div className="iz">{bulunan.map((o) => <Kart key={o.id} o={o} />)}</div> : <p className="yk0">Böyle bir oyunumuz yok. Zar atmaya ne dersin?</p>) : s ? <div className="iz">{L.map((o) => <Kart key={o.id} o={o} />)}</div> : <>
+      <Sira b={sk.length > 2 ? 'En çok oynadıkların' : 'Buradan başla'} l={sk.length > 2 ? sk : bas} no={sk.length > 2} />
+      {BOLUM.map(([b, t]) => <Sira key={b} b={t} l={B(b)} git={app ? () => sec(b) : () => sec('a')} />)}
+      <Zar l={HEP} />{!app && <AdSlot slot="portal-feed" />}
+      {!app && <Sira b="Tek başına" l={HEP.filter((o) => o.tur.includes('t') && !o.tur.includes('h'))} git={() => sec('t')} />}{!app && <Sira b="Hikâyeli" l={T('h')} git={() => sec('h')} />}</>}
+      {(bulunan || s) && <Zar key={s} l={s ? L : HEP} />}
+      {!app && !inst && (pr || ios) && <button className="an-e" onClick={async () => { if (pr) { pr.prompt(); await pr.userChoice; setPr(null); } else setIp(!ip); }}>Telefonuna ekle{ip && <small>Safari’de alttaki Paylaş düğmesine bas, “Ana Ekrana Ekle”yi seç.</small>}</button>}</main>
+    {yeni && <button className="an-y" onClick={hardRefresh}>Yeni oyunlar geldi, yenile</button>}
     {sor}{duz && <AdSor onTamam={(y) => { setK(y); setDuz(false); }} />}
   </div>;
 }

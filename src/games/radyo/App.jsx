@@ -383,7 +383,7 @@ export default function App() {
             {menuInfo.endings.length > 0 && <div className="ry-small">Bulunan sonlar: {menuInfo.endings.length} / 3</div>}
             <div className="ry-small">Kulaklıkla oynamanı öneririm. Kişiler ve olaylar kurgudur.</div>
             <a className="ry-home" href="/">
-              ← Oyun salonu
+              ← Oyunlar
             </a>
           </div>
         </div>

@@ -238,7 +238,7 @@ export default function App() {
         <div className="k2-menu">
           <div className="k2-menu-in">
             <a className="k2-back" href="/">
-              ← Oyun Salonu
+              ← Oyunlar
             </a>
             <h1>
               Kuşyolu <em>2B</em>

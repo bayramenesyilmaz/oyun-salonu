@@ -79,7 +79,7 @@ export function MainMenu({ hasResume, onContinue, onLevels, onSettings, onContro
           <button className="btn" onClick={onSettings}>Ayarlar</button>
           <button className="btn" onClick={onControls}>Kontroller</button>
           {onInstall && <button className="btn ghost" onClick={onInstall}>Uygulama olarak yükle</button>}
-          <a className="btn ghost" href="/">← Oyun Salonu</a>
+          <a className="btn ghost" href="/">← Oyunlar</a>
         </div>
         {!onInstall && ios && !standalone && <p className="disclaimer">Uygulama gibi oynamak için: Safari → Paylaş → Ana Ekrana Ekle</p>}
         {isTouch && <p className="disclaimer">Telefonu yan çevir. Kulaklık önerilir.</p>}

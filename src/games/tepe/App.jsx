@@ -155,7 +155,7 @@ export default function App() {
     <div className="tp-root menu">
       <div className="tp-menu">
         <a className="tp-back" href="/">
-          ← Oyun Salonu
+          ← Oyunlar
         </a>
         <h1>
           Tepe <em>Yarışı</em>

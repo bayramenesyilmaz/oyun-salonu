@@ -250,7 +250,7 @@ export default function App() {
     <div className="by-root menu">
       <div className="by-menu">
         <a className="by-back" href="/">
-          ← Oyun Salonu
+          ← Oyunlar
         </a>
         <h1>
           Boya <em>Savaşı</em>

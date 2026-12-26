@@ -412,7 +412,7 @@ export default function App() {
             <div className="small">Kulaklık önerilir. Kişiler, yerler ve olaylar kurgudur.</div>
             <div className="links">
               <a className="home" href="/">
-                ← Oyun salonu
+                ← Oyunlar
               </a>
               <a className="home" href="/kusyolu/KAYNAKLAR.txt" target="_blank" rel="noreferrer">
                 Kaynaklar ve lisanslar

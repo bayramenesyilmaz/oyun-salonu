@@ -268,7 +268,7 @@ export default function App() {
     <div className="hk-root menu">
       <div className="hk-menu">
         <a className="hk-back" href="/">
-          ← Oyun Salonu
+          ← Oyunlar
         </a>
         <h1>
           Hapisten <em>Kaçış</em>
