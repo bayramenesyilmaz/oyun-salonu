@@ -2,11 +2,11 @@
 // Konak, kişiler ve olaylar kurgudur.
 
 export const SPEAKERS = {
-  anlatici: { name: 'Anlatıcı', pitch: 1.0, rate: 1.02, color: '#ffe3a0' },
-  cingoz: { name: 'Cingöz', pitch: 1.25, rate: 1.1, color: '#9df0ff' },
-  necmi: { name: 'Necmi Bey', pitch: 0.7, rate: 1.0, color: '#ffb08a' },
-  defne: { name: 'Defne', pitch: 1.6, rate: 1.1, color: '#ffc8ec', female: true },
-  usta: { name: 'Usta Rıfat', pitch: 0.85, rate: 1.1, color: '#c8e08a' },
+  anlatici: { name: 'Anlatıcı', silent: true, pitch: 1.0, rate: 1.02, color: '#ffe3a0' },
+  cingoz: { name: 'Cingöz', silent: true, pitch: 1.25, rate: 1.1, color: '#9df0ff' },
+  necmi: { name: 'Necmi Bey', silent: true, pitch: 0.7, rate: 1.0, color: '#ffb08a' },
+  defne: { name: 'Defne', silent: true, pitch: 1.6, rate: 1.1, color: '#ffc8ec', female: true },
+  usta: { name: 'Usta Rıfat', silent: true, pitch: 0.85, rate: 1.1, color: '#c8e08a' },
 };
 export const VOICE_INDEX = { anlatici: 0, cingoz: 1, necmi: 0, defne: 0, usta: 2 };
 
@@ -63,6 +63,19 @@ export const PRANKS = {
     title: 'Kedi dostu', room: 'avlu', item: 'kapi_avlu', prompt: 'Sokak kedilerini içeri al', time: 2.2, act: 'avlu_kontrol', react: 'cats', score: 140,
     lines: [{ s: 'necmi', t: 'Bu kediler nereden çıktı?! Hapşu! Alerjim var benim! Hapşu!' }],
   },
+  // ---- Gün 3: Defne Geliyor ----
+  un: {
+    title: 'Un bulutu', room: 'salon', item: 'kapi', prompt: 'Kapının üstüne un torbası koy', need: 'un', time: 2.4, act: 'arama', react: 'paint', score: 200,
+    lines: [{ s: 'necmi', t: 'Hapşu! Kar mı yağdı içeriye? Defne, gülme!' }],
+  },
+  terlik: {
+    title: 'Yapışkan terlik', room: 'yatak', item: 'terlik', prompt: 'Terliklere yapıştırıcı sür', need: 'yapistirici', time: 2.0, act: 'terlik', react: 'fall', score: 190,
+    lines: [{ s: 'necmi', t: 'Ayağım! Ayağım yere yapıştı! Bu terlik beni bırakmıyor!' }],
+  },
+  gramofon: {
+    title: 'Çılgın gramofon', room: 'salon', item: 'gramofon', prompt: 'Gramofonu en hızlıya al', time: 2.2, act: 'muzik', react: 'spin', score: 170,
+    lines: [{ s: 'necmi', t: 'Durduramıyorum! Ayaklarım kendi kendine oynuyor!' }],
+  },
 };
 
 // Etrafta bulunan eşyalar (önce alınması gereken)
@@ -71,6 +84,8 @@ export const ITEMS = {
   sabun: { name: 'Sabun', room: 'banyo', prompt: 'Sabunu al' },
   pil: { name: 'Pil', room: 'salon', prompt: '' }, // kumandadan çıkar
   boya: { name: 'Boya kovası', room: 'avlu', prompt: 'Boya kovasını al' },
+  un: { name: 'Un torbası', room: 'mutfak', prompt: 'Un torbasını al' },
+  yapistirici: { name: 'Yapıştırıcı', room: 'avlu', prompt: 'Yapıştırıcıyı al' },
   biber: { name: 'Pul biber', room: 'mutfak', prompt: 'Pul biberi al' },
 };
 
@@ -148,6 +163,40 @@ export const EPISODES = [
     ],
     lose: [{ s: 'necmi', t: 'Rıfat, gördün mü? Duman! Mavi duman! Hocayı ara, hemen!' }],
     timeUp: [{ s: 'cingoz', t: 'Hava karardı, duvar yıkıldı bile. Yarın daha hızlı olmalıyım.' }],
+  },
+  {
+    id: 3,
+    title: 'Defne Geliyor',
+    goal: 5,
+    time: 340,
+    pranks: ['un', 'terlik', 'gramofon', 'dus', 'kumanda', 'sabun', 'hortum'],
+    items: ['un', 'yapistirici', 'sabun'],
+    defne: true,
+    routine: [
+      { act: 'arama', room: 'salon', x: -0.4, dur: 6, label: 'gözlüğünü arıyor', anim: 'point' },
+      { act: 'muzik', room: 'salon', x: 7.1, dur: 7, label: 'plak dinliyor', anim: 'drink' },
+      { act: 'cay', room: 'mutfak', x: -4.2, dur: 6, label: 'çay içiyor', anim: 'drink' },
+      { act: 'tv', room: 'salon', x: 5.2, dur: 7, label: 'televizyon açıyor', anim: 'tv' },
+      { act: 'dus', room: 'banyo', x: -5.6, dur: 7, label: 'duş alıyor', anim: 'shower' },
+      { act: 'terlik', room: 'yatak', x: 0.4, dur: 6, label: 'terliklerini giyiyor', anim: 'read' },
+      { act: 'uyku', room: 'yatak', x: 2.4, dur: 9, label: 'şekerleme yapıyor', anim: 'sleep' },
+      { act: 'sulama', room: 'avlu', x: -10.8, dur: 7, label: 'çiçekleri suluyor', anim: 'water' },
+    ],
+    intro: [
+      { s: 'anlatici', t: 'Üçüncü gün. Kapıda küçük bir bavul, bavulun yanında Defne.' },
+      { s: 'necmi', t: 'Hoş geldin torunum. Burası çok yakında kocaman bir otel olacak.' },
+      { s: 'defne', t: 'Dede, şu mavi amca kim? Fesi çok güzelmiş!' },
+      { s: 'cingoz', t: 'Beni görüyor! Şşş, küçük hanım. Bu evi kurtarmama yardım eder misin?' },
+      { s: 'defne', t: 'Ederim! Sen bana dokun, ben dedemi yanıma çağırırım.' },
+    ],
+    tips: ['Defne senin tarafında. Ona dokun, dedesini yanına çağırıp oyalasın.', 'Un mutfakta, yapıştırıcı avluda, sabun banyoda.'],
+    win: [
+      { s: 'defne', t: 'Dede, ben bu evi çok sevdim. Çınarı da, kedileri de. Kesmeyelim, olur mu?' },
+      { s: 'necmi', t: 'Üç gündür başıma gelmeyen kalmadı. Ama sen gülünce… Peki. Otel yok. Burası bizim evimiz.' },
+      { s: 'cingoz', t: 'Bizim evimiz, Necmi Bey. Üst kattaki gıcırtılar da bizden olsun.' },
+    ],
+    lose: [{ s: 'necmi', t: 'Gördüm! Defne, arkama geç! Hocayı arıyorum!' }],
+    timeUp: [{ s: 'defne', t: 'Hava karardı mavi amca. Yarın yine deneyelim mi?' }],
   },
 ];
 

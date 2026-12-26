@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import { EffectComposer, RenderPass, EffectPass, SMAAEffect, BloomEffect, VignetteEffect, ToneMappingEffect, ToneMappingMode } from 'postprocessing';
 import { VoiceSystem } from '@engine/voice.js';
 import { VoiceBank } from '@engine/voicebank.js';
 import { KeciAudio } from './music0.js';
 import { buildHouse, roomAt, FLOOR2, WALK_Z, STAIR } from './house.js';
 import { makePerson, makeCin } from './models.js';
+import { isilti, temizle } from '../../aksiyon/dunya.js';
 import { SPEAKERS, VOICE_INDEX, PRANKS, ITEMS, EPISODES, BARKS } from './story.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -12,6 +12,11 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const FLOOR_X = [
   [-15.2, 11.5],
   [-7.7, 11.5],
+];
+const DEFNE_ROUTINE = [
+  { act: 'oyun', room: 'salon', x: 2.2, dur: 11, label: 'oynuyor', anim: 'work' },
+  { act: 'kedi', room: 'avlu', x: -13.4, dur: 11, label: 'kedileri seviyor', anim: 'work' },
+  { act: 'resim', room: 'yatak', x: 5.2, dur: 11, label: 'resim yapıyor', anim: 'read' },
 ];
 const USTA_ROUTINE = [
   { act: 'matkap', room: 'calisma', x: 1.4, dur: 9, label: 'matkapla delik açıyor', anim: 'drill' },
@@ -31,10 +36,10 @@ export class Game {
     this.manual = false;
     this.loop = this.loop.bind(this);
 
-    const r = (this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', stencil: false }));
+    const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', stencil: false }));
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.shadowMap.enabled = true;
-    r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.shadowMap.type = THREE.PCFShadowMap;
     r.domElement.className = 'ev-canvas';
     container.appendChild(r.domElement);
     this.camera = new THREE.PerspectiveCamera(30, 1, 0.5, 600);
@@ -49,7 +54,7 @@ export class Game {
     this.loadEpisode(1);
     this.clock = new THREE.Clock();
     this.running = true;
-    window.__ev = this;
+    if (import.meta.env.DEV) window.__ev = this;
     requestAnimationFrame(this.loop);
   }
 
@@ -58,13 +63,14 @@ export class Game {
   // ===================================================================
   loadEpisode(n) {
     this.voice.stop();
-    if (this.scene) this.scene.traverse((o) => o.geometry && o.geometry.dispose());
+    if (this.scene) temizle(this.scene);
     const ep = (this.ep = EPISODES.find((e) => e.id === n) || EPISODES[0]);
     const scene = (this.scene = new THREE.Scene());
-    scene.fog = new THREE.Fog(0xe8f0f8, 60, 220);
-    this.hemi = new THREE.HemisphereLight(0xdfeaff, 0x8a7050, 1.15);
+    this.tapMark = null; this.ipuc = new Map(); this.catRun = null; this.bitis = this.dokunma = 0; this.saidGrab = false; this.kaydir = false;
+    scene.fog = new THREE.Fog(0xffeccb, 90, 330);
+    this.hemi = new THREE.HemisphereLight(0xffffff, 0xffc79a, 2.1);
     scene.add(this.hemi);
-    const sun = (this.sun = new THREE.DirectionalLight(0xfff0d8, 2.4));
+    const sun = (this.sun = new THREE.DirectionalLight(0xfff0d8, 2.2));
     sun.position.set(14, 22, 26);
     sun.target.position.set(-2, 2, 0);
     sun.castShadow = true;
@@ -87,6 +93,7 @@ export class Game {
     this.necmi = necmi;
     this.humans.push(necmi);
     if (ep.usta) this.humans.push(this.makeHuman('usta', USTA_ROUTINE, -2.0, 0, 1.35));
+    if (ep.defne) { const d = this.makeHuman('defne', DEFNE_ROUTINE, 3, 0, 2.1); d.z = 0.1; this.humans.push(d); this.defne = d; } else this.defne = null;
     this.spawnPos = { floor: 0, x: -6.5 };
     if (n === 2) {
       necmi.floor = 1;
@@ -102,6 +109,7 @@ export class Game {
     for (const h of Object.values(this.house.hot)) if (h.item && !ep.items.includes(h.item)) h.obj.visible = false;
     this.marks = new Map();
     this.buildFx();
+    for (const [id, h] of Object.entries(this.house.hot)) { const pr = Object.values(this.pranks).some((p) => p.item === id); if (!pr && !(h.item && h.obj.visible)) continue; const m = isilti(h.item ? '#ffd23f' : '#7fe9ff', 1, 0.8), q = h.obj.getWorldPosition(V()); m.position.set(q.x, q.y + 0.15, Math.max(q.z + 0.5, -1.2)); m.material.blending = THREE.NormalBlending; scene.add(m); this.ipuc.set(id, m); }
 
     this.state = { score: 0, anger: 0, combo: 0, comboT: 0, caught: 0, shields: 3, done: 0, t: 0, lastPrank: '' };
     this.dayT = 0;
@@ -117,29 +125,7 @@ export class Game {
     return { kind, m, x, floor, routine: routine.filter((s) => s.act !== 'merdiven'), ri: -1, step: null, stateT: 0, mode: 'idle', speed, dir: 1, onStairs: null, sus: 0, susBarkT: 0, z: kind === 'usta' ? -0.25 : WALK_Z, carry: null };
   }
 
-  setupPost() {
-    if (this.composer) this.composer.dispose();
-    this.composer = null;
-    if (this.low || this.testMode) {
-      this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      this.renderer.toneMappingExposure = 1.0;
-      return;
-    }
-    this.renderer.toneMapping = THREE.NoToneMapping;
-    const c = new EffectComposer(this.renderer, { frameBufferType: THREE.HalfFloatType, multisampling: 0 });
-    c.addPass(new RenderPass(this.scene, this.camera));
-    c.addPass(
-      new EffectPass(
-        this.camera,
-        new SMAAEffect(),
-        new BloomEffect({ luminanceThreshold: 0.82, luminanceSmoothing: 0.2, intensity: 0.45, mipmapBlur: true }),
-        new VignetteEffect({ offset: 0.3, darkness: 0.45 }),
-        new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC })
-      )
-    );
-    this.composer = c;
-    this.resize();
-  }
+  setupPost() { this.renderer.toneMapping = THREE.NeutralToneMapping; this.renderer.toneMappingExposure = 0.86; }
 
   buildFx() {
     const N = 260;
@@ -267,11 +253,11 @@ export class Game {
         this.setZoom(this.pinch.z * (d / this.pinch.d));
         return;
       }
-      if (Math.hypot(p.x - p.sx, p.y - p.sy) > 10 && this.cam.zoom > 1.05) {
+      if (Math.hypot(p.x - p.sx, p.y - p.sy) > 10 && this.serbest()) {
         const k = this.viewW / (this.renderer.domElement.clientWidth || 1);
         this.cam.cx -= dx * k;
         this.cam.cy += dy * k;
-        this.cam.follow = false;
+        this.cam.follow = false; this.kaydir = true;
         this.clampCam();
       }
     };
@@ -316,16 +302,17 @@ export class Game {
     this.clampCam();
     this.emitHud(true);
   }
+  serbest() { return this.dik || this.cam.zoom > 1.05; }
   clampCam() {
-    if (this.cam.zoom <= 1.05) {
-      this.cam.cx = -1.8;
-      this.cam.cy = 3.9;
-      return;
-    }
-    const hw = this.viewW / 2, hh = this.viewH / 2;
-    this.cam.cx = THREE.MathUtils.clamp(this.cam.cx, -16.5 + hw, 12.8 - hw);
-    this.cam.cy = THREE.MathUtils.clamp(this.cam.cy, -0.3 + hh, 8.4 - hh);
+    if (!this.serbest()) { this.cam.cx = -1.9; this.cam.cy = 3.5; return; }
+    const hw = this.viewW / 2, hh = this.viewH / 2, a = -17 + hw, b = 13 - hw;
+    this.cam.cx = a > b ? (a + b) / 2 : THREE.MathUtils.clamp(this.cam.cx, a, b);
+    this.cam.cy = hh > 4.6 ? (this.dik ? 3 : 3.5) : THREE.MathUtils.clamp(this.cam.cy, -0.8 + hh, 8.6 - hh);
   }
+  // oda haritasından ya da şaka listesinden
+  git(floor, x) { if (this.phase !== 'playing') return; const [a, b] = FLOOR_X[floor]; x = THREE.MathUtils.clamp(x, a, b); this.moveCin({ floor, x }); this.marker(floor, x); }
+  goster(id) { const p = this.pranks[id]; if (!p) return; let k = p.item; if (p.need && !this.cin.inv.has(p.need) && p.state === 'idle') { const h = Object.entries(this.house.hot).find(([, q]) => q.item === p.need || (p.need === 'pil' && q.id === 'kumanda')); if (h) k = h[0]; } const h = this.house.hot[k]; if (!h) return; const q = h.obj.getWorldPosition(V()); this.cam.follow = false; this.kaydir = true; this.cam.cx = q.x; this.cam.cy = q.y; this.clampCam(); this.vurgu = { k, t: 2.4 }; this.burst(q.add(V(0, 0.3, 0.5)), 0x9df0ff, 18, 2, 2.4, 5); }
+  birak() { this.voice.stop(); this.audio.setMode('none'); this.audio.resume(); this.phase = 'menu'; this.emit('phase', 'menu'); this.loadEpisode(this.ep.id); }
 
   tap(cx, cy) {
     if (this.phase === 'intro') return this.skipIntro();
@@ -340,6 +327,7 @@ export class Game {
       if (!hot || !hot.obj.visible) continue;
       if (this.clickHot(id)) return;
     }
+    { let en = 46, k = null; const q = V(); for (const [id, h] of Object.entries(this.house.hot)) { if (!h.obj.visible || h.hide || (h.item && this.itemsTaken.has(h.item)) || (!h.item && !Object.values(this.pranks).some((p) => p.item === id && p.state === 'idle'))) continue; h.obj.getWorldPosition(q).add(V(0, 0.15, 0)).project(this.camera); const d = Math.hypot((q.x * 0.5 + 0.5) * rect.width - (cx - rect.left), (0.5 - q.y * 0.5) * rect.height - (cy - rect.top)); if (d < en) (en = d), (k = id); } if (this.defne) { this.defne.m.head.getWorldPosition(q).project(this.camera); if (Math.hypot((q.x * 0.5 + 0.5) * rect.width - (cx - rect.left), (0.5 - q.y * 0.5) * rect.height + 14 - (cy - rect.top)) < 54) return this.defneCagir(); } if (k && this.clickHot(k)) return; }
     // zemine dokunma: önü açık kesitte z=WALK_Z düzlemi
     const plane = new THREE.Plane(V(0, 0, 1), -WALK_Z);
     const p = V();
@@ -386,6 +374,9 @@ export class Game {
     return true;
   }
 
+  // Defne dedesini yanına çağırır: 9 saniye oyalar
+  defneCagir() { const d = this.defne, n = this.necmi; if (d.bekle > 0) return this.emit('toast', { text: `Defne az sonra yine yardım eder (${Math.ceil(d.bekle)} sn)`, ms: 1800 }); if (n.mode === 'react' || n.onStairs || d.onStairs) return this.emit('toast', { text: 'Biraz bekle, şimdi olmaz', ms: 1500 }); d.bekle = 32; d.mode = 'do'; d.step = { act: 'oyala', dur: 13, anim: 'point', room: this.roomOf(d), x: d.x }; d.stateT = 0; d.triggered = true; n.ri = (n.ri - 1 + n.routine.length) % n.routine.length; n.step = { act: 'oyala', room: this.roomOf(d) || 'salon', x: d.x + (d.x > 0 ? -1.1 : 1.1), dur: 8, label: 'Defne ile konuşuyor', anim: 'point' }; n.target = { floor: d.floor, x: n.step.x }; n.mode = 'walk'; n.stateT = 0; d.m.startReact('jump', 0.8); this.voice.stop(); this.voice.play([{ s: 'defne', t: 'Dede! Dede, koş, sana bir şey göstereceğim!' }]); }
+
   roomFloor(roomId, hintFloor) {
     if (roomId === 'merdiven') return hintFloor || 0;
     const r = this.house.rooms.find((x) => x.id === roomId);
@@ -394,6 +385,7 @@ export class Game {
 
   moveCin(target, then = null) {
     const c = this.cin;
+    if (this.serbest()) { this.cam.follow = true; this.kaydir = false; }
     if (c.task && c.task.kind === 'work') {
       c.task = null; // yarım kalan iş iptal
       this.emit('work', null);
@@ -494,7 +486,8 @@ export class Game {
       this.dayT = Math.min(1, this.state.t / this.ep.time);
       this.updateCin(dt, t);
       for (const h of this.humans) this.updateHuman(h, dt, t);
-      this.updateDetection(dt);
+      if (this.bitis > 0 && (this.bitis -= dt) <= 0) this.endEpisode('caught');
+      this.dokunma = Math.max(0, (this.dokunma || 0) - dt); if (!(this.bitis > 0) && !this.dokunma) this.updateDetection(dt);
       this.state.comboT -= dt;
       if (this.state.comboT <= 0) this.state.combo = 0;
       if (this.state.t >= this.ep.time) this.endEpisode('time');
@@ -520,8 +513,7 @@ export class Game {
       this.emitHud();
     }
     if (doRender) {
-      if (this.composer) this.composer.render(dt);
-      else this.renderer.render(this.scene, this.camera);
+      this.renderer.render(this.scene, this.camera);
     }
   }
 
@@ -617,7 +609,7 @@ export class Game {
     this.mark(pr.id, hot);
     const P = this.house.props;
     if (pr.id === 'sabun') P.soap.visible = true;
-    if (pr.id === 'boya') P.paintBucket.visible = true;
+    if (pr.id === 'boya' || pr.id === 'un') P.paintBucket.visible = true;
     if (pr.id === 'sandalye') P.chairLeg.rotation.z = 0.25;
     if (pr.id === 'hortum') P.hose.rotation.z = 0.3;
     this.emit('toast', { text: `Tuzak hazır: ${pr.title}`, ms: 2200 });
@@ -687,7 +679,7 @@ export class Game {
     } else if (h.mode === 'do') {
       if (!h.triggered && h.stateT > 1.0) {
         h.triggered = true;
-        const pr = Object.values(this.pranks).find((p) => p.state === 'armed' && p.act === h.step.act && (p.id !== 'matkap' || h.kind === 'usta'));
+        const pr = Object.values(this.pranks).find((p) => p.state === 'armed' && p.act === h.step.act && (p.id !== 'matkap' || h.kind === 'usta') && h.kind !== 'defne');
         if (pr) return this.trigger(pr, h);
       }
       if (h.stateT > h.step.dur) h.mode = 'idle';
@@ -748,7 +740,7 @@ export class Game {
     this.prankFx(pr, h);
     this.voice.stop();
     this.voice.play(pr.lines);
-    if (s.combo >= 2) setTimeout(() => this.voice.play([pick(BARKS.combo)]), 10);
+    if (s.combo >= 2) setTimeout(() => this.running && this.phase === 'playing' && this.voice.play([pick(BARKS.combo)]), 10);
     this.emit('prank', { title: pr.title, gain, combo: s.combo });
     this.audio.cheer();
   }
@@ -781,7 +773,7 @@ export class Game {
         for (let i = 0; i < 4; i++) this.burst(P.showerHead.getWorldPosition(V()).add(V(0, 2.1, 0.3)), 0x9ad8ff, 16, 0.8, 0.2, 14);
         break;
       case 'saat':
-        for (let i = 0; i < 8; i++) setTimeout(() => A.ding(), i * 180);
+        for (let i = 0; i < 8; i++) setTimeout(() => this.running && A.ding(), i * 180);
         this.clockShake = 3;
         break;
       case 'hortum':
@@ -796,6 +788,9 @@ export class Game {
         this.paintMan(h);
         for (let i = 0; i < 3; i++) this.burst(head, 0xffffff, 26, 2, 1.5);
         break;
+      case 'un': A.splat(); P.paintBucket.position.y = 1.4; P.paintBucket.rotation.z = 2.6; this.paintMan(h); for (let i = 0; i < 4; i++) this.burst(head, 0xffffff, 30, 3, 2, 2); break;
+      case 'terlik': A.splat(); A.thud(0.6); this.burst(P.terlik.getWorldPosition(V()), 0xffd23f, 20, 2, 2.5); break;
+      case 'gramofon': A.whistle(); for (let i = 0; i < 6; i++) setTimeout(() => this.running && this.burst(P.gramofon.getWorldPosition(V()).add(V(0.2, 1.5, 0.3)), [0xff5a5f, 0xffd23f, 0x4a8cff][i % 3], 10, 2.4, 2.4, 2), i * 260); break;
       case 'plan':
         A.crash();
         this.burst(P.plan.getWorldPosition(V()).add(V(0, 0.5, 0)), 0x2a5a9a, 30, 3, 3);
@@ -843,20 +838,22 @@ export class Game {
     const c = this.cin;
     const croom = this.roomOf(c);
     const working = !!(c.task && c.task.kind === 'work');
+    if (this.defne) this.defne.bekle = Math.max(0, (this.defne.bekle || 0) - dt);
     for (const h of this.humans) {
+      if (h.kind === 'defne') continue;
       h.susBarkT -= dt;
       let sees = false;
       const hroom = this.roomOf(h);
       const asleep = h.mode === 'do' && h.step && h.step.anim === 'sleep';
       if (!c.hidden && h.mode !== 'react' && !asleep && croom && hroom === croom) {
         const d = Math.abs(c.x - h.x);
-        const facing = Math.sign(c.x - h.x) === h.dir || d < 1.2 || (h.mode === 'do' && ['tv', 'drink', 'read', 'eat', 'shower'].includes(h.step.anim) && d < 2.5);
-        if (working && (facing || d < 3)) sees = true;
-        else if (c.speed > 0.3 && facing && d < 5) sees = true;
-        else if (d < 0.9) sees = true;
+        const dalgin = h.mode === 'do' && ['tv', 'drink', 'read', 'eat', 'shower', 'sit', 'work', 'drill'].includes(h.step.anim), facing = !dalgin && (Math.sign(c.x - h.x) === h.dir || d < 1.2);
+        if (working && (facing || d < 2.6)) sees = true;
+        else if (c.speed > 0.3 && facing && d < 4.5) sees = true;
+        else if (d < 0.7 && !dalgin) sees = true;
       }
       if (sees) {
-        h.sus += dt * (working ? 1.6 : 0.9);
+        h.sus += dt * (working ? 1.1 : 0.5);
         if (h.sus > 0.35 && h.susBarkT <= 0 && !this.voice.busy) {
           h.susBarkT = 6;
           this.voice.play([h.kind === 'usta' ? { s: 'usta', t: 'Abi… bir şey kıpırdadı galiba.' } : pick(BARKS.suspicious)]);
@@ -876,7 +873,7 @@ export class Game {
     h.stateT = 0;
     h.reactDur = 2.4;
     h.m.startReact('caught', 2.4);
-    if (h.step) h.ri = (h.ri - 1 + h.routine.length) % h.routine.length; // aynı işe geri döner
+    this.dokunma = 5; // yakalandıktan sonra kısa süre görünmez
     this.voice.stop();
     this.voice.play([h.kind === 'usta' ? { s: 'usta', t: 'Abi! Duman! Mavi duman gördüm!' } : pick(BARKS.caught)]);
     this.audio.bonk(1);
@@ -894,26 +891,17 @@ export class Game {
     c.x = -12.2;
     c.hidden = this.house.hides.find((x) => x.id === 'cinar');
     c.scared = 2;
-    if (s.shields <= 0) setTimeout(() => this.endEpisode('caught'), 1200);
+    if (s.shields <= 0) this.bitis = 1.2;
   }
 
   // ---------------- Gökyüzü, efektler, kamera ----------------
   updateSky() {
-    const f = this.dayT;
-    const top = new THREE.Color(0x6aaee8), bot = new THREE.Color(0xe8f0f8);
-    if (f > 0.6) {
-      const k = (f - 0.6) / 0.4;
-      top.lerp(new THREE.Color(0x3a3a7a), k);
-      bot.lerp(new THREE.Color(0xf0a060), k);
-    }
-    this.house.sky.top.value.copy(top);
-    this.house.sky.bot.value.copy(bot);
-    this.scene.fog.color.copy(bot);
-    const a = 0.3 + f * 2.2;
-    this.sun.position.set(30 * Math.cos(a), 6 + 20 * Math.sin(Math.min(Math.PI, a)) + 2, 26);
-    this.sun.color.setHSL(0.09 - f * 0.05, 0.5 + f * 0.3, 0.88 - f * 0.25);
-    this.sun.intensity = 2.4 - f * 1.0;
-    this.hemi.intensity = 1.15 - f * 0.35;
+    const f = this.dayT, k = THREE.MathUtils.smoothstep(f, 0.45, 1), S = this.house.sky, R = (this.gk ||= [['#2f8cff', '#4a2f9a'], ['#7cc4ff', '#e0609a'], ['#ffeccb', '#ffb35c'], ['#ffeccb', '#ffb35c']].map((q) => q.map((c) => new THREE.Color(c))));
+    ['top', 'mid', 'bot', 'alt'].forEach((q, i) => S[q].value.copy(R[i][0]).lerp(R[i][1], k));
+    this.scene.fog.color.copy(S.bot.value);
+    this.sun.position.set(24 - f * 44, 24 - f * 9, 26);
+    this.sun.color.setHSL(0.11 - k * 0.05, 0.9, 0.9 - k * 0.2);
+    this.sun.intensity = 2.2 - k * 0.7; this.hemi.intensity = 2.1 - k * 0.6;
     // televizyon parazit
     const scr = this.house.props.tvScreen;
     if (scr) {
@@ -958,23 +946,26 @@ export class Game {
       this.fxMesh.setMatrixAt(i, m4);
     }
     if (any) this.fxMesh.instanceMatrix.needsUpdate = true;
+    if (this.vurgu && (this.vurgu.t -= dt) <= 0) this.vurgu = null;
+    for (const [id, m] of this.ipuc) { const h = this.house.hot[id], p = Object.values(this.pranks).find((q) => q.item === id), g = this.phase === 'playing' && (h.item ? !this.itemsTaken.has(h.item) : p && p.state === 'idle'), v = this.vurgu?.k === id; m.visible = !!g; m.scale.setScalar((v ? 2 : 0.85) + Math.sin(this.time * (v ? 12 : 3.4) + h.x) * (v ? 0.5 : 0.14)); m.material.opacity = p?.need && !this.cin.inv.has(p.need) && !v ? 0.4 : 0.85; }
     for (const mk of this.marks.values()) mk.material.opacity = 0.6 + Math.sin(this.time * 5) * 0.4;
   }
 
   resize() {
     const w = this.container.clientWidth || window.innerWidth;
     const h = this.container.clientHeight || window.innerHeight;
-    let pr = Math.min(window.devicePixelRatio || 1, this.low ? 1.25 : 2);
+    let pr = Math.min(window.devicePixelRatio || 1, this.low ? 1.6 : 2);
     if (this.testMode) pr = 0.6;
     this.renderer.setPixelRatio(pr);
     this.renderer.setSize(w, h);
-    if (this.composer) this.composer.setSize(w, h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.aspect = w / h;
     // tüm konak sığsın
-    this.fitW = 29.5;
-    this.fitH = 9.6;
+    this.dik = w < h;
+    this.fitW = this.dik ? 9.6 : 28.6;
+    this.fitH = this.dik ? 9.6 : 11.4;
+    if (this.dik && !this.kaydir) this.cam.follow = true;
   }
 
   updateCamera(dt) {
@@ -984,14 +975,14 @@ export class Game {
     this.viewH = H;
     this.viewW = H * this.aspect;
     const dist = H / 2 / Math.tan(vf / 2);
-    if (this.cam.follow && this.cam.zoom > 1.05) {
+    if (this.cam.follow && this.serbest()) {
       const c = this.cin;
       this.cam.cx += (c.x - this.cam.cx) * Math.min(1, dt * 3);
       this.cam.cy += (this.worldY(c) + 1.15 - this.cam.cy) * Math.min(1, dt * 3);
       this.clampCam();
     }
-    const tx = this.cam.zoom > 1.05 ? this.cam.cx : -1.8;
-    const ty = this.cam.zoom > 1.05 ? this.cam.cy : 3.9;
+    const tx = this.serbest() ? this.cam.cx : -1.9;
+    const ty = this.serbest() ? this.cam.cy : 3.5;
     const p = this.camera.position;
     const k = Math.min(1, dt * 6);
     p.x += (tx - p.x) * k;
@@ -1015,6 +1006,7 @@ export class Game {
     let a = null;
     if (s.who === SPEAKERS.necmi.name) a = this.necmi.m.head;
     else if (s.who === SPEAKERS.usta.name) a = this.humans[1] && this.humans[1].m.head;
+    else if (s.who === SPEAKERS.defne.name) a = this.defne && this.defne.m.head;
     else if (s.who === SPEAKERS.cingoz.name) a = this.cin.m.head;
     if (!a) return null;
     const p = a.getWorldPosition(V()).add(V(0, 0.6, 0)).project(this.camera);
@@ -1043,9 +1035,11 @@ export class Game {
       inv: [...this.cin.inv].map((i) => ITEMS[i].name),
       hidden: this.cin.hidden ? this.cin.hidden.label : null,
       room: this.roomName(this.roomOf(this.cin) || ''),
-      pranks: Object.values(this.pranks).map((p) => ({ id: p.id, title: p.title, state: p.state, need: p.need ? ITEMS[p.need].name : null, room: this.roomName(p.room) })),
+      pranks: Object.values(this.pranks).map((p) => ({ id: p.id, title: p.title, state: p.state, need: p.need && !this.cin.inv.has(p.need) ? ITEMS[p.need].name : null, room: this.roomName(p.room), x: this.house.hot[p.item]?.x ?? 0, f: this.roomFloor(p.room) })),
       bubble: this.speakerScreen(),
       follow: this.cam.zoom > 1.05,
+      kisi: [...this.humans.map((h) => ({ k: h.kind, x: h.x, f: h.floor + (h.onStairs ? h.onStairs.p - h.floor : 0) })), { k: 'cin', x: this.cin.x, f: this.cin.onStairs ? this.cin.onStairs.p : this.cin.floor }],
+      odalar: this.house.rooms, bekle: this.defne ? Math.ceil(this.defne.bekle || 0) : -1,
       ep: this.ep.id,
       title: this.ep.title,
       force: !!force,
@@ -1060,15 +1054,14 @@ export class Game {
   }
 
   dispose() {
-    this.running = false;
+    this.running = false; this.audio.suspend?.();
     this.voice.stop();
     window.removeEventListener('resize', this._resize);
     window.removeEventListener('pointermove', this._move);
     window.removeEventListener('pointerup', this._up);
     window.removeEventListener('keydown', this._key);
     document.removeEventListener('visibilitychange', this._vis);
-    if (this.composer) this.composer.dispose();
-    this.renderer.dispose();
+    temizle(this.scene); this.renderer.dispose();
     this.renderer.domElement.remove();
   }
 }

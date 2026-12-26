@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { bulutlar, gok } from '../../aksiyon/dunya.js';
 
 // CİNGÖZ KONAĞI — önü açık, bebek evi gibi kesit.
 // X: soldan sağa (avlu → mutfak → salon → merdiven). Y: yukarı. Z: derinlik (arka duvar −2.5, ön açık +2.5).
@@ -129,7 +130,7 @@ function tiles() {
   return canvasTex(256, 256, (x, w, h) => {
     for (let i = 0; i < 8; i++)
       for (let k = 0; k < 8; k++) {
-        x.fillStyle = (i + k) % 2 ? '#e8eef0' : '#3a7a9a';
+        x.fillStyle = (i + k) % 2 ? '#e9fbff' : '#7fd6ec';
         x.fillRect(i * 32, k * 32, 32, 32);
       }
     x.strokeStyle = 'rgba(255,255,255,0.5)';
@@ -147,13 +148,13 @@ function tiles() {
 // Kat bölümü için ad etiketi (ahşap tabela)
 function signTex(text) {
   return canvasTex(512, 96, (x, w, h) => {
-    x.fillStyle = '#6a4228';
+    x.fillStyle = '#ff5a2b';
     x.fillRect(0, 0, w, h);
-    x.strokeStyle = '#3a2214';
+    x.strokeStyle = '#ff5a2b';
     x.lineWidth = 6;
     x.strokeRect(4, 4, w - 8, h - 8);
-    x.fillStyle = '#f6e2b8';
-    x.font = 'bold 54px Georgia, serif';
+    x.fillStyle = '#ffffff';
+    x.font = '800 58px "Outfit Variable", sans-serif';
     x.textAlign = 'center';
     x.textBaseline = 'middle';
     x.fillText(text, w / 2, h / 2 + 3);
@@ -169,34 +170,36 @@ export function buildHouse(scene, ep) {
 
   const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.75, ...o });
   const MAT = {
-    floor: new THREE.MeshStandardMaterial({ map: planks('#b07a48', '#5a3418'), roughness: 0.7 }),
-    floor2: new THREE.MeshStandardMaterial({ map: planks('#a8703e', '#4a2a12'), roughness: 0.7 }),
-    beam: M(0x5a3820, { roughness: 0.85 }),
-    wood: M(0x8a5a34),
-    darkWood: M(0x4a2e1c),
-    outer: new THREE.MeshStandardMaterial({ map: planks('#d8cdb8', '#8a7a60'), roughness: 0.9 }),
-    paperSalon: new THREE.MeshStandardMaterial({ map: wallpaper('#e8d6b0', '#a8463a'), roughness: 0.95 }),
-    paperYatak: new THREE.MeshStandardMaterial({ map: wallpaper('#c8d8e0', '#3a5a8a'), roughness: 0.95 }),
-    paperMutfak: new THREE.MeshStandardMaterial({ map: wallpaper('#f0e6c8', '#6a8a3a'), roughness: 0.95 }),
+    floor: new THREE.MeshStandardMaterial({ map: planks('#e0a467', '#b87a40'), roughness: 0.7 }),
+    floor2: new THREE.MeshStandardMaterial({ map: planks('#d8975a', '#a86c36'), roughness: 0.7 }),
+    beam: M(0x8a5230, { roughness: 0.85 }),
+    wood: M(0xb87a45),
+    darkWood: M(0x74462a),
+    outer: new THREE.MeshStandardMaterial({ map: planks('#fff0d6', '#dcc299'), roughness: 0.9 }),
+    paperSalon: new THREE.MeshStandardMaterial({ map: wallpaper('#ffd9a0', '#ff8a5c'), roughness: 0.95 }),
+    paperYatak: new THREE.MeshStandardMaterial({ map: wallpaper('#b9b4ff', '#7a6bf0'), roughness: 0.95 }),
+    paperMutfak: new THREE.MeshStandardMaterial({ map: wallpaper('#c9f0b4', '#6fc46a'), roughness: 0.95 }),
     banyo: new THREE.MeshStandardMaterial({ map: tiles(), roughness: 0.4 }),
-    plaster: M(0xe8dcc4, { roughness: 0.95 }),
-    roof: M(0x9a3a26, { roughness: 0.9 }),
-    stone: M(0x8a8478, { roughness: 0.95 }),
-    grass: M(0x5f9a3e, { roughness: 1 }),
+    plaster: M(0xfff0d8, { roughness: 0.95 }),
+    roof: M(0xf0603c, { roughness: 0.9 }),
+    stone: M(0xc9bba6, { roughness: 0.95 }),
+    grass: M(0x7fd05a, { roughness: 1 }),
     white: M(0xf4f0e8),
     brass: M(0xd0a040, { metalness: 0.7, roughness: 0.3 }),
     copper: M(0xb86a3a, { metalness: 0.6, roughness: 0.35 }),
     glass: new THREE.MeshStandardMaterial({ color: 0xa8d8f0, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.35 }),
-    red: M(0xb8302a),
-    green: M(0x3a7a3a),
-    blue: M(0x2a5a9a),
-    leaf: M(0x4e8a32, { flatShading: true }),
-    leaf2: M(0x6aaa3e, { flatShading: true }),
-    trunk: M(0x6a4a32),
-    black: M(0x1a1a1a),
+    red: M(0xff5a4a),
+    green: M(0x3ecf7a),
+    blue: M(0x4a8cff),
+    leaf: M(0x4fb84e),
+    leaf2: M(0x7ed957),
+    trunk: M(0x9a6a44),
+    black: M(0x2a2438),
+    sis: M(0xffc9b0, { roughness: 1 }),
+    cicek: M(0xffd23f),
     screen: new THREE.MeshStandardMaterial({ color: 0x101418, emissive: 0x000000, roughness: 0.2 }),
-    kilim1: new THREE.MeshStandardMaterial({ map: kilim('#9a2a1e', '#e0b050', '#2a4a7a'), roughness: 1 }),
-    kilim2: new THREE.MeshStandardMaterial({ map: kilim('#2a4a6a', '#d8c090', '#a83a2a'), roughness: 1 }),
+    kilim1: new THREE.MeshStandardMaterial({ map: kilim('#e8483a', '#ffd06a', '#3a7ae0'), roughness: 1 }),
+    kilim2: new THREE.MeshStandardMaterial({ map: kilim('#3a6fe0', '#ffe0a0', '#ff6a4a'), roughness: 1 }),
   };
 
   function batch(mat, geo) {
@@ -231,19 +234,10 @@ export function buildHouse(scene, ep) {
   }
 
   // ---------- Gökyüzü, deniz, uzak şehir ----------
-  const skyU = { top: { value: new THREE.Color(0x6aaee8) }, bot: { value: new THREE.Color(0xe8f0f8) } };
-  const sky = new THREE.Mesh(
-    new THREE.SphereGeometry(200, 24, 12),
-    new THREE.ShaderMaterial({
-      side: THREE.BackSide,
-      depthWrite: false,
-      uniforms: skyU,
-      vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-      fragmentShader: 'uniform vec3 top; uniform vec3 bot; varying vec3 vP; void main(){ float h = clamp(vP.y*1.6+0.2,0.0,1.0); gl_FragColor = vec4(mix(bot, top, h),1.0); }',
-    })
-  );
+  const sky = gok({ ust: '#2f8cff', orta: '#7cc4ff', ufuk: '#ffeccb', alt: '#ffeccb', gunes: [0.5, 0.42, -0.8], R: 260 }), skyU = { top: sky.material.uniforms.a, mid: sky.material.uniforms.b, bot: sky.material.uniforms.c, alt: sky.material.uniforms.d };
   scene.add(sky);
-  const sea = mesh(new THREE.PlaneGeometry(400, 160), new THREE.MeshStandardMaterial({ color: 0x3a7aa8, roughness: 0.25, metalness: 0.2 }), 0, -0.6, -90);
+  const bl = bulutlar(16, (i) => ({ x: -62 + (i % 8) * 17 + rnd() * 8, y: 13 + Math.floor(i / 8) * 13 + rnd() * 8, z: -62 - rnd() * 26, s: 3 + rnd() * 3.4 }), { alt: '#ffd9c4', R: rnd }); scene.add(bl); animated.push((dt, t) => { bl.position.x = Math.sin(t * 0.03) * 9; });
+  const sea = mesh(new THREE.PlaneGeometry(400, 160), new THREE.MeshStandardMaterial({ color: 0x35b6e6, roughness: 0.5 }), 0, -0.6, -90);
   sea.rotation.x = -Math.PI / 2;
   sea.receiveShadow = false;
   // karşı kıyıda tepeler ve siluet (minare kullanmadan genel bir şehir silueti)
@@ -251,23 +245,26 @@ export function buildHouse(scene, ep) {
     const w = 3 + rnd() * 6, h = 2 + rnd() * 7;
     const g = new THREE.BoxGeometry(w, h, 2);
     g.translate(-80 + i * 6.5 + rnd() * 3, h / 2 - 0.5, -150);
-    batch(M(0x8aa0b8, { roughness: 1 }), g);
+    batch(MAT.sis, g);
   }
-  const hills = new THREE.Mesh(new THREE.SphereGeometry(60, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(0x7a9a8a, { roughness: 1 }));
+  const hills = new THREE.Mesh(new THREE.SphereGeometry(60, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(0x8fd8b4, { roughness: 1 }));
   hills.scale.set(3, 0.35, 1);
   hills.position.set(20, -2, -170);
   scene.add(hills);
   // zemin: arka bahçe ve sokak
   const ground = mesh(new THREE.PlaneGeometry(80, 40), MAT.grass, -2, -0.02, -14);
   ground.rotation.x = -Math.PI / 2;
-  const street = mesh(new THREE.PlaneGeometry(90, 40), M(0x9a9488, { roughness: 1 }), -2, -0.015, 23);
-  box(M(0xb8b0a0, { roughness: 1 }), 60, 0.12, 1.6, -2, -0.06, 3.6); // kaldırım
+  const street = mesh(new THREE.PlaneGeometry(90, 40), M(0xf0d3a2, { roughness: 1 }), -2, -0.015, 23);
+  box(M(0xfff2dc, { roughness: 1 }), 60, 0.12, 1.6, -2, -0.06, 3.6); // kaldırım
   street.rotation.x = -Math.PI / 2;
-  // arnavut kaldırımı deseni
-  for (let i = 0; i < 160; i++) {
-    const g = new THREE.CylinderGeometry(0.22, 0.24, 0.05, 6);
-    g.translate(-30 + (i % 40) * 1.5 + (Math.floor(i / 40) % 2) * 0.75, 0, 4.5 + Math.floor(i / 40) * 1.2);
-    batch(M(0x7a7468, { roughness: 1 }), g);
+  const KALD = M(0xe2bd86, { roughness: 1 });
+  // çiçekler: kaldırım kenarı
+  for (let i = 0; i < 46; i++) { const g = new THREE.IcosahedronGeometry(0.16 + rnd() * 0.12, 1), x = -26 + i * 1.05 + rnd() * 0.6; g.translate(x, 0.2, 4.75 + rnd() * 0.5); batch([MAT.leaf, MAT.leaf2, MAT.red, MAT.white, MAT.cicek][i % 5], g); }
+  // sokak taşları
+  for (let i = 0; i < 400; i++) {
+    const g = new THREE.CylinderGeometry(0.3, 0.32, 0.05, 10);
+    g.translate(-30 + (i % 40) * 1.5 + (Math.floor(i / 40) % 2) * 0.75, 0, 6 + Math.floor(i / 40) * 1.3);
+    batch(KALD, g);
   }
 
   // ---------- Yapı ----------
@@ -352,7 +349,7 @@ export function buildHouse(scene, ep) {
   const rooms = roomsFor(ep);
   for (const r of rooms) {
     if (r.id === 'merdiven' || r.outdoor) continue;
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.34), new THREE.MeshBasicMaterial({ map: signTex(r.name.split(' (')[0]) }));
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.36), new THREE.MeshBasicMaterial({ map: signTex(r.name.split(' (')[0]) }));
     s.position.set((r.x0 + r.x1) / 2, r.floor ? 6.2 : FLOOR2 - 0.6, D / 2 + 0.02);
     scene.add(s);
   }
@@ -404,7 +401,7 @@ export function buildHouse(scene, ep) {
     trunk.rotation.z = 0.05;
     for (let i = 0; i < 9; i++) {
       const s = 1.6 + rnd() * 1.4;
-      const m = mesh(new THREE.IcosahedronGeometry(s, 1), i % 2 ? MAT.leaf : MAT.leaf2, (rnd() - 0.5) * 4, 5.6 + rnd() * 2.5, (rnd() - 0.5) * 2.5, tree);
+      const m = mesh(new THREE.IcosahedronGeometry(s, 3), i % 2 ? MAT.leaf : MAT.leaf2, (rnd() - 0.5) * 4, 5.6 + rnd() * 2.5, (rnd() - 0.5) * 2.5, tree);
       m.scale.y = 0.75;
     }
     scene.add(tree);
@@ -541,19 +538,24 @@ export function buildHouse(scene, ep) {
     const door = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 1.2), new THREE.MeshStandardMaterial({ transparent: true, opacity: 0 }));
     door.position.set(-0.8, 2.1, 0.3);
     scene.add(door);
-    if (ep === 2) addHot('kapi', door, 'salon', -0.4, 0, 0);
+    if (ep >= 2) addHot('kapi', door, 'salon', -0.4, 0, 0);
     props.paintBucket = mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.34, 12), MAT.white, -0.75, 2.28, 0.3);
     props.paintBucket.visible = false;
     // perde (saklanma)
     const cur = new THREE.Group();
     cur.position.set(0.6, 0, -2.25);
     for (const s of [-1, 1]) {
-      const c = mesh(new THREE.BoxGeometry(0.5, 2.7, 0.12), M(0x8a2a3a, { roughness: 1 }), s * 0.95, 1.35, 0.1, cur);
+      const c = mesh(new THREE.BoxGeometry(0.5, 2.7, 0.12), M(0xe8456a, { roughness: 1 }), s * 0.95, 1.35, 0.1, cur);
       c.scale.z = 1.3;
     }
     scene.add(cur);
     hides.push({ id: 'perde', room: 'salon', floor: 0, x: 0.0, obj: cur, label: 'Salon perdesi' });
     addHot('hide_perde', cur, 'salon', 0.0, 0, 0, { hide: true });
+    if (ep === 3) { // gramofon
+      const gr = new THREE.Group(); gr.position.set(7.1, 0, -1.7); mesh(new THREE.BoxGeometry(0.9, 0.7, 0.7), MAT.wood, 0, 0.35, 0, gr); mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.05, 24), MAT.black, 0, 0.74, 0, gr); const br = mesh(new THREE.ConeGeometry(0.42, 0.7, 20, 1, true), new THREE.MeshStandardMaterial({ color: 0xffc83a, metalness: 0.3, roughness: 0.35, side: THREE.DoubleSide }), 0.18, 1.3, 0.1, gr); br.rotation.set(-1.1, 0, 2.6); scene.add(gr); props.gramofon = gr; addHot('gramofon', gr, 'salon', 7.0, 0, 0);
+      const un = mesh(new THREE.SphereGeometry(0.2, 14, 10), MAT.white, -5.4, 1.1, -1.9); un.scale.set(1, 1.15, 0.8); addHot('item_un', un, 'mutfak', -5.4, 0, 0, { item: 'un' });
+      const yp = mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.34, 12), MAT.cicek, -9.2, 0.17, -0.9); addHot('item_yapistirici', yp, 'avlu', -9.2, 0, 0, { item: 'yapistirici' });
+    }
     // duvar saati, tablo
     const wc = mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.08, 20), MAT.brass, 3.4, 2.4, -2.38);
     wc.rotation.x = Math.PI / 2;
@@ -605,6 +607,7 @@ export function buildHouse(scene, ep) {
     scene.add(ward);
     hides.push({ id: 'gardirop', room: 'yatak', floor: 1, x: 6.6, obj: ward, label: 'Gardırop' });
     addHot('hide_gardirop', ward, 'yatak', 6.6, 1, 0, { hide: true });
+    if (ep === 3) { const te = new THREE.Group(); te.position.set(0.4, Y, -0.5); for (const q of [-1, 1]) { const a = mesh(new THREE.CapsuleGeometry(0.1, 0.2, 4, 10), MAT.red, q * 0.15, 0.06, 0, te); a.rotation.x = Math.PI / 2; a.scale.y = 1.1; } scene.add(te); props.terlik = te; addHot('terlik', te, 'yatak', 0.4, 1, 0); }
     const k = mesh(new THREE.PlaneGeometry(3, 1.6), MAT.kilim2, 2.8, Y + 0.01, 0.8);
     k.rotation.x = -Math.PI / 2;
     hangingLamp(3, Y + 3.0, 0xffd8b0);
@@ -653,7 +656,7 @@ export function buildHouse(scene, ep) {
     mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.6, 4), MAT.black, x, y - 0.3, 0);
     const shade = mesh(new THREE.ConeGeometry(0.3, 0.25, 14, 1, true), new THREE.MeshStandardMaterial({ color: 0xe8c080, side: THREE.DoubleSide, emissive: 0x8a5a20, emissiveIntensity: 0.4 }), x, y - 0.68, 0);
     void shade;
-    const L = new THREE.PointLight(color, 9, 9, 1.6);
+    const L = new THREE.PointLight(color, 7, 8, 1.7);
     L.position.set(x, y - 0.85, 0.3);
     scene.add(L);
     lights.push(L);

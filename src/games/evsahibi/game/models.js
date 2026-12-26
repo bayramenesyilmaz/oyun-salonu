@@ -25,8 +25,8 @@ function eye(parent, x, y, z, s = 1) {
 
 // ---------------- İnsanlar ----------------
 const LOOKS = {
-  necmi: { skin: 0xe0a880, shirt: 0xf2efe6, vest: 0x5a3a2a, pants: 0x3a3a44, shoes: 0x2a1a10, belly: 1.25, hair: 0x9a9a9a, bald: true, mustache: 0x5a5a5a, glasses: true, tie: 0x9a2a2a },
-  usta: { skin: 0xc8906a, shirt: 0x3a6a9a, vest: 0x2a4a6a, pants: 0x3a4a5a, shoes: 0x3a2a1a, belly: 1.05, hair: 0x2a2018, cap: 0xd8a030, mustache: 0x2a2018 },
+  necmi: { skin: 0xe0a880, shirt: 0xf2efe6, vest: 0xe8622f, pants: 0x34406e, shoes: 0x2a1a10, belly: 1.25, hair: 0x9a9a9a, bald: true, mustache: 0x5a5a5a, glasses: true, tie: 0x9a2a2a },
+  usta: { skin: 0xc8906a, shirt: 0x4aa0ff, vest: 0x2a6ae0, pants: 0x3a4a7a, shoes: 0x3a2a1a, belly: 1.05, hair: 0x2a2018, cap: 0xd8a030, mustache: 0x2a2018 },
   defne: { skin: 0xf0c0a0, shirt: 0xf07aa8, vest: 0xf07aa8, pants: 0x4a6ac0, shoes: 0xe8e8e8, belly: 0.9, hair: 0x4a2a18, braids: true, small: true },
 };
 
@@ -314,7 +314,7 @@ export function makeCin() {
   const root = new THREE.Group();
   const body = new THREE.Group();
   root.add(body);
-  const glow = new THREE.MeshStandardMaterial({ color: 0x58d8f0, emissive: 0x1aa8d0, emissiveIntensity: 0.55, roughness: 0.35, transparent: true, opacity: 0.88 });
+  const glow = new THREE.MeshStandardMaterial({ color: 0x62e4ff, emissive: 0x18a8e8, emissiveIntensity: 0.6, roughness: 0.35, transparent: true, opacity: 0.88 });
   // damla gövde (alttan dumana dönüşür)
   const pts = [];
   for (let i = 0; i <= 16; i++) {
