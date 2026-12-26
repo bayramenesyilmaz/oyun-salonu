@@ -1,4 +1,4 @@
-name: "Bir El Daha APK"
+name: "Oyunbaz APK"
 
 on:
   push:
@@ -64,10 +64,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release delete kapis-emu -y --cleanup-tag || true
-          gh release create kapis-emu $(ls emu*.png emu.txt emu.log 2>/dev/null) --title "Bir El Daha emülatör denemesi" --notes "Otomatik deneme görüntüleri" --prerelease
+          gh release create kapis-emu $(ls emu*.png emu.txt emu.log 2>/dev/null) --title "Oyunbaz emülatör denemesi" --notes "Otomatik deneme görüntüleri" --prerelease
       - name: Sürüme yükle
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release delete kapis-test -y --cleanup-tag || true
-          gh release create kapis-test kapis.apk --title "Bir El Daha (deneme APK)" --notes "Telefonda dene: kapis.apk dosyasını indir ve kur. Bilinmeyen kaynak izni gerekebilir." --prerelease
+          gh release create kapis-test kapis.apk --title "Oyunbaz (deneme APK)" --notes "Telefonda dene: kapis.apk dosyasını indir ve kur. Bilinmeyen kaynak izni gerekebilir." --prerelease

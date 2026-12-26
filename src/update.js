@@ -19,6 +19,19 @@ export async function checkUpdate(timeoutMs = 4000) {
   }
 }
 
+// "Güncelle" düğmesi: internet yoksa önbelleğe dokunmaz (oyunlar çevrimdışı açılmaya devam etsin)
+export async function guncelle() {
+  let v;
+  try {
+    const r = await fetch('/version.json?t=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout?.(8000) });
+    if (!r.ok) return false;
+    v = await r.json();
+  } catch { return false; }
+  try { sessionStorage.setItem('guncellendi', v.id !== BUILD ? 'yeni' : 'ayni'); } catch { /* yok say */ }
+  await hardRefresh();
+  return true;
+}
+
 // Service worker'ı ve tüm önbellekleri sil, sayfayı tazeden aç
 export async function hardRefresh() {
   try {

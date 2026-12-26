@@ -5,10 +5,10 @@ import { TEKLI, resim } from './tekli.js';
 import { enCok } from './sayac.js';
 import AdSlot from './AdSlot.jsx';
 import { AdSor, Av, RENK, useAd } from './ui.jsx';
-import { checkUpdate, hardRefresh } from '../update.js';
+import { checkUpdate, guncelle } from '../update.js';
 import './ana.css';
 const app = !!window.__app, ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), inst = matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches || navigator.standalone, sakin = matchMedia('(prefers-reduced-motion: reduce)').matches;
-export const AD = 'Bir El Daha';
+export const AD = 'Oyunbaz';
 const HEP = [...OYUN.map((o) => ({ ...o, tur: 'a' })), ...(app ? [] : TEKLI)], bul = (id) => HEP.find((o) => o.id === id), kucuk = (s) => s.toLocaleLowerCase('tr').replace(/[çğıöşü]/g, (c) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' })[c]);
 const VITRIN = [['yokus', 1, 'Gaza bas, tepeyi aş, havada takla at'], ['okey', 0, 'Istakanı diz, okeyi yakala'], ['kostebek', 1, 'Bombayı çek, bırak, bahçeyi uçur'], ['kafa', 1, '90 saniye, iki kafa, bir top'], ['sumo', 1, 'Ada küçülüyor. Rakibini suya it'], ['satranc', 0, 'On iki rakip, tek şah'], ['okculuk', 0, 'Durmadan at, seviye atla, silah kap'], ['operasyon', 0, 'Gece, sanayi tesisi, üç rehine'], ['xox', 0, '3 × 3 başlar, 12 × 12 biter']].filter(([k]) => bul(k));
 const SOZ = ['Sıra sende', 'Rövanş var mı?', 'Kule sallanıyor', 'Gol!', 'Nitro doldu', 'Mars ettim', 'Tam isabet', 'Kutu benim', 'Bu el sayılmaz', 'Casus sensin', 'Son bir el', 'Şah mat', 'Okey bende'];
@@ -38,14 +38,17 @@ function Zar({ l }) {
   return <button className={'zr' + (o ? ' at' : '')} onClick={at}><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="16" fill="#fff" />{Y.map(([x, y]) => <circle key={x + '' + y} cx={18 + x * 14} cy={18 + y * 14} r="5.4" fill={n === 1 ? '#ff5a2b' : '#13203a'} />)}</svg><span><b>{o ? o.t : 'Zar at, ne çıkarsa'}</b><small>{o ? 'Hazır ol…' : 'Kararsızsan oyunu zar seçsin'}</small></span></button>;
 }
 export default function Parti() {
-  const [ad, sor, k, setK] = useAd(), [duz, setDuz] = useState(false), [pr, setPr] = useState(null), [ip, setIp] = useState(false), [s, setS] = useState(''), [ara, setAra] = useState(null), [yeni, setYeni] = useState(null), sz = useRef(null), sk = useMemo(() => enCok().map(bul).filter(Boolean).slice(0, 8), []);
+  const [ad, sor, k, setK] = useAd(), [duz, setDuz] = useState(false), [pr, setPr] = useState(null), [ip, setIp] = useState(false), [s, setS] = useState(''), [ara, setAra] = useState(null), [yeni, setYeni] = useState(null), [mes, setMes] = useState(0), [bil, setBil] = useState(''), sz = useRef(null), sk = useMemo(() => enCok().map(bul).filter(Boolean).slice(0, 8), []);
   useEffect(() => {
     document.title = AD; if (app) return undefined; const t = document.querySelector('meta[name=theme-color]'); if (t) t.content = '#e8ecf3'; const f = (e) => { e.preventDefault(); setPr(e); }; addEventListener('beforeinstallprompt', f); const bak = () => !document.hidden && checkUpdate().then((v) => v && setYeni(v)); bak(); document.addEventListener('visibilitychange', bak); return () => { removeEventListener('beforeinstallprompt', f); document.removeEventListener('visibilitychange', bak); };
   }, []);
+  const yenile = async () => { setMes(1); if (!(await guncelle())) { setMes(0); setBil('İnternete ulaşılamadı, sonra tekrar dene'); } };
+  useEffect(() => { try { const v = sessionStorage.getItem('guncellendi'); if (v) { sessionStorage.removeItem('guncellendi'); setBil(v === 'yeni' ? 'Güncellendi, en yeni sürümdesin' : 'Zaten en yeni sürümdesin'); } } catch { /* yok say */ } }, []);
+  useEffect(() => { if (!bil) return undefined; const t = setTimeout(() => setBil(''), 3600); return () => clearTimeout(t); }, [bil]);
   useEffect(() => { if (app && ad) window.__ads?.banner?.(true); }, [ad]);
   const sec = (v) => { setAra(null); setS(v); requestAnimationFrame(() => { const y = sz.current?.offsetTop || 0, e = sz.current?.parentElement; if (e && e.scrollTop > y) e.scrollTo({ top: y }); }); }, B = (b) => HEP.filter((o) => o.b === b), T = (t) => HEP.filter((o) => o.tur.includes(t)), L = app ? HEP.filter((o) => o.b === s) : T(s), bas = ['okey', 'yokus', 'satranc', 'kostebek', 'yuzbir', 'bilardo', 'casus', 'sumo', 'tavla'].map(bul).filter(Boolean), q = kucuk((ara || '').trim()), bulunan = ara === null ? null : q ? HEP.filter((o) => kucuk(o.t + ' ' + o.a).includes(q)) : HEP;
   return <div className={'pt an' + (app ? ' ap' : '')}>
-    <header className="an-u"><h1><svg viewBox="100 170 824 690" aria-hidden="true"><path d="M210 512h210M315 407v210M660 390l132-96v468" /></svg>{AD}</h1>{ad && <button className="an-ad" onClick={() => setDuz(true)} aria-label="Adını değiştir"><Av n={ad} c={RENK[k.renk]} /><span>{ad}</span></button>}</header>
+    <header className="an-u"><h1><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M208 396h236M326 278v236" strokeWidth="97" /><circle cx="702" cy="396" r="112" /><path d="M232 628Q512 916 806 596" strokeWidth="104" /></svg>{AD}</h1><div>{!app && <button className={'an-g' + (yeni ? ' yn' : '') + (mes ? ' dn' : '')} onClick={yenile} disabled={mes === 1}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 11-2.6-5.9M20 3.5V8h-4.5" /></svg><span>{mes === 1 ? 'Yükleniyor' : 'Güncelle'}</span></button>}{ad && <button className="an-ad" onClick={() => setDuz(true)} aria-label="Adını değiştir"><Av n={ad} c={RENK[k.renk]} /><span>{ad}</span></button>}</div></header>
     <Vitrin />
     <div className="by" aria-hidden="true"><div>{[0, 1].map((x) => <p key={x}>{SOZ.map((t, i) => <span key={t}>{t}<Isaret n={i} /></span>)}</p>)}</div></div>
     <nav className="sz" ref={sz} aria-label="Oyunları süz">{ara === null ? <><div>{SUZ.map(([v, t]) => <button key={v} className={s === v ? 'on' : ''} onClick={() => sec(v)}>{t}</button>)}</div><button className="sz-a" onClick={() => setAra('')} aria-label="Oyun ara"><svg viewBox="0 0 24 24"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM16.2 16.2L21 21" /></svg></button></> : <label><input autoFocus value={ara} placeholder="Hangi oyun?" aria-label="Oyun ara" onChange={(e) => setAra(e.target.value)} /><button onClick={() => setAra(null)}>Kapat</button></label>}</nav>
@@ -56,7 +59,7 @@ export default function Parti() {
       {!app && <Sira b="Tek başına" l={HEP.filter((o) => o.tur.includes('t') && !o.tur.includes('h'))} git={() => sec('t')} />}{!app && <Sira b="Hikâyeli" l={T('h')} git={() => sec('h')} />}</>}
       {(bulunan || s) && <Zar key={s} l={s ? L : HEP} />}
       {!app && !inst && (pr || ios) && <button className="an-e" onClick={async () => { if (pr) { pr.prompt(); await pr.userChoice; setPr(null); } else setIp(!ip); }}>Telefonuna ekle{ip && <small>Safari’de alttaki Paylaş düğmesine bas, “Ana Ekrana Ekle”yi seç.</small>}</button>}</main>
-    {yeni && <button className="an-y" onClick={hardRefresh}>Yeni oyunlar geldi, yenile</button>}
+    {bil ? <p className="an-y" role="status">{bil}</p> : yeni && !mes && <button className="an-y" onClick={yenile}>Yeni sürüm geldi, güncelle</button>}
     {sor}{duz && <AdSor onTamam={(y) => { setK(y); setDuz(false); }} />}
   </div>;
 }
