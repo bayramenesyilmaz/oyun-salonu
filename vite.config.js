@@ -27,7 +27,7 @@ export default defineConfig({
       manifest: {
         name: 'Bir El Daha',
         short_name: 'Bir El Daha',
-        description: 'Arkadaşınla ya da tek başına oynanan 40 oyun.',
+        description: 'Arkadaşınla ya da tek başına oynanan 43 oyun.',
         lang: 'tr',
         start_url: '/',
         scope: '/',

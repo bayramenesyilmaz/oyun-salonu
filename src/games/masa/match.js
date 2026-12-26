@@ -11,10 +11,13 @@ export class Match {
   async start() { await this.game.ready?.(); if (this.dead) return; this.begin(); }
   get cur() { return this.P[this.S.turn]; }
   get mine() { const p = this.cur; return !this.S.over && (this.room ? p.id === this.me : p.kind !== 'bot'); }
-  get owner() { return this.room ? this.cur.id === this.me : true; }
+  get owner() { return this.room ? this.kimden() === this.me : true; }
+  // hamleyi kimin telefonu yapıyor: bilgisayarın yerine odadaki ilk oyuncunun telefonu oynar
+  kimden() { const p = this.cur; return p.kind === 'bot' ? this.bas() : p.id; }
+  bas() { return this.P.find((p) => p.kind !== 'bot' && !this.gone.has(p.id))?.id; }
   begin() {
     const S = this.S; this.busy = false; this.waiting = false; this.left = this.def.time || 45; this.game.load(S.g, S); if (S.over) { this.push(); this.game.idle?.(); FX.win(); this.stage.burst(...(this.game.party?.() || [0, 4, 0]), 80); this.onOver?.(S.over); return; }
-    const p = this.cur; this.game.turn({ mine: this.mine, idx: S.turn, bot: p.kind === 'bot' }); if (this.mine && this.P.length > 1) FX.turn(); this.push(); if (p.kind === 'bot') { clearTimeout(this.bt); this.bt = setTimeout(() => !this.dead && !this.busy && this.game.bot(), 900 + Math.random() * 500); }
+    const p = this.cur; this.game.turn({ mine: this.mine, idx: S.turn, bot: p.kind === 'bot' }); if (this.mine && this.P.length > 1) FX.turn(); this.push(); if (p.kind === 'bot' && this.owner) { clearTimeout(this.bt); this.bt = setTimeout(() => !this.dead && !this.busy && this.game.bot(), (this.def.hiz || 900) + Math.random() * (this.def.hiz || 500)); }
   }
   toast(t, ms = 1900) { this.H.toast = t; this.H.tk = (this.H.tk || 0) + 1; this.toastT = ms / 1000; this.push(); }
   set(o) { Object.assign(this.H, o); this.push(); }
@@ -32,14 +35,14 @@ export class Match {
   flush() { this.room.sendPos({ a: JSON.stringify(this.out), x: 0, y: 0 }); }
   wire() {
     const r = this.room; r.on('pos', (u, v) => { if (!v?.a || this.dead) return; let m; try { m = JSON.parse(v.a); } catch { return; } this.msg = this.msg || {}; this.msg[u] = m; this.recv(u, m); });
-    r.on('players', (pl) => { for (const p of this.P) if (!pl[p.id] && !this.gone.has(p.id)) { this.gone.add(p.id); this.toast(`${p.n} oyundan ayrıldı`); setTimeout(() => this.checkGone(), 900); } });
+    r.on('players', (pl) => { for (const p of this.P) if (p.kind !== 'bot' && !pl[p.id] && !this.gone.has(p.id)) { if (this.def.hiz) { p.kind = 'bot'; this.toast(`${p.n} ayrıldı, yerine bilgisayar oynuyor`, 2600); setTimeout(() => { if (!this.dead && !this.S.over && this.cur.kind === 'bot' && this.owner && (!this.busy || this.waiting || this.cur === p)) this.begin(); }, 1500); continue; } this.gone.add(p.id); this.toast(`${p.n} oyundan ayrıldı`); setTimeout(() => this.checkGone(), 900); } });
     r.on('closed', () => { if (!this.dead) this.onClosed?.(); });
   }
-  leader() { return this.P.find((p) => !this.gone.has(p.id))?.id === this.me; }
+  leader() { return this.bas() === this.me; }
   checkGone() { if (this.dead || this.S.over || !this.leader()) return; const alive = this.P.filter((p) => !this.gone.has(p.id)); if (alive.length < 2) { const N = this.clone(); N.n++; N.over = { rank: [this.P.indexOf(alive[0]), ...this.P.map((_, i) => i).filter((i) => this.P[i] !== alive[0])], txt: 'Rakip ayrıldı' }; this.commit(N); } else if (this.gone.has(this.cur.id)) this.skip(); }
   skip() { let N = this.clone(); N = this.def.skip ? this.def.skip(N, this) : this.next(N); N.n = this.S.n + 1; this.commit(N); }
   recv(u, m) {
-    if (m.end && m.end.n > this.S.n && (!this.pend || m.end.n > this.pend.n)) { this.pend = m.end; this.pt = 0; if (m.end.n === this.S.n + 1 && m.end.d && !this.busy && !this.S.over && u === this.cur.id) { this.busy = true; this.push(); this.game.play(m.end.d, false); return; } this.tryApply(); return; } if (u !== this.cur.id || this.S.over) return;
+    if (m.end && m.end.n > this.S.n && (!this.pend || m.end.n > this.pend.n)) { this.pend = m.end; this.pt = 0; if (m.end.n === this.S.n + 1 && m.end.d && !this.busy && !this.S.over && u === this.kimden()) { this.busy = true; this.push(); this.game.play(m.end.d, false); return; } this.tryApply(); return; } if (u !== this.kimden() || this.S.over) return;
     if (m.shot && m.shot.n === this.S.n && !this.busy) { this.busy = true; this.push(); this.game.play(m.shot.d, false); } else if (m.aim && m.aim.n === this.S.n && !this.busy) this.game.showAim?.(m.aim.a);
   }
   tryApply(force) { if (!this.pend) return; if (this.busy && !this.waiting && !force) return; const e = this.pend; this.pend = null; this.S = e.s; this.S.n = e.n; this.begin(); for (const u in this.msg || {}) setTimeout(() => !this.dead && this.msg[u] && this.recv(u, this.msg[u]), 30); }

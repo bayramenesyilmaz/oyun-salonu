@@ -48,3 +48,6 @@
 @media(orientation:landscape) and (max-width:720px){.ms-yu{gap:6px}.ms-yu button{width:52px}.ms-tip,.ms-tip.up{max-width:38vw;font-size:14px;padding:7px 12px}}
 
 @media(orientation:portrait){.ms-info:not(.cn2){box-sizing:border-box;padding-inline:62px;text-wrap:balance}}
+
+.ms-dg{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;justify-content:center;gap:8px;padding:0 10px;pointer-events:none;z-index:3}.ms-dg button{pointer-events:auto;height:46px;padding:0 17px;border:0;border-radius:23px;background:rgba(12,18,34,.62);color:#fff;font:700 16px "Outfit Variable",sans-serif;white-space:nowrap}.ms-dg .v{background:#ff5a2b}.ms-dg .a{background:rgba(12,18,34,.42)}.ms-dg button:disabled{opacity:.4}.ms-dg button:active{transform:scale(.96)}
+@media(orientation:landscape){.ms-dg.yan{left:auto;right:calc(env(safe-area-inset-right) + 12px);width:128px;flex-direction:column-reverse;padding:0;gap:6px}}@media(orientation:landscape) and (max-height:520px){.ms-dg button{height:36px;padding:0 10px;font-size:15px}}
