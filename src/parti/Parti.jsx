@@ -14,7 +14,7 @@ const VITRIN = [['yokus', 1, 'Gaza bas, tepeyi aş, havada takla at'], ['kostebe
 const SOZ = ['Sıra sende', 'Rövanş var mı?', 'Kule sallanıyor', 'Gol!', 'Nitro doldu', 'Mars ettim', 'Tam isabet', 'Kutu benim', 'Bu el sayılmaz', 'Casus sensin', 'Son bir el'];
 const SUZ = app ? [['', 'Hepsi'], ...BOLUM] : [['', 'Hepsi'], ['a', 'Arkadaşınla'], ['t', 'Tek başına'], ['h', 'Hikâyeli']];
 const Isaret = ({ n }) => <svg viewBox="0 0 24 24" aria-hidden="true">{[<path key="0" d="M6 6l12 12M18 6L6 18" />, <circle key="1" cx="12" cy="12" r="7" />, <path key="2" d="M12 5v14M5 12h14" />][n % 3]}</svg>;
-const Kart = ({ o, sira }) => <a href={'/' + o.id} className="kr" style={{ '--c': o.c }}><span className="kr-g"><img src={resim(o.id)} alt="" loading="lazy" draggable="false" />{sira && <i>{sira}</i>}</span><b>{o.t}</b><small>{o.a}</small></a>;
+const Kart = ({ o, sira }) => <a href={'/' + o.id} className="kr" style={{ '--c': o.c }}><span className="kr-g"><img src={resim(o.id)} alt="" loading="lazy" draggable="false" />{sira ? <i>{sira}</i> : null}</span><b>{o.t}</b><small>{o.a}</small></a>;
 const Sira = ({ b, l, no, git }) => (l.length ? <section className="sr"><header><h2>{b}</h2>{git && <button onClick={git}>Hepsi</button>}</header><div className="sr-k">{l.map((o, i) => <Kart key={o.id} o={o} sira={no ? i + 1 : 0} />)}</div></section> : null);
 
 // büyük kayan vitrin: ortadaki kart oyunun içinden bir kesit oynatır
