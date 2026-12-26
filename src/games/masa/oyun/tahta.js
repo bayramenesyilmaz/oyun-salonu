@@ -32,7 +32,7 @@ const yap = (tur) => ({
     constructor(st, M) { this.st = st; this.M = M; this.harf = 0; this.yb = []; st.draw = (g) => this.draw(g); st.onResize = () => { this.res = 0; this.fit(); }; }
     fit() { const s = this.st, N = this.g?.N || 3, dik = s.H > s.W, b = tur === 'sos' ? 1 : 0; this.dik = dik; const kw = s.W - (dik ? 34 : b * 170 + 60), kh = s.H - (dik ? 250 + b * 110 : 118), z = Math.min(kw, kh) / (N + 0.5); this.z = z; s.aim(!dik && b ? 85 / z : 0, dik ? (b ? 30 : -18) / z : -42 / z, z, 0); }
     load(g) { const y = !this.g || this.g.N !== g.N; this.g = g; this.an = null; this.vur = null; if (y) { this.res = 0; this.fit(); } }
-    turn(t) { this.t = t; const D = { xox: 'Boş bir kareye dokun', sos: 'Harfini seç, boş kareye dokun', kutu: 'İki nokta arasına dokunup çizgi çek' }; this.M.set({ tip: t.mine ? D[tur] : null }); }
+    turn(t) { this.t = t; const D = { xox: 'Boş bir kareye dokun', sos: 'Harfini seç, boş kareye dokun', kutu: 'İki nokta arasına dokunup çizgi çek' }; this.M.set({ tip: t.mine && this.st.H > this.st.W ? D[tur] : null }); }
     idle() { this.t = null; this.M.set({ tip: null }); }
     // harf düğmelerinin ekrandaki yeri
     dug(h) { const s = this.st; return this.dik ? [s.W / 2 + (h ? 62 : -62), s.H / 2 + (this.g.N / 2) * this.z - s.c.y * this.z + 82, 50] : [92, s.H / 2 - 30 + (h ? 62 : -62), 50]; }

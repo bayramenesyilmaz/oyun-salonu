@@ -27,7 +27,7 @@ function Vitrin() {
   useEffect(() => { if (innerWidth > 900) { const k = r.current, c = k.children[1]; k.scrollLeft = c.offsetLeft - (k.clientWidth - c.clientWidth) / 2; } }, []);
   const dok = () => { el.current = performance.now(); };
   return <div className="vt"><div className="vt-k" ref={r} onScroll={kay} onPointerDown={dok} onWheel={dok} onTouchMove={dok}>{VITRIN.map(([id, v, s], i) => { const o = bul(id); return <a key={id} href={'/' + id} className={'vt-s' + (i === a ? ' on' : '')} style={{ '--k': o.k || o.c }} onClick={(e) => { if (i !== a) { e.preventDefault(); dok(); git(i); } }} aria-label={`${o.t}, oyna`}>
-    <img src={resim(id)} alt="" draggable="false" />{v ? <video data-i={i} src={Math.abs(i - a) < 2 || (a === VITRIN.length - 1 && !i) ? `/vitrin/${id}.mp4` : undefined} muted loop playsInline preload="auto" /> : null}<span><b>{o.t}</b><small>{s}</small><em>Oyna</em></span></a>; })}</div>
+    <img src={resim(id)} alt="" draggable="false" />{v ? <video data-i={i} src={Math.abs(i - a) < 2 || (a === VITRIN.length - 1 && !i) ? `/vitrin/${id}.mp4` : undefined} muted loop playsInline preload="auto" onPlaying={(e) => e.currentTarget.classList.add('oy')} /> : null}<span><b>{o.t}</b><small>{s}</small><em>Oyna</em></span></a>; })}</div>
     <div className="vt-n">{VITRIN.map(([id], i) => <button key={id} className={i === a ? 'on' : ''} onClick={() => { dok(); git(i); }} aria-label={bul(id).t} />)}</div></div>;
 }
 // Zar: sıradaki oyunu şansa bırakanlar için

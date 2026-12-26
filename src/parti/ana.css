@@ -28,3 +28,4 @@
 @media(prefers-reduced-motion:reduce){.by>div,.zr.at svg{animation:none}.vt-s,.kr img{transition:none}}
 
 .an .ad-slot{display:grid;place-content:center;gap:2px;text-align:center;margin:18px var(--y) 0;border:1px dashed rgba(19,32,58,.4);border-radius:20px;font-size:14px}
+.vt-s video{opacity:0;transition:opacity .35s}.vt-s video.oy{opacity:1}
