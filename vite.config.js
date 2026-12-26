@@ -27,7 +27,7 @@ export default defineConfig({
       manifest: {
         name: 'Hodri',
         short_name: 'Hodri',
-        description: 'Arkadaşınla ya da tek başına oynanan 43 oyun.',
+        description: 'Arkadaşınla ya da tek başına oynanan 46 oyun.',
         lang: 'tr',
         start_url: '/',
         scope: '/',

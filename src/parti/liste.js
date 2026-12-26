@@ -1,7 +1,7 @@
 // Arkadaşla oynanan oyunlar: hem sitedeki /parti sayfası hem telefon uygulaması bu listeyi kullanır.
 // c: kart rengi, k: kapak ve oda ekranının koyu rengi
-const masa = () => import('../games/masa/App.jsx'), soz = () => import('../games/soz/App.jsx'), canli = () => import('../games/canli/App.jsx');
-export const BOLUM = [['kapis', 'Karşı karşıya'], ['masa', 'Masa başında'], ['sohbet', 'Kalabalıkken']];
+const masa = () => import('../games/masa/App.jsx'), soz = () => import('../games/soz/App.jsx'), canli = () => import('../games/canli/App.jsx'), blm = () => import('../games/bulmaca/App.jsx');
+export const BOLUM = [['kapis', 'Karşı karşıya'], ['masa', 'Masa başında'], ['sohbet', 'Kalabalıkken'], ['bulmaca', 'Bulmaca']];
 export const OYUN = [
   { id: 'kostebek', b: 'kapis', t: 'Köstebek Savaşı', a: 'Sırayla ateş et, bahçeyi patlat', c: '#4ea3d8', k: '#123a52', load: masa },
   { id: 'okculuk', b: 'kapis', t: 'Ok Savaşı', a: 'Durmadan at, silah kazan', c: '#e2703a', k: '#3a1a35', load: canli },
@@ -25,4 +25,7 @@ export const OYUN = [
   { id: 'ciz', b: 'sohbet', t: 'Çiz Bakalım', a: 'Çiz, ötekiler bilsin', c: '#2f8cff', k: '#12407f', load: soz },
   { id: 'casus', b: 'sohbet', t: 'Casus Kim?', a: 'Biri yeri bilmiyor, bul onu', c: '#4a3c74', k: '#221a3b', load: soz },
   { id: 'isim', b: 'sohbet', t: 'İsim Şehir', a: 'Harf geldi, hızlı yaz', c: '#12a16b', k: '#075039', load: soz },
+  { id: 'sekme', b: 'bulmaca', tk: 1, t: 'Sekme', a: 'Mermiyi sektir, kuleye tırman', c: '#6b4fa0', k: '#1d1530', load: blm },
+  { id: 'lokum', b: 'bulmaca', tk: 1, t: 'Lokum', a: 'Kaydır, üçle, patlat', c: '#e0527e', k: '#5c1230', load: blm },
+  { id: 'ikibin', b: 'bulmaca', tk: 1, t: '2048', a: 'Birleştir, kayayı kır', c: '#2a86b8', k: '#0f3550', load: blm },
 ];

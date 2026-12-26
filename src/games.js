@@ -1,4 +1,5 @@
 // Oyun listesi. Yeni oyun eklemek: klasörünü src/games/ altına koy, buraya bir satır ekle.
+import { OYUN } from './parti/liste.js';
 export const GAMES = [
   {
     id: 'satranc',
@@ -812,6 +813,9 @@ export const GAMES = [
     load: () => import('./games/kusyolu/App.jsx'),
   },
 ];
+
+// Listesi src/parti/liste.js'te duran yeni oyunlar burada tekrar yazılmaz
+for (const o of OYUN) if (!GAMES.some((g) => g.id === o.id)) GAMES.push({ id: o.id, title: o.t, blurb: o.a, color: o.c, icon: `/icons-${o.id}/icon-512.png`, load: o.load });
 
 // Portalda görünenler (gizlenenler adresle hâlâ açılır)
 export const VISIBLE = GAMES.filter((g) => !g.hidden);
