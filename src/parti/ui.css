@@ -40,4 +40,5 @@
 .lg-ek{font-size:18px;opacity:.85}
 
 .is-a{display:flex;gap:14px}.is-a button{border-radius:50%;padding:3px!important}.is-a .av{width:min(17vw,70px);height:min(17vw,70px)}.is-a .on{box-shadow:0 0 0 4px #fff}.od-p{cursor:pointer}
-.od-i,.lg-i,.ms-over,.cn-o,.yk-play{padding-bottom:calc(env(safe-area-inset-bottom) + 22px + var(--rkh,0px))!important}
+/* reklam bandı içeriğin üstüne binmesin: ekran bandın üstünde biter */
+.an,.od,.kp.lg,.bl-h,.bl-o,.ms-over,.ms-menu,.cn-o{bottom:var(--rkh,0px)!important}.yk-play{padding-bottom:calc(env(safe-area-inset-bottom) + 22px + var(--rkh,0px))!important}

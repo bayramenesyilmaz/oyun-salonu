@@ -3,10 +3,9 @@
 import { reklamsiz } from '../../../src/parti/kasa.js';
 import { AdMob, BannerAdSize, BannerAdPosition } from '@capacitor-community/admob';
 const TEST = true, ID = { banner: 'ca-app-pub-3940256099942544/9214589741', gecis: 'ca-app-pub-3940256099942544/1033173712', odul: 'ca-app-pub-3940256099942544/5224354917' };
-let ready = null;
-const init = () => (ready ||= (async () => { await AdMob.initialize({ initializeForTesting: TEST }); try { const c = await AdMob.requestConsentInfo(); if (c.isConsentFormAvailable && c.status === 'REQUIRED') await AdMob.showConsentForm(); } catch { /* izin formu yoksa sürer */ } })());
+let ready = null, acik = false; const R = document.documentElement.style;
+const init = () => (ready ||= (async () => { AdMob.addListener('bannerAdSizeChanged', (b) => { if (acik && b?.height > 0) R.setProperty('--rkh', b.height + 6 + 'px'); }); await AdMob.initialize({ initializeForTesting: TEST }); try { const c = await AdMob.requestConsentInfo(); if (c.isConsentFormAvailable && c.status === 'REQUIRED') await AdMob.showConsentForm(); } catch { /* izin formu yoksa sürer */ } })());
 const mem = (k, v) => { try { if (v === undefined) return +(localStorage.getItem(k) || 0); localStorage.setItem(k, v); } catch { /* yok */ } return 0; };
-let acik = false; const R = document.documentElement.style;
 export const ads = {
   async banner(on) { on = on && !reklamsiz(); if (on === acik) return; acik = on; R.setProperty('--rkh', on ? '66px' : '0px'); try { await init(); if (on !== acik) return; if (on) await AdMob.showBanner({ adId: ID.banner, adSize: BannerAdSize.ADAPTIVE_BANNER, position: BannerAdPosition.BOTTOM_CENTER, margin: 0, isTesting: TEST }); else await AdMob.removeBanner(); } catch { /* reklam gelmezse oyun etkilenmez */ } },
   // ödüllü reklam: yalnız oyuncu düğmeye basarsa. Sonuna kadar izlendiyse true döner.
