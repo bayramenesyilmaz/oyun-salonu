@@ -45,7 +45,7 @@ export default {
     ipucu() { this.M.set({ tip: this.t.mine ? (SILAH[this.ws].tap ? 'Haritada bir yere dokun' : 'Köstebeğe dokunup geriye çek, bırak') : null, pad: this.t.mine }); }
     menu() { this.M.set({ wp: SILAH.map((w, i) => ({ ...w, c: this.g.am[this.S.turn][i] })), ws: this.ws }); }
     silah(i) { if (this.g.am[this.S.turn][i] === 0) return; this.ws = i; this.hedef = null; this.menu(); this.ipucu(); this.yay(1); }
-    idle() { this.M.set({ tip: null, wp: null, pad: false }); }
+    idle() { this.t = null; this.yon = 0; this.M.set({ tip: null, wp: null, pad: false }); }
     ortala(k) { if (!this.B || !this.t) return; const b = this.ben; if (b) this.st.aim(...this.kis(b.x, b.y - 1.5, this.z0), k); }
     kis(x, y, z) { const s = this.st, hw = s.W / 2 / z, hh = s.H / 2 / z; return [hw * 2 > W + 12 ? W / 2 : clamp(x, hw - 6, W + 6 - hw), clamp(y, hh * 2 > 74 ? H / 2 : -14 + hh, this.g.wl + 7 - hh * 0.72), z]; }
     yay(f) { const b = this.ben; this.M.aimed([+b.x.toFixed(2), +b.y.toFixed(2), b.f, +this.a.toFixed(3), +(this.p || 0).toFixed(2), this.ws], f); }

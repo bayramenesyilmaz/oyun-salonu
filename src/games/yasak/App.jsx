@@ -2,6 +2,7 @@
 // Online: anlatanın telefonu durumu yazar (pos kaydı), en büyük n geçerlidir. Rakip kartı görür ve "yasak" diyebilir.
 import '../../parti/cevir.js';
 import { useEffect, useRef, useState } from 'react';
+import Cagri from '../../parti/Cagri.jsx';
 import Oda, { Kapak, useAd, useBanner } from '../../parti/ui.jsx';
 import { Odul, useOdul } from '../../parti/Lig.jsx';
 import { FX, unlock, setSound } from '../masa/sfx.js';
@@ -11,7 +12,7 @@ const QS = new URLSearchParams(location.search), COL = ['#ff5a5f', '#2f8cff', '#
 const vib = (p) => { try { navigator.vibrate?.(p); } catch { /* yok */ } };
 const fresh = (n, opt) => ({ n: n + 1, ph: 'hazir', t: 0, sc: Array(opt.units).fill(0), ci: 0, pas: 3, log: [], opt });
 export default function App() {
-  const p0 = pref(), [scr, setScr] = useState(QS.get('oda') ? 'lobby' : 'menu'), [nick, sor] = useAd(), [tn, setTn] = useState(p0.tn || ['', '']), [sec, setSec] = useState(p0.sec || 60), [rounds, setRounds] = useState(p0.rounds || 4), [snd, setSnd] = useState(p0.snd !== false), [msg, setMsg] = useState('');
+  const p0 = pref(), [scr, setScr] = useState(QS.get('oda') || QS.get('hizli') || QS.get('cagir') ? 'lobby' : 'menu'), [nick, sor] = useAd(), [tn, setTn] = useState(p0.tn || ['', '']), [sec, setSec] = useState(p0.sec || 60), [rounds, setRounds] = useState(p0.rounds || 4), [snd, setSnd] = useState(p0.snd !== false), [msg, setMsg] = useState('');
   const [S, setS_] = useState(null), [left, setLeft] = useState(0), g = useRef({}), sr = useRef(null); const setS = (v) => { sr.current = v; setS_(v); };
   useEffect(() => { try { localStorage.setItem('yasak', JSON.stringify({ tn, sec, rounds, snd })); } catch { /* yok */ } setSound(snd); }, [tn, sec, rounds, snd]);
   useEffect(() => () => g.current.room?.leave?.(), []);
@@ -52,7 +53,7 @@ export default function App() {
         {S.ph === 'ozet' && <div className="yk-mid oz"><small>Süre doldu</small><h2>{(() => { const t = S.log.reduce((a, x) => a + x[1], 0); return t > 0 ? `+${t} puan` : `${t} puan`; })()}</h2><ul>{S.log.map(([c, r], i) => <li key={i} className={'r' + r}>{KART[c][0]}<b>{r > 0 ? 'Doğru' : r < 0 ? 'Yasak' : 'Pas'}</b></li>)}</ul>{mine ? <button className="yk-go" onClick={next}>{S.t + 1 >= S.opt.turns ? 'Sonucu gör' : 'Sıradaki'}</button> : <p className="yk-wt">{tell} devam edecek</p>}</div>}
         {S.ph === 'son' && <div className="yk-mid"><small>Oyun bitti</small><h2>{S.sc.length === 1 ? `${S.sc[0]} puan topladınız!` : S.sc.filter((x) => x === best).length > 1 ? 'Berabere!' : `${unitName(S.sc.indexOf(best))} kazandı!`}</h2><Odul o={od} />{!net || G.room.isHost ? <button className="yk-go" onClick={again}>Yeniden</button> : <p className="yk-wt">Rövanşı kurucu başlatır</p>}<button className="yk-pl" onClick={() => leave()}>Menü</button></div>}
       </div>}
-      {sor}
+      {sor}<Cagri mesgul={scr === 'oyun'} />
     </div>
   );
 }

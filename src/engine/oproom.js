@@ -9,6 +9,7 @@ export { OnlineError, explain };
 const CODE_CHARS = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
 const genCode = () => Array.from({ length: 4 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
 export const MAX_PLAYERS = 4;
+const SABIR = 7000;
 
 const withTimeout = (p, ms = 15000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('zaman aşımı')), ms))]);
 
@@ -17,6 +18,8 @@ let fbPromise = null;
 let openRooms = 0;
 const lineUp = (B) => { openRooms++; B.line?.(true); };
 const lineDown = (B) => { openRooms = Math.max(0, openRooms - 1); setTimeout(() => openRooms === 0 && B.line?.(false), 1500); }; // silme istekleri gitsin diye biraz bekler
+// Firebase undefined değeri reddeder ve o anda hata fırlatır; göndermeden önce ayıklanır
+const sade = (v) => (v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v ?? null);
 async function firebaseBackend() {
   // geliştirme testinde aynı sayfadaki iki pencere bellek içi odayı paylaşır
   if (import.meta.env.DEV && window.parent.__hub) return window.parent.__hub.backend((window.__uid ||= 'u' + Math.random().toString(36).slice(2, 9)));
@@ -32,11 +35,11 @@ async function firebaseBackend() {
         uid: a.currentUser.uid,
         line: (on) => (on ? m.goOnline(db) : m.goOffline(db)),
         get: async (p) => (await m.get(ref(p))).val(),
-        set: (p, v) => m.set(ref(p), v),
-        update: (p, v) => m.update(ref(p), v),
-        push: (p, v) => m.push(ref(p), v).key,
+        set: (p, v) => m.set(ref(p), sade(v)),
+        update: (p, v) => m.update(ref(p), sade(v)),
+        push: (p, v) => m.push(ref(p), sade(v)).key,
         remove: (p) => m.remove(ref(p)),
-        watch: (p, cb) => m.onValue(ref(p), (s) => cb(s.val())),
+        watch: (p, cb, er) => m.onValue(ref(p), (s) => cb(s.val()), (e) => er?.(e)),
         watchAdded: (p, cb) => m.onChildAdded(ref(p), (s) => cb(s.key, s.val())),
         onDisconnectRemove: (p) => m.onDisconnect(ref(p)).remove(),
         top: async (p, by, n, ar) => (await m.get(m.query(ref(p), m.orderByChild(by), ...(ar ? [m.startAt(ar[0]), m.endAt(ar[1])] : []), m.limitToLast(n)))).val(),
@@ -48,6 +51,18 @@ async function firebaseBackend() {
 }
 
 // ---------- bellek içi backend (testler için) ----------
+// Firebase gibi katı davranır: undefined ve NaN hata verir, null ve boş nesne saklanmaz
+const arin = (v, p) => {
+  if (v === undefined || typeof v === 'function' || (typeof v === 'number' && !Number.isFinite(v))) throw new Error(`veritabanı: ${p} içinde geçersiz değer`);
+  if (v === null || typeof v !== 'object') return v;
+  const o = Array.isArray(v) ? [] : {};
+  for (const k of Object.keys(v)) {
+    if (/[.#$/[\]]/.test(k)) throw new Error(`veritabanı: geçersiz anahtar ${k}`);
+    const d = arin(v[k], p + '/' + k);
+    if (d != null) o[k] = d;
+  }
+  return Object.keys(o).length ? o : null;
+};
 export class MemHub {
   constructor() {
     this.data = {};
@@ -69,9 +84,11 @@ export class MemHub {
       o = o[ks[i]];
     }
     const last = ks[ks.length - 1];
-    if (v == null) delete o[last];
-    else o[last] = JSON.parse(JSON.stringify(v));
-    this._notify(p);
+    const d = arin(v, p);
+    if (d == null) delete o[last];
+    else o[last] = d;
+    if (this.gecik) setTimeout(() => this._notify(p), this.gecik * (0.4 + Math.random()));
+    else this._notify(p);
   }
   _notify(p) {
     for (const s of this.subs.slice()) {
@@ -91,8 +108,8 @@ export class MemHub {
     return {
       uid,
       get: async (p) => (hub._get(p) === undefined ? null : JSON.parse(JSON.stringify(hub._get(p)))),
-      set: async (p, v) => hub._put(p, v),
-      update: async (p, v) => Object.keys(v).forEach((k) => hub._put(p + '/' + k, v[k])),
+      set: (p, v) => { arin(v, p); hub._put(p, v); return Promise.resolve(); },
+      update: (p, v) => { arin(v, p); Object.keys(v).forEach((k) => hub._put(p + '/' + k, v[k])); return Promise.resolve(); },
       push: (p, v) => {
         const k = 'k' + Math.random().toString(36).slice(2, 10);
         hub._put(p + '/' + k, v);
@@ -135,9 +152,14 @@ class Room {
     this.unsubs = [];
     this.watched = new Set();
     this.closed = false;
+    this.kayip = {};
+    this.sonPos = {};
+    this.ham = {};
   }
   on(ev, fn) {
     this.h[ev] = fn;
+    // oyuna sonradan giren, önceki kayıtları da görsün
+    if (ev === 'pos') for (const u of Object.keys(this.sonPos)) setTimeout(() => this.h.pos === fn && !this.closed && fn(u, this.sonPos[u]), 0);
     return this;
   }
   emit(ev, ...a) {
@@ -147,11 +169,37 @@ class Room {
     const B = this.B;
     this.unsubs.push(
       B.watch(this.base + 'pl', (v) => {
-        this.players = v || {};
+        if (this.closed) return;
+        const gelen = {}, once = this.players;
+        for (const [u, p] of Object.entries(v || {})) if (p && !p.gitti) gelen[u] = p; // 'gitti' yazıp çıkan beklenmez
+        // kendi kaydım silinmişse bağlantım bir an kopmuştur: yerimi geri yaz
+        if (this.vardim && !gelen[this.uid]) {
+          const ben = once[this.uid];
+          if (ben) {
+            gelen[this.uid] = ben;
+            B.set(this.base + 'pl/' + this.uid, ben).catch(() => {});
+            this.cikinca();
+          }
+        }
+        if (gelen[this.uid]) this.vardim = true;
+        // oyun sürerken kaybolan oyuncu birkaç saniye beklenir (tünel, uygulama değiştirme)
+        for (const u of Object.keys(once)) {
+          if (gelen[u] || (v && v[u] && v[u].gitti) || this.meta?.st !== 'play') { if (gelen[u]) delete this.kayip[u]; continue; }
+          this.kayip[u] ||= Date.now();
+          if (Date.now() - this.kayip[u] < SABIR) {
+            gelen[u] = once[u];
+            clearTimeout(this.kz);
+            this.kz = setTimeout(() => this.yokla(), SABIR + 50);
+            this.emit('koptu', u, once[u]);
+          } else delete this.kayip[u];
+        }
+        this.players = gelen;
+        this.ham = v || {};
+        this.kurucuBak();
         for (const u of Object.keys(this.players)) {
           if (u === this.uid || this.watched.has(u)) continue;
           this.watched.add(u);
-          this.unsubs.push(B.watch(this.base + 'pos/' + u, (p) => this.emit('pos', u, p)));
+          this.unsubs.push(B.watch(this.base + 'pos/' + u, (p) => { if (p) this.sonPos[u] = p; else delete this.sonPos[u]; this.emit('pos', u, p); }));
           const seen = new Set();
           this.unsubs.push(
             B.watchAdded(this.base + 'ev/' + u, (k, e) => {
@@ -166,11 +214,35 @@ class Room {
       B.watch(this.base + 'meta', (v) => {
         const had = !!this.meta;
         this.meta = v;
+        if (v && !this.closed) this.kurucuBak();
         if (!v && (had || !this.isHost) && !this.closed) this.emit('closed');
         else if (v) this.emit('meta', v);
       }),
     );
     if (!this.isHost) this.unsubs.push(B.watch(this.base + 'world', (v) => v && this.emit('world', v)));
+  }
+  // bekleme süresi dolan kayıpları düşür
+  yokla() {
+    if (this.closed) return;
+    let d = 0;
+    for (const u of Object.keys(this.kayip)) {
+      if (this.ham[u] && !this.ham[u].gitti) { delete this.kayip[u]; continue; }
+      if (Date.now() - this.kayip[u] >= SABIR) { delete this.kayip[u]; delete this.players[u]; d = 1; }
+    }
+    if (d) { this.kurucuBak(); this.emit('players', this.players); }
+  }
+  // kurucu çıktıysa (yalnız devredilebilen odalarda) kalanların ilki kurucu olur
+  kurucuBak() {
+    const m = this.meta, L = Object.keys(this.players).sort();
+    if (!m?.mg || !L.length || !this.players[this.uid]) return;
+    if (this.players[m.host]) { this.isHost = m.host === this.uid; return; }
+    if (L[0] === this.uid && !this.isHost) { this.isHost = true; this.setMeta({ host: this.uid }); this.emit('kurucu'); }
+  }
+  // bağlantı koparsa sunucu ne silsin
+  cikinca() {
+    const B = this.B;
+    if (this.isHost && !this.meta?.mg) B.onDisconnectRemove(this.base.slice(0, -1));
+    else { B.onDisconnectRemove(this.base + 'pl/' + this.uid); B.onDisconnectRemove(this.base + 'pos/' + this.uid); }
   }
   setInfo(obj) {
     const cur = this.players[this.uid] || {};
@@ -202,10 +274,16 @@ class Room {
       } catch {}
     });
     try {
-      if (this.isHost) this.B.remove(this.base.slice(0, -1)).catch(() => {});
+      const tek = Object.entries(this.ham).filter(([u, p]) => u !== this.uid && p && !p.gitti).length === 0;
+      if (this.isHost && !this.meta?.mg) this.B.remove(this.base.slice(0, -1)).catch(() => {});
+      else if (tek) Promise.resolve(this.B.remove(this.base + 'pl/' + this.uid)).then(() => this.B.remove(this.base.slice(0, -1))).catch(() => {});
       else {
-        this.B.remove(this.base + 'pl/' + this.uid).catch(() => {});
-        this.B.remove(this.base + 'pos/' + this.uid).catch(() => {});
+        this.B.update(this.base + 'pl/' + this.uid, { gitti: 1 }).catch(() => {});
+        // önce 'gitti' herkese ulaşsın, kayıt sonra silinsin
+        setTimeout(() => {
+          this.B.remove(this.base + 'pl/' + this.uid).catch(() => {});
+          this.B.remove(this.base + 'pos/' + this.uid).catch(() => {});
+        }, 500);
       }
     } catch {}
   }
@@ -227,13 +305,13 @@ export async function createRoom(info, meta = {}, backend) {
 async function openRoom(B, info, meta) {
   for (let i = 0; i < 6; i++) {
     const code = genCode();
-    if (await withTimeout(B.get(`ops/${code}/meta`))) continue;
+    if (await withTimeout(B.get(`ops/${code}/meta`))) continue; // eskiden kalmış boş oda da olsa başka kod dene
     await withTimeout(B.set(`ops/${code}/meta`, { host: B.uid, st: 'lobby', v: 1, ...meta }));
     const room = new Room(B, code, true);
-    B.onDisconnectRemove(`ops/${code}`);
+    room.meta = { host: B.uid, st: 'lobby', ...meta };
+    room.cikinca();
     await withTimeout(B.set(`ops/${code}/pl/${B.uid}`, info));
     room.players[B.uid] = info;
-    room.meta = { host: B.uid, st: 'lobby', ...meta };
     room.start();
     return room;
   }
@@ -270,8 +348,9 @@ export async function joinRoom(codeIn, info, backend) {
 async function enterRoom(B, code, info) {
   const meta = await withTimeout(B.get(`ops/${code}/meta`));
   if (!meta) throw new OnlineError('yok', 'Bu kodla bir oda bulunamadı.');
-  if (meta.st !== 'lobby') throw new OnlineError('basladi', 'Bu odada oyun başlamış.');
-  const pl = (await withTimeout(B.get(`ops/${code}/pl`))) || {};
+  if (meta.st !== 'lobby' && !(meta.st === 'play' && meta.bot > 0)) throw new OnlineError('basladi', 'Bu odada oyun başlamış.');
+  const pl = Object.fromEntries(Object.entries((await withTimeout(B.get(`ops/${code}/pl`))) || {}).filter(([, p]) => p && !p.gitti));
+  if (!Object.keys(pl).length) throw new OnlineError('yok', 'Bu oda kapanmış.');
   if (!pl[B.uid] && Object.keys(pl).length >= (meta.max || MAX_PLAYERS)) throw new OnlineError('dolu', `Oda dolu (${meta.max || MAX_PLAYERS} kişi).`);
   try {
     await withTimeout(B.set(`ops/${code}/pl/${B.uid}`, info));
@@ -279,11 +358,10 @@ async function enterRoom(B, code, info) {
     if (/permission[_-]denied/i.test(String(e.code || e.message))) throw new OnlineError('dolu', 'Oda dolu ya da kapanmış.');
     throw e;
   }
-  B.onDisconnectRemove(`ops/${code}/pl/${B.uid}`);
-  B.onDisconnectRemove(`ops/${code}/pos/${B.uid}`);
   const room = new Room(B, code, false);
   room.players = { ...pl, [B.uid]: info };
   room.meta = meta;
+  room.cikinca();
   room.start();
   return room;
 }

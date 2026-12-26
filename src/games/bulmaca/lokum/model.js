@@ -22,5 +22,7 @@ const uc = (s, i) => { const c = s.g[i].r, x = i % s.w, y = Math.floor(i / s.w),
 export const hamle = (s) => hamleler(s).length > 0;
 export function karistir(s) { for (let t = 0; t < 60; t++) { const I = s.g.map((c, i) => (c && !c.k && !c.ip ? i : -1)).filter((i) => i >= 0), P = I.map((i) => s.g[i]); for (let k = P.length - 1; k > 0; k--) { const j = Math.floor(s.r() * (k + 1)); [P[k], P[j]] = [P[j], P[k]]; } I.forEach((i, k) => (s.g[i] = P[k])); if (!diziler(s).length && hamle(s)) return true; } return false; }
 export function kir(s, i) { const adim = []; topla(s, [i], [], adim); dus(s, adim); coz(s, adim); return adim; }
+// bölüm sonu şöleni: tahtadaki bütün özel lokumlar birden
+export function solen(s) { const adim = []; for (let k = 0; k < 10; k++) { const I = s.g.map((c, i) => (c?.o ? i : -1)).filter((i) => i >= 0); if (!I.length) break; topla(s, I, [], adim); dus(s, adim); coz(s, adim); } return adim; }
 export const say = (H, adim) => { for (const a of adim) { for (const [, r] of a.sil || []) if (H['r' + r] > 0) H['r' + r]--; for (const [, k] of a.kut || []) if (!k && H.kutu > 0) H.kutu--; if (H.cam > 0 && a.cam) H.cam -= Math.min(H.cam, a.cam.length); } return H; };
 export const tamam = (H) => Object.values(H).every((v) => v <= 0);

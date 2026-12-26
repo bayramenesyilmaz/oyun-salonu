@@ -2,6 +2,7 @@
 import '../../parti/cevir.js';
 import { useEffect, useRef, useState } from 'react';
 import { Ik, Kapak, useAd, useBanner } from '../../parti/ui.jsx';
+import Cagri from '../../parti/Cagri.jsx';
 import { Odul } from '../../parti/Lig.jsx';
 import { Elmas } from '../../parti/avatar.jsx';
 import { useKasa } from '../../parti/Uygulama.jsx';
@@ -38,7 +39,7 @@ export default function App() {
     {son && <div className="pt bl-o"><div>{son.yildiz ? <Yildiz n={son.yildiz} /> : null}<h2>{son.yildiz ? 'Bölüm geçildi!' : son.bas || 'Bu sefer olmadı'}</h2>{son.txt && <p>{son.txt}</p>}
       {son.devam ? <><button className="bt v" disabled={!!bz} onClick={() => devam(0)}>{son.dev || G.dev}<Elmas n={60} /></button>{window.__ads?.odul && <button className="bt i2" disabled={!!bz} onClick={() => devam(1)}>{bz ? 'Açılıyor…' : 'Reklam izle, devam et'}</button>}<button className="kp-n" onClick={vaz}>Vazgeç</button></>
         : <><Odul key={son.yildiz + '' + (od?.altin || 0)} o={od} />{son.yildiz && e.current.lv < G.n ? <button className="bt" onClick={() => { window.__ads?.between?.(); oyna(e.current.lv + 1); }}>Sonraki bölüm</button> : null}<button className={'bt' + (son.yildiz ? ' i2' : '')} onClick={() => { window.__ads?.between?.(); oyna(e.current.lv); }}>Tekrar oyna</button><button className="kp-n" onClick={cik}>Bölümler</button></>}</div></div>}
-    {not && <p className="bl-n" role="status">{not}</p>}{sor}</div>;
+    {not && <p className="bl-n" role="status">{not}</p>}{sor}<Cagri /></div>;
 }
 const Yildiz = ({ n }) => <div className="bl-s">{[1, 2, 3].map((i) => <svg key={i} viewBox="0 0 24 24" className={i <= n ? 'd' : ''} style={{ animationDelay: i * 0.13 + 's' }}><path d="M12 2.200l3 6.300 6.900.9-5 4.800 1.200 6.900L12 17.800l-6.100 3.300 1.200-6.900-5-4.800 6.900-.9z" /></svg>)}</div>;
 function Harita({ y, ac, geri, oyna }) {
