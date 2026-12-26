@@ -1,7 +1,6 @@
 // Ana sayfa. Sitede bütün oyunlar, telefon uygulamasında arkadaş oyunları. Veritabanına bağlanmaz.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { OYUN, BOLUM } from './liste.js';
-import { TEKLI, resim } from './tekli.js';
 import { enCok } from './sayac.js';
 import AdSlot from './AdSlot.jsx';
 import { AdSor, Av, RENK, useAd } from './ui.jsx';
@@ -16,10 +15,10 @@ import { checkUpdate, guncelle } from '../update.js';
 import './ana.css';
 const sakin = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const AD = 'Hodri';
-const HEP = [...OYUN.map((o) => ({ ...o, tur: o.tk ? 't' : 'a' })), ...(app ? [] : TEKLI)], bul = (id) => HEP.find((o) => o.id === id), kucuk = (s) => s.toLocaleLowerCase('tr').replace(/[çğıöşü]/g, (c) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' })[c]);
-const VITRIN = [['yokus', 1, 'Gaza bas, tepeyi aş, havada takla at'], ['okey', 0, 'Istakanı diz, okeyi yakala'], ['kostebek', 1, 'Bombayı çek, bırak, bahçeyi uçur'], ['kafa', 1, '90 saniye, iki kafa, bir top'], ['sumo', 1, 'Ada küçülüyor. Rakibini suya it'], ['satranc', 0, 'On iki rakip, tek şah'], ['lokum', 0, 'Kaydır, üçle, ortalığı patlat'], ['sekme', 0, 'Tek mermi, on sekme'], ['okculuk', 0, 'Durmadan at, seviye atla, silah kap'], ['operasyon', 0, 'Gece, sanayi tesisi, üç rehine'], ['xox', 0, '3 × 3 başlar, 12 × 12 biter']].filter(([k]) => bul(k));
+const resim = (id) => `/icons-${id}/kapak.webp`, HEP = OYUN, bul = (id) => HEP.find((o) => o.id === id), kucuk = (s) => s.toLocaleLowerCase('tr').replace(/[çğıöşü]/g, (c) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' })[c]);
+const VITRIN = [['gezegen', 1, 'Filonu uçur, gökyüzünü kap'], ['yokus', 1, 'Gaza bas, tepeyi aş, havada takla at'], ['isik', 1, 'Aynayı çevir, kristali yak'], ['okey', 0, 'Istakanı diz, okeyi yakala'], ['golgedovus', 1, 'Karanlıkta iki gölge, tek kazanan'], ['yildiz', 1, 'Dokun, fırla, takımyıldızı çiz'], ['kostebek', 1, 'Bombayı çek, bırak, bahçeyi uçur'], ['bulutyaris', 1, 'Bulutların üstünde nitro serbest'], ['satranc', 0, 'On iki rakip, tek şah'], ['kafa', 1, '90 saniye, iki kafa, bir top'], ['kanat', 1, 'Halkadan geç, rüzgârı yakala'], ['lokum', 0, 'Kaydır, üçle, ortalığı patlat']];
 const SOZ = ['Sıra sende', 'Rövanş var mı?', 'Kule sallanıyor', 'Gol!', 'Nitro doldu', 'Mars ettim', 'Tam isabet', 'Kutu benim', 'Bu el sayılmaz', 'Casus sensin', 'Son bir el', 'Şah mat', 'Okey bende'];
-const SUZ = app ? [['', 'Hepsi'], ...BOLUM] : [['', 'Hepsi'], ['a', 'Arkadaşınla'], ['b', 'Bulmaca'], ['t', 'Tek başına'], ['h', 'Hikâyeli']];
+const SUZ = [['', 'Hepsi'], ['a', 'Arkadaşınla'], ...BOLUM, ['t', 'Tek başına']];
 const Isaret = ({ n }) => <svg viewBox="0 0 24 24" aria-hidden="true">{[<path key="0" d="M6 6l12 12M18 6L6 18" />, <circle key="1" cx="12" cy="12" r="7" />, <path key="2" d="M12 5v14M5 12h14" />][n % 3]}</svg>;
 const Kart = ({ o, sira }) => <a href={'/' + o.id} className="kr" style={{ '--c': o.c }}><span className="kr-g"><img src={resim(o.id)} alt="" loading="lazy" draggable="false" />{sira ? <i>{sira}</i> : null}</span><b>{o.t}</b><small>{o.a}</small></a>;
 const Sira = ({ b, l, no, git }) => (l.length ? <section className="sr"><header><h2>{b}</h2>{git && <button onClick={git}>Hepsi</button>}</header><div className="sr-k">{l.map((o, i) => <Kart key={o.id} o={o} sira={no ? i + 1 : 0} />)}</div></section> : null);
@@ -56,7 +55,7 @@ export default function Parti() {
   useEffect(() => { try { const v = sessionStorage.getItem('guncellendi'); if (v) { sessionStorage.removeItem('guncellendi'); setBil(v === 'yeni' ? 'Güncellendi, en yeni sürümdesin' : 'Zaten en yeni sürümdesin'); } } catch { /* yok say */ } }, []);
   useEffect(() => { if (!bil) return undefined; const t = setTimeout(() => setBil(''), 3600); return () => clearTimeout(t); }, [bil]);
   useEffect(() => { if (app && ad) window.__ads?.banner?.(true); }, [ad]);
-  const sec = (v) => { setAra(null); setS(v); requestAnimationFrame(() => { const e = sz.current?.parentElement, y = (sz.current?.previousElementSibling?.offsetTop || 0) + (sz.current?.previousElementSibling?.offsetHeight || 0) - (e?.querySelector('.an-b')?.offsetHeight || 0); if (e && e.scrollTop > y) e.scrollTo({ top: y }); }); }, B = (b) => HEP.filter((o) => o.b === b), T = (t) => HEP.filter((o) => o.tur.includes(t)), L = app ? HEP.filter((o) => o.b === s) : s === 'b' ? B('bulmaca') : T(s), bas = ['okey', 'lokum', 'satranc', 'yokus', 'yuzbir', 'sekme', 'kostebek', 'bilardo', 'casus', 'sumo', 'tavla'].map(bul).filter(Boolean), q = kucuk((ara || '').trim()), bulunan = ara === null ? null : q ? HEP.filter((o) => kucuk(o.t + ' ' + o.a).includes(q)) : HEP;
+  const sec = (v) => { setAra(null); setS(v); requestAnimationFrame(() => { const e = sz.current?.parentElement, y = (sz.current?.previousElementSibling?.offsetTop || 0) + (sz.current?.previousElementSibling?.offsetHeight || 0) - (e?.querySelector('.an-b')?.offsetHeight || 0); if (e && e.scrollTop > y) e.scrollTo({ top: y }); }); }, B = (b) => HEP.filter((o) => o.b === b), L = s === 'a' ? HEP.filter((o) => !o.tk) : s === 't' ? HEP.filter((o) => o.tk) : B(s), bas = ['gezegen', 'okey', 'isik', 'lokum', 'satranc', 'yokus', 'yuzbir', 'sekme', 'kostebek', 'bilardo', 'casus', 'sumo', 'tavla'].map(bul).filter(Boolean), q = kucuk((ara || '').trim()), bulunan = ara === null ? null : q ? HEP.filter((o) => kucuk(o.t + ' ' + o.a).includes(q)) : HEP;
   const git = (a) => { if (a === sek) return; if (a) location.hash = a; else { history.pushState(null, '', location.pathname); setSek(''); document.querySelector('.an')?.scrollTo(0, 0); } }, haber = gunluk().acik || gorevler().some((g) => !g.al && g.v >= g.n);
   const SK = ['', 'online', 'gorev', 'sira', 'profil'];
   return <div className={'pt an' + (app ? ' ap' : '')}>
@@ -67,9 +66,8 @@ export default function Parti() {
     <nav className="sz" ref={sz} aria-label="Oyunları süz">{ara === null ? <><div>{SUZ.map(([v, t]) => <button key={v} className={s === v ? 'on' : ''} onClick={() => sec(v)}>{t}</button>)}</div><button className="sz-a" onClick={() => setAra('')} aria-label="Oyun ara"><svg viewBox="0 0 24 24"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM16.2 16.2L21 21" /></svg></button></> : <label><input autoFocus value={ara} placeholder="Hangi oyun?" aria-label="Oyun ara" onChange={(e) => setAra(e.target.value)} /><button onClick={() => setAra(null)}>Kapat</button></label>}</nav>
     <main>{bulunan ? (bulunan.length ? <div className="iz">{bulunan.map((o) => <Kart key={o.id} o={o} />)}</div> : <p className="yk0">Böyle bir oyunumuz yok. Zar atmaya ne dersin?</p>) : s ? <div className="iz">{L.map((o) => <Kart key={o.id} o={o} />)}</div> : <>
       <Sira b={sk.length > 2 ? 'En çok oynadıkların' : 'Buradan başla'} l={sk.length > 2 ? sk : bas} no={sk.length > 2} />
-      {BOLUM.map(([b, t]) => <Sira key={b} b={t} l={B(b)} git={app ? () => sec(b) : () => sec(b === 'bulmaca' ? 'b' : 'a')} />)}
-      <Zar l={HEP} />{!app && <AdSlot slot="portal-feed" />}
-      {!app && <Sira b="Tek başına" l={HEP.filter((o) => o.tur.includes('t') && !o.tur.includes('h') && !o.tk)} git={() => sec('t')} />}{!app && <Sira b="Hikâyeli" l={T('h')} git={() => sec('h')} />}</>}
+      {BOLUM.map(([b, t]) => <Sira key={b} b={t} l={B(b)} git={() => sec(b)} />)}
+      <Zar l={HEP} />{!app && <AdSlot slot="portal-feed" />}</>}
       {(bulunan || s) && <Zar key={s} l={s ? L : HEP} />}
       {!inst && (pr || ios || /android/i.test(navigator.userAgent)) && <button className="an-e" onClick={() => setKr(1)}>{c('Telefonuna kur')}</button>}</main></>}
     {bil ? <p className="an-y" role="status">{bil}</p> : yeni && !mes && <button className="an-y" onClick={yenile}>Yeni sürüm geldi, güncelle</button>}

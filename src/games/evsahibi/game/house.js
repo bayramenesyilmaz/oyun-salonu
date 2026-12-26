@@ -147,18 +147,8 @@ function tiles() {
 
 // Kat bölümü için ad etiketi (ahşap tabela)
 function signTex(text) {
-  return canvasTex(512, 96, (x, w, h) => {
-    x.fillStyle = '#ff5a2b';
-    x.fillRect(0, 0, w, h);
-    x.strokeStyle = '#ff5a2b';
-    x.lineWidth = 6;
-    x.strokeRect(4, 4, w - 8, h - 8);
-    x.fillStyle = '#ffffff';
-    x.font = '800 58px "Outfit Variable", sans-serif';
-    x.textAlign = 'center';
-    x.textBaseline = 'middle';
-    x.fillText(text, w / 2, h / 2 + 3);
-  });
+  const ciz = (x, w, h) => { x.fillStyle = '#ff5a2b'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = '800 60px "Outfit Variable", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, w / 2, h / 2 + 3); }, t = canvasTex(512, 96, ciz);
+  document.fonts?.load('800 60px "Outfit Variable"', text).then(() => { ciz(t.image.getContext('2d'), 512, 96); t.needsUpdate = true; }).catch(() => {}); return t;
 }
 
 export function buildHouse(scene, ep) {
