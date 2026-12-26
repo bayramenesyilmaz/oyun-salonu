@@ -12,3 +12,5 @@
 @media(orientation:landscape) and (max-height:520px){.cn-kr{bottom:auto;top:calc(var(--st) + 92px);max-width:520px}.cn-kr button{min-height:78px;padding:9px 8px}.cn-o{flex-flow:row wrap;align-content:center;gap:10px 14px;padding:14px 60px}.cn-o small,.cn-o h2,.cn-o p,.cn-o .lg-o{width:100%}.cn-o h2{font-size:40px}.cn-o p{font-size:36px}.cn-b{width:auto;flex:1;min-height:56px;padding:0 18px}.lg-o{display:flex!important;justify-content:center;align-items:center}}
 @media(orientation:portrait){.cn-xp{bottom:calc(var(--sb) + 134px);width:70vw}.cn-kr{bottom:calc(var(--sb) + 172px)}}
 @media(orientation:portrait){.cn-u>button:last-child:not(:first-child){position:absolute;right:0;top:56px}}
+
+.cn-g.pd button{width:96px;height:112px}.cn-g.pd .nt{width:76px;height:76px;align-self:flex-end;border-radius:50%;background:conic-gradient(#ffb02e calc(var(--w)*360deg),rgba(12,18,34,.62) 0)}@media(orientation:landscape) and (max-height:520px){.cn-g.pd button{width:92px;height:84px}.cn-g.pd .nt{width:68px;height:68px}}

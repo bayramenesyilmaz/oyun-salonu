@@ -46,3 +46,4 @@
 @media(orientation:landscape) and (max-height:520px),(min-width:760px){.lg-i{grid-template-columns:1fr 1fr;align-items:start}.lg-i>section:last-child{grid-column:1/-1}.lg-e{grid-template-columns:repeat(4,1fr)}}
 @media(orientation:landscape) and (max-height:520px){.ev .bas .ev-k{aspect-ratio:auto;height:62vh}.is{justify-content:flex-start;gap:12px;padding-top:22px;overflow-y:auto}.is h2{font-size:34px}.is input{height:52px;font-size:26px}.od-i{max-width:640px;padding-top:12px;gap:11px}.od h2{font-size:32px}.od-k,.od-c{max-width:360px;margin-inline:auto}.od-k i,.od-c span{font-size:36px;aspect-ratio:1.25}}
 .lg h2{margin:0 0 12px!important}.lg section>p{margin:-6px 0 12px!important}
+.lg-ek{font-size:18px;opacity:.85}

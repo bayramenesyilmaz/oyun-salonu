@@ -14,6 +14,15 @@ export const LIG = {
   hokey: { ad: ['Acemi', 'Ağır Abi', 'Köşeci', 'Duvarcı', 'Refleks', 'Buz Adam', 'Şimşek', 'Keskin Açı', 'Kasırga', 'Makine', 'Usta', 'Şampiyon'], tur: 'Raketin', yer: 1,
     esya: [{ k: 'duz', t: 'Klasik', a: 'Sade', n: 0 }, { k: 'halka', t: 'Halka', a: 'Çift renk', n: 1 }, { k: 'yildiz', t: 'Yıldız', a: 'Işıltılı', n: 3 }, { k: 'kavun', t: 'Karpuz', a: 'Yaz havası', n: 5 }, { k: 'altin', t: 'Altın', a: 'Parlak', n: 7 }, { k: 'galaksi', t: 'Gece göğü', a: 'Son rakibin ödülü', n: 11 }],
     guc: [{ k: 'boy', t: 'Raket boyu', a: '+%3 büyüklük' }, { k: 'guc', t: 'Vuruş', a: '+%5 hız' }] },
+  sumo: { ad: ['Pamuk', 'Yuvarlak Rıza', 'Zıpır', 'Buzcu', 'Tostoparlak', 'Kaygan Kaya', 'Tampon', 'Fırıldak', 'Gülle', 'Boğa', 'Deprem', 'Yokozuna'], tur: 'Şapkan', yer: 1,
+    esya: [{ k: 'kulak', t: 'Kedi kulağı', a: 'Sevimli', n: 0 }, { k: 'bere', t: 'Bere', a: 'Buz üstünde şart', n: 2 }, { k: 'kask', t: 'Baret', a: 'Sağlamcı', n: 4 }, { k: 'boynuz', t: 'Boynuz', a: 'Kafa atanlara', n: 7 }, { k: 'tac', t: 'Taç', a: 'Şampiyonun', n: 11 }],
+    guc: [{ k: 'agir', t: 'Ağırlık', a: 'Daha zor itilirsin' }, { k: 'guc', t: 'Fırlama', a: '+%3,5 hız' }, { k: 'hiz', t: 'Çeviklik', a: '%5 daha sık atılış' }] },
+  yokus: { ad: ['Acemi Şoför', 'Dolmuşçu', 'Kasap Vedat', 'Tozcu', 'Köy Muhtarı', 'Kar Küreyici', 'Çöl Faresi', 'Taklacı', 'Kamyoncu', 'Ay Yolcusu', 'Gaz Canavarı', 'Ralli Kraliçesi'], tur: 'Garajın', yer: 1,
+    esya: [{ k: 'vos', t: 'Tosbağa', a: 'Dengeli, sevimli', n: 0 }, { k: 'buggy', t: 'Kumcu', a: 'Hafif, kolay takla atar', n: 1 }, { k: 'traktor', t: 'Traktör', a: 'Dik yokuşta rakipsiz', n: 3 }, { k: 'kamyonet', t: 'Kamyonet', a: 'Hızlı ve sağlam', n: 5 }, { k: 'jip', t: 'Arazi cipi', a: 'Her yola gelir', n: 8 }, { k: 'canavar', t: 'Canavar', a: 'Dev tekerler, dev güç', n: 11 }],
+    guc: [{ k: 'motor', t: 'Motor', a: '+%2 hız' }, { k: 'lastik', t: 'Lastik', a: '+%5 tutunma' }, { k: 'nitro', t: 'Nitro', a: '%8 daha uzun sürer' }] },
+  xox: { ad: ['Kâğıt Kalem', 'Sıra Arkadaşı', 'Teneffüs Kralı', 'Çapraz Cem', 'Köşeci', 'Dörtlü Çete', 'Kareli Defter', 'Sessiz Usta', 'Tuzakçı', 'Beşli', 'Profesör', 'Büyük Usta'], ek: 'Yendikçe tahta büyür, dizeceğin sayı artar.', yer: 0, esya: [], guc: [] },
+  sos: { ad: ['Çırak', 'Hece', 'Kalemşör', 'Çapraz Kız', 'Silgi', 'Mors', 'Arka Sıra', 'Harfçi', 'Bulmacacı', 'Telsizci', 'Sözcük Avcısı', 'Kaptan SOS'], ek: 'Yendikçe tahta büyür.', yer: 0, esya: [], guc: [] },
+  kutu: { ad: ['Karalama', 'Cetvel', 'Köşe Taşı', 'Ambar', 'Duvarcı', 'Parselci', 'Mimar', 'Zincirci', 'Mühendis', 'Kadastro', 'Labirent', 'Şehir Plancısı'], ek: 'Yendikçe tahta büyür.', yer: 0, esya: [], guc: [] },
 };
 export const lig = (id) => { const L = LIG[id], v = oku('lig-' + id, null) || { k: 0, sec: [], guc: {} }; if (!v.sec.length && L.yer) v.sec = [L.esya[0].k]; return v; };
 export const ligYaz = (id, v) => yaz('lig-' + id, v), FIYAT = (n) => 60 + n * 45, ENCOK = 8;
