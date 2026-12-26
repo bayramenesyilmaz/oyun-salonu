@@ -87,7 +87,7 @@ export default function App() {
           {h.bar != null && <div className="ms-bar"><i style={{ width: h.bar * 100 + '%', background: h.bar > 0.9 ? '#5dff9a' : h.bar > 0.6 ? '#ffd23f' : '#ff8a5a' }} /></div>}
           {h.up && !h.rot && !h.busy && <div className="ms-ud"><button onClick={() => { const q = g(); q.zy = Math.min(q.ty, q.zy + 1.8); q.view(5); }}>▲</button><button onClick={() => { const q = g(); q.zy = Math.max(1.5, q.zy - 1.8); q.view(5); }}>▼</button></div>}
           {h.dgm && !h.busy && h.mine && <div className="ms-act"><button onClick={() => { FX.ui(); g().bas(); }}>{h.dgm}</button></div>}
-          {h.dg && (h.dgh || (h.mine && !h.busy)) && <div className={'ms-dg' + (h.dgh ? ' yan' : '')} style={{ bottom: h.dgy }}>{h.dg.map((q) => <button key={q.k} className={(q.v ? 'v' : '') + (q.a ? ' a' : '')} disabled={q.d} onClick={() => { FX.ui(); g()?.dugme(q.k); }}>{q.t}</button>)}</div>}
+          {h.dg && (h.dgh || (h.mine && !h.busy)) && <div className={'ms-dg' + (h.dgh ? ' yan' : '')} style={{ bottom: h.dgy }}>{h.dg.map((q) => <button key={q.k} className={(q.v ? 'v' : '') + (q.a ? ' a' : '') + (q.o ? ' o' + q.o : '')} disabled={q.d} onClick={() => { FX.ui(); g()?.dugme(q.k); }}>{q.t}</button>)}</div>}
           {h.rot && !h.busy && h.mine && h.P[h.turn].kind !== 'bot' && <div className="ms-act"><button className="w" onClick={() => g().rotate()}>Çevir</button><button onClick={() => g().release()}>Bırak</button></div>}
         </>
       )}
