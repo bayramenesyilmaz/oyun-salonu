@@ -61,7 +61,7 @@ export default function App() {
   const quit = () => { if (over) window.__ads?.between?.(); stop(); setOver(null); setH(null); setScr('menu'); if (QS.get('oda')) history.replaceState(null, '', location.pathname); };
   const g = () => eng.current.match?.game, M = eng.current.match, sc = (i) => (M?.def.scoreText ? M.def.scoreText(M.S, i) : h.sc[i] + (M?.def.unit || ''));
   return (
-    <div className="ms">
+    <div className={'ms' + (h?.gizle && scr === 'play' ? ' gz' : '')}>
       <canvas ref={cv} className="ms-cv" />
       {scr === 'play' && <div className="ms-touch" onPointerDown={ptr('down')} onPointerMove={ptr('move')} onPointerUp={ptr('up')} onPointerCancel={ptr('up')} />}
       {scr === 'play' && busy && !h && <div className="ms-load">Hazırlanıyor…</div>}
