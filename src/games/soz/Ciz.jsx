@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { FX } from '../masa/sfx.js';
 import { useOyun, useSure, norm, karis, COL } from './net.js';
 import { CIZ } from './veri.js';
+import { Odul, useOdul } from '../../parti/Lig.jsx';
+import { useBanner } from '../../parti/ui.jsx';
 const RENK = ['#1b1523', '#e8283c', '#ff8a1f', '#ffd21f', '#1fa85a', '#2f8cff', '#8b4bd8', '#8a5230', '#ff8fc0', '#9aa0a8'], KAL = [6, 14, 34], PUAN = [10, 8, 6, 5, 4, 3, 3];
 const lev1 = (a, b) => { if (Math.abs(a.length - b.length) > 1 || a.length < 3) return false; let i = 0, j = 0, d = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; } else { if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } } } return d + (a.length - i) + (b.length - j) <= 1; };
 /* ---- çizim tahtası: 0-1000 koordinat, çizgiler küçük parçalar hâlinde yayınlanır ---- */
@@ -39,7 +41,7 @@ export function CizOnline({ net, P, meta, leave }) {
   useEffect(() => { if (S.got.length > gl.current) (S.got.at(-1) === me ? FX.good : FX.ui)(); gl.current = S.got.length; }, [S.got.length]); // eslint-disable-line
   useEffect(() => { if (S.ph === 'son') FX.win(); else if (S.ph === 'ciz') FX.turn(); setX(''); }, [S.key]); // eslint-disable-line
   if (import.meta.env.DEV) window.__z = { S, send, me };
-  if (S.ph === 'son') return <Sonuc S={S} P={P} host={host} yine={() => { window.__ads?.between?.(); send({ t: 'yine' }); }} leave={leave} />;
+  if (S.ph === 'son') return <Sonuc id="ciz" ben={me} S={S} P={P} host={host} yine={() => { window.__ads?.between?.(); send({ t: 'yine' }); }} leave={leave} />;
   return <div className="yk-play" style={{ '--t': '#2f8cff' }}><div className="cz-u"><button className="sz-x" onClick={() => leave()} aria-label="Çık">‹</button><div className="cz-w">{S.ph === 'ciz' ? (ben || bildi ? <b>{w}</b> : <b className="ip">{ipucu(w, left, SEC)}</b>) : S.ph === 'ara' ? <b>{w}</b> : <b>{ben ? 'Bir kelime seç' : `${P[S.dr].n} seçiyor`}</b>}<small>{ben ? 'Sen çiziyorsun' : `${P[S.dr].n} çiziyor`} · {S.t + 1}/{S.turns}</small></div><div className={'cz-s' + (left < 11 ? ' az' : '')}>{Math.ceil(left)}</div></div>
     <Tahta k={S.t} aktif={ben && S.ph === 'ciz'} api={api} onEv={(e) => net.sendEv(e)} />
     {S.ph === 'sec' && ben && <div className="cz-p">{S.ops.map((o, i) => <button key={o} className="yk-go" onClick={() => send({ t: 'pick', i })}>{CIZ[o]}</button>)}</div>}
@@ -48,7 +50,7 @@ export function CizOnline({ net, P, meta, leave }) {
       <form className="cz-f" onSubmit={(e) => { e.preventDefault(); if (x.trim()) send({ t: 'say', x: x.trim() }); setX(''); }}><input value={x} maxLength={24} disabled={S.ph !== 'ciz' || bildi} placeholder={bildi ? 'Bildin!' : 'Tahminin'} autoComplete="off" autoCorrect="off" enterKeyHint="send" onChange={(e) => setX(e.target.value)} /><button disabled={S.ph !== 'ciz' || bildi}>Gönder</button></form></>}
     {ben && <div className="cz-c me">{S.chat.slice(-3).map((c, i) => <p key={S.n + '-' + i} className={c[2]}><b style={{ color: COL[c[0]] }}>{P[c[0]].n}</b> {c[2] === 'ok' ? 'bildi!' : c[1]}</p>)}</div>}</div>;
 }
-export function Sonuc({ S, P, host, yine, leave, puan = 'puan' }) { const o = P.map((_, i) => i).filter((i) => !S.gone?.includes(i)).sort((a, b) => S.sc[b] - S.sc[a]), eş = o.length > 1 && S.sc[o[0]] === S.sc[o[1]]; return <div className="yk-play" style={{ '--t': '#2a1650' }}><div className="yk-mid"><small>Oyun bitti</small><h2>{eş ? 'Berabere!' : `${P[o[0]].n} kazandı!`}</h2><div className="sz-l">{o.map((i, k) => <div key={i} style={{ '--c': COL[i] }}><b>{k + 1}</b><span>{P[i].n}</span><em>{S.sc[i]} {puan}</em></div>)}</div>{host ? <button className="yk-go alt" onClick={yine}>Yeniden</button> : <p className="yk-wt">Rövanşı kurucu başlatır</p>}<button className="yk-pl" onClick={() => leave(null, true)}>Menü</button></div></div>; }
+export function Sonuc({ id, ben, S, P, host, yine, leave, puan = 'puan' }) { const o = P.map((_, i) => i).filter((i) => !S.gone?.includes(i)).sort((a, b) => S.sc[b] - S.sc[a]), eş = o.length > 1 && S.sc[o[0]] === S.sc[o[1]], od = useOdul(ben !== undefined, id, o[0] === ben && !eş); useBanner(1); useEffect(() => () => { window.__ads?.banner?.(false); }, []); return <div className="yk-play" style={{ '--t': '#2a1650' }}><div className="yk-mid"><small>Oyun bitti</small><h2>{eş ? 'Berabere!' : `${P[o[0]].n} kazandı!`}</h2><div className="sz-l">{o.map((i, k) => <div key={i} style={{ '--c': COL[i] }}><b>{k + 1}</b><span>{P[i].n}</span><em>{S.sc[i]} {puan}</em></div>)}</div><Odul o={od} />{host ? <button className="yk-go alt" onClick={yine}>Yeniden</button> : <p className="yk-wt">Rövanşı kurucu başlatır</p>}<button className="yk-pl" onClick={() => leave(null, true)}>Menü</button></div></div>; }
 // tek telefon: iki takım, bir kişi çizer, takımı bağırır
 export function CizYerel({ leave }) {
   const deck = useRef(karis(CIZ.length, 1 + Math.floor(Math.random() * 1e6))), [S, setS] = useState({ ph: 'hazir', key: 1, sec: 0, t: 0, di: 0, sc: [0, 0], gone: [] }), [gor, setGor] = useState(false), T = ['Kırmızılar', 'Maviler'], up = (o) => setS((s) => ({ ...s, ...o, key: s.key + 1 })), bit = (ok) => { ok ? FX.good() : FX.bad(); setS((s) => ({ ...s, ph: 'ara', ok, sec: 0, key: s.key + 1, sc: s.sc.map((v, i) => v + (ok && i === s.t % 2 ? 1 + (left > 40 ? 1 : 0) : 0)) })); };

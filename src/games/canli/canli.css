@@ -14,3 +14,5 @@
 @media(orientation:portrait){.cn-u>button:last-child:not(:first-child){position:absolute;right:0;top:56px}}
 
 .cn-g.pd button{width:96px;height:112px}.cn-g.pd .nt{width:76px;height:76px;align-self:flex-end;border-radius:50%;background:conic-gradient(#ffb02e calc(var(--w)*360deg),rgba(12,18,34,.62) 0)}@media(orientation:landscape) and (max-height:520px){.cn-g.pd button{width:92px;height:84px}.cn-g.pd .nt{width:68px;height:68px}}
+
+.cn-s span{pointer-events:auto}

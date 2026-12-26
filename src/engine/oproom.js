@@ -39,6 +39,7 @@ async function firebaseBackend() {
         watch: (p, cb) => m.onValue(ref(p), (s) => cb(s.val())),
         watchAdded: (p, cb) => m.onChildAdded(ref(p), (s) => cb(s.key, s.val())),
         onDisconnectRemove: (p) => m.onDisconnect(ref(p)).remove(),
+        top: async (p, by, n, ar) => (await m.get(m.query(ref(p), m.orderByChild(by), ...(ar ? [m.startAt(ar[0]), m.endAt(ar[1])] : []), m.limitToLast(n)))).val(),
       };
     })();
     fbPromise.catch(() => (fbPromise = null));
@@ -115,6 +116,7 @@ export class MemHub {
         return () => (s.active = false);
       },
       onDisconnectRemove: () => {},
+      top: async (p, by, n, ar) => Object.fromEntries(Object.entries(hub._get(p) || {}).filter(([, v]) => !ar || (v[by] >= ar[0] && v[by] <= ar[1])).sort((a, b) => (a[1][by] < b[1][by] ? 1 : -1)).slice(0, n)),
     };
   }
 }
@@ -208,6 +210,9 @@ class Room {
     } catch {}
   }
 }
+
+// sıralama gibi odasız işler için kısa süreli bağlantı
+export const baglan = async () => { const B = await withTimeout(firebaseBackend()); lineUp(B); return B; }, birak = (B) => lineDown(B);
 
 export async function createRoom(info, meta = {}, backend) {
   const B = backend || (await withTimeout(firebaseBackend()));

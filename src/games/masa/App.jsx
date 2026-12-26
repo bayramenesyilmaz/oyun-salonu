@@ -1,7 +1,10 @@
 // Arkadaşla oynanan masa oyunları: her oyun kendi adresinde ayrı oyundur, menü ve oda ekranı ortaktır.
 import '../../parti/cevir.js';
 import { useEffect, useRef, useState } from 'react';
-import Oda, { Kapak, useAd, Ik } from '../../parti/ui.jsx';
+import Oda, { Kapak, useAd, useBanner, Ik } from '../../parti/ui.jsx';
+import Laf from '../../parti/Laf.jsx';
+import { KisiKart } from '../../parti/Uygulama.jsx';
+import { titre } from '../../parti/ayar.js';
 import { OYUN } from '../../parti/liste.js';
 import Lig, { Odul } from '../../parti/Lig.jsx';
 import { LIG, donanim, odul } from '../../parti/lig.js';
@@ -37,13 +40,14 @@ export default function App() {
   const cv = useRef(null), eng = useRef({}), [scr, setScr] = useState(QS.get('oda') ? 'lobby' : 'menu'), [nick, sor] = useAd(), [ok, setOk] = useState({ k: G.tip?.[0].id, y: G.yer?.[0][0] }), [niyet, setNiyet] = useState(null), [od, setOd] = useState(null), [snd, setSnd] = useState(pref().snd !== false), [h, setH] = useState(null), [over, setOver] = useState(null), [msg, setMsg] = useState(''), [names, setNames] = useState(pref().names || ['', '', '', '']), [cnt, setCnt] = useState(2), [busy, setBusy] = useState(false), [call, setCall] = useState(null);
   useEffect(() => { try { localStorage.setItem('masa', JSON.stringify({ ...pref(), snd, names })); } catch { /* yok */ } setSound(snd); }, [nick, snd, names]);
   useEffect(() => { document.documentElement.style.setProperty('--a', KIM.c); document.documentElement.style.setProperty('--b', KIM.k); return () => stop(); /* eslint-disable-next-line */ }, []);
+  useBanner(!!over || scr === 'lig' || scr === 'levels'); const [kisi, setKisi] = useState(null);
   const me = nick.trim() || 'Oyuncu';
   const stop = () => { const e = eng.current; cancelAnimationFrame(e.raf); e.match?.dispose(); e.stage?.dispose(); eng.current = {}; };
   const play = async (players, room, meta, opt) => {
     stop(); setBusy(true); setOver(null); setH(null); setMsg(''); setScr('play'); unlock(); await new Promise((r) => setTimeout(r, 30));
     try {
       if (G.dort) { players = [...players]; for (let i = 1; players.length < 4; i++) players.push({ id: 'bot' + i, n: ['Neriman', 'Kâzım', 'Bedia'][i - 1], kind: 'bot', c: COLORS[players.length] }); } const def = (await G.load()).default; if (def.renk) players = players.map((p, i) => ({ ...p, c: def.renk[i] })); const old = cv.current, c = old.cloneNode(); old.replaceWith(c); cv.current = c; const stage = def.flat ? new Stage2(c) : new Stage(c); let lastTurn = -1;
-      const M = new Match({ stage, def, players, room, me: room?.uid, opt, seed: meta?.seed || Math.floor(Math.random() * 9999) + 1, onHud: (x) => { setH(x); }, onOver: (o) => { if (o.stars) setStars(saveStar(o.lv, o.stars)); if (LIG[id] && (room || opt?.lig)) { const w = o.rank[0] === (room ? M.P.findIndex((p) => p.id === room.uid) : 0) && !bera(M); setOd(odul(id, { n: opt?.lig?.n || 0, kazandi: w, online: !!room })); } else setOd(null); setTimeout(() => !M.dead && setOver(o), o.stars === undefined ? 1500 : 1000); } }); void lastTurn; const e = (eng.current = { stage, match: M });
+      const M = new Match({ stage, def, players, room, me: room?.uid, opt, seed: meta?.seed || Math.floor(Math.random() * 9999) + 1, onHud: (x) => { setH(x); }, onOver: (o) => { if (o.stars !== undefined) { const eski = stars[o.lv] > 0; if (o.stars) setStars(saveStar(o.lv, o.stars)); setOd(odul(id, { kazandi: o.stars > 0 && !eski, n: Math.min(11, o.lv) })); } else if (room || players.some((p) => p.kind === 'bot')) { const w = o.rank.slice(0, o.team ? 2 : 1).includes(room ? M.P.findIndex((p) => p.id === room.uid) : 0) && !bera(M); titre(w ? [40, 60, 90] : 60); setOd(odul(id, { n: opt?.lig?.n || 0, kazandi: w, online: !!room })); } else setOd(null); setTimeout(() => !M.dead && setOver(o), o.stars === undefined ? 1500 : 1000); } }); void lastTurn; const e = (eng.current = { stage, match: M });
       M.onClosed = () => { stop(); setScr('menu'); setMsg('Kurucu odadan ayrıldı.'); }; const beg = M.begin.bind(M); M.begin = () => { setOver(null); beg(); const s = M.S; if (!def.sessiz && !s.over && s.turn !== M.lt) { M.lt = s.turn; if (players.length > 1 && !opt?.lv) { setCall({ n: M.cur.n, c: M.cur.c, me: M.mine && !!room, k: s.n }); clearTimeout(M.ct); M.ct = setTimeout(() => setCall(null), 1300); } } };
       await M.start(); let t = performance.now(); const loop = (n) => { if (eng.current !== e) return; const dt = Math.min(0.05, (n - t) / 1000); t = n; if (!window.__hold) { M.update(dt); if (eng.current === e) stage.frame(dt); } e.raf = requestAnimationFrame(loop); }; e.raf = requestAnimationFrame(loop); if (import.meta.env.DEV) window.__m = M;
     } catch (x) { console.error(x); stop(); setScr('menu'); setMsg('Oyun açılamadı. Sayfayı yenileyip tekrar dene.'); }
@@ -69,7 +73,7 @@ export default function App() {
         <>
           <div className="ms-top">
             <button className="ms-x" onClick={quit} aria-label="Çık"><Ik n="geri" /></button>
-            <div className="ms-ps">{M?.opt?.lv ? <div className="ms-p on solo"><small>Bölüm</small><b>{M.opt.lv}</b></div> : h.P.map((p, i) => <div key={p.id} className={'ms-p' + (i === h.turn ? ' on' : '') + (h.gone.includes(p.id) ? ' gone' : '')} style={{ '--c': p.c }}><small>{p.n}</small>{h.hp ? <u><i style={{ width: h.hp[i] * 100 + '%' }} /></u> : null}<b>{sc(i)}</b></div>)}</div>
+            <div className="ms-ps">{M?.opt?.lv ? <div className="ms-p on solo"><small>Bölüm</small><b>{M.opt.lv}</b></div> : h.P.map((p, i) => <div key={p.id} role={M?.room ? 'button' : undefined} onClick={() => { const q = M?.room?.players?.[p.id]; if (q) setKisi({ ...q, id: p.id, ben: p.id === M.room.uid }); }} className={'ms-p' + (M?.room ? ' tk' : '') + (i === h.turn ? ' on' : '') + (h.gone.includes(p.id) ? ' gone' : '')} style={{ '--c': p.c }}><small>{p.n}</small>{h.hp ? <u><i style={{ width: h.hp[i] * 100 + '%' }} /></u> : null}<b>{sc(i)}</b></div>)}</div>
             {h.left > 0 && h.left <= 15 && <div className="ms-time">{h.left}</div>}
             {window.__cevir && <button className="ms-x" onClick={() => window.__cevir()} aria-label="Ekranı çevir"><svg viewBox="0 0 24 24"><path d="M4 9V5h4M4.5 5.5a9 9 0 0115 4M20 15v4h-4M19.5 18.5a9 9 0 01-15-4" /></svg></button>}
           </div>
@@ -105,7 +109,7 @@ export default function App() {
       )}
       {scr === 'lobby' && <Oda path={'/' + id} info={{ n: me }} maxPlayers={G.max || 4} hostMeta={{ game: id }} initialCode={QS.get('oda') || ''} buildStartMeta={() => ({ seed: 1 + Math.floor(Math.random() * 9999), ...(O ? { opt: O } : {}) })} onStart={online} onBack={() => setScr('menu')} />}
       {over && h && over.stars !== undefined && (
-        <div className="ms-over"><small>{over.txt}</small><h2>{over.stars ? 'Bölüm geçildi!' : 'Bu sefer olmadı'}</h2><Stars n={over.stars} big />
+        <div className="ms-over"><small>{over.txt}</small><h2>{over.stars ? 'Bölüm geçildi!' : 'Bu sefer olmadı'}</h2><Stars n={over.stars} big /><Odul key={'s' + over.lv + (od?.altin || 0)} o={od} />
           {over.stars > 0 && over.lv < G.solo && <button className="ms-go" onClick={() => again(1)}>Sonraki bölüm</button>}<button className={over.stars ? 'ms-go alt' : 'ms-go'} onClick={() => again(0)}>Tekrar oyna</button><button className="ms-plain" onClick={() => { quit(); setScr('levels'); }}>Bölümler</button></div>
       )}
       {over && h && over.stars === undefined && (
@@ -114,6 +118,7 @@ export default function App() {
           <Odul key={over.txt} o={od} />{M?.opt?.lig && over.rank[0] === 0 && !bera(M) && M.opt.lig.n < 11 && <button className="ms-go" onClick={() => { window.__ads?.between?.(); setOver(null); mac(M.opt.lig.n + 1); }}>Sıradaki rakip</button>}{M?.opt?.lig && LIG[id].guc.length > 0 && <button className="ms-go alt" onClick={() => { quit(); setScr('lig'); }}>Güçlen</button>}
           {!M?.room || M.room.isHost ? <button className={'ms-go' + (M?.opt?.lig && over.rank[0] === 0 && !bera(M) ? ' alt' : '')} onClick={() => { window.__ads?.between?.(); setOver(null); M.lt = -1; M.rematch(); }}>{M?.opt?.lig ? 'Tekrar oyna' : 'Rövanş'}</button> : <p>Rövanşı kurucu başlatır</p>}<button className="ms-plain" onClick={quit}>Menü</button></div>
       )}
+      {scr === 'play' && M?.room && h && !h.gizle && <Laf room={M.room} kose="sag" adlar={(u) => M.room.players[u]?.n || 'Rakip'} />}{kisi && <KisiKart p={kisi} onKapat={() => setKisi(null)} bil={() => {}} />}
       {sor}
     </div>
   );

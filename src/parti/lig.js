@@ -1,6 +1,7 @@
-// Macera: her oyunun kendi rakip sırası, kazandıkça açılan eşyaları ve altınla alınan güçleri. Yalnız bu telefonda saklanır.
+// Macera: her oyunun kendi rakip sırası, kazandıkça açılan eşyaları ve elmasla alınan güçleri. Yalnız bu telefonda saklanır.
+import { elmas, elmasEkle, mac } from './kasa.js';
 const oku = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } }, yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* yok */ } };
-export const altin = () => oku('kapis-altin', 0), altinEkle = (n) => yaz('kapis-altin', Math.max(0, altin() + n));
+export const altin = elmas, altinEkle = elmasEkle; // tek para birimi elmas: maceradaki güçler de elmasla alınır
 export const LIG = {
   okculuk: { ad: ['Çırak Selo', 'Kuzgun', 'Demirci', 'Sisli Ece', 'Kale Beyi', 'Avcı Naz', 'Çöl Rüzgârı', 'İkiz Yay', 'Buz Kraliçesi', 'Kara Şövalye', 'Fırtına', 'Son Okçu'], tur: 'Başlangıç silahın', yer: 2,
     esya: [{ k: 'guc', t: 'Sivri uç', a: 'Oklar daha çok can götürür', n: 0 }, { k: 'uclu', t: 'Üçlü ok', a: 'Her atışta fazladan ok', n: 1 }, { k: 'ates', t: 'Ateşli ok', a: 'Vurduğunu yakar', n: 2 }, { k: 'hiz', t: 'Çevik el', a: 'Daha sık atarsın', n: 3 }, { k: 'buz', t: 'Buz oku', a: 'Rakibi yavaşlatır', n: 4 }, { k: 'seker', t: 'Seken ok', a: 'Yerden ve taştan seker', n: 5 }, { k: 'kalkan', t: 'Kalkan', a: 'Arada bir oku karşılar', n: 6 }, { k: 'bomba', t: 'Barut oku', a: 'Her dört atışta bir patlar', n: 8 }, { k: 'dev', t: 'Dev ok', a: 'Kocaman, zor ıskalar', n: 10 }],
@@ -29,4 +30,4 @@ export const lig = (id) => { const L = LIG[id], v = oku('lig-' + id, null) || { 
 export const ligYaz = (id, v) => yaz('lig-' + id, v), FIYAT = (n) => 60 + n * 45, ENCOK = 8;
 export const donanim = (id) => { const v = lig(id), L = LIG[id]; return { sec: v.sec, guc: v.guc, acik: L.esya.filter((e) => e.n <= v.k).map((e) => e.k) }; };
 // maç bitti: ödülü yazar ve sonuç ekranında göstermek için döner
-export function odul(id, { n, kazandi, online }) { const L = LIG[id]; if (!L) return null; const o = { altin: online ? (kazandi ? 40 : 20) : kazandi ? 40 + n * 12 : 12, esya: null }; if (!online && kazandi) { const v = lig(id); if (n === v.k && v.k < L.ad.length) { v.k++; o.esya = L.esya.find((e) => e.n === v.k) || null; ligYaz(id, v); } else o.altin = Math.round(o.altin * 0.4); } altinEkle(o.altin); return o; }
+export function odul(id, { n = 0, kazandi, online }) { const L = LIG[id], o = { altin: online ? (kazandi ? 40 : 20) : kazandi ? (L ? 40 + n * 12 : 25) : 12, esya: null, kupa: 0 }; let eski = 0; if (L && !online && kazandi) { const v = lig(id); if (n === v.k && v.k < L.ad.length) { v.k++; o.esya = L.esya.find((e) => e.n === v.k) || null; ligYaz(id, v); } else { eski = 1; o.altin = Math.round(o.altin * 0.4); } } altinEkle(o.altin); o.kupa = mac(id, { online, kazandi, n, eski }); return o; }

@@ -1,0 +1,7 @@
+// Oyuncunun kendisi: ad, renk, avatar, çerçeve, hakkında yazısı, ülke. Bu telefonda saklanır.
+const rd = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch { return {}; } };
+export const ULKE = [['TR', 'Türkiye'], ['AZ', 'Azerbaycan'], ['DE', 'Almanya'], ['KK', 'Kuzey Kıbrıs'], ['NL', 'Hollanda'], ['FR', 'Fransa'], ['AT', 'Avusturya'], ['BE', 'Belçika'], ['CH', 'İsviçre'], ['GB', 'Birleşik Krallık'], ['US', 'ABD'], ['KZ', 'Kazakistan'], ['UZ', 'Özbekistan'], ['TM', 'Türkmenistan'], ['KG', 'Kırgızistan'], ['BG', 'Bulgaristan'], ['MK', 'Kuzey Makedonya'], ['XX', 'Başka bir yer']];
+export const ulkeAd = (k) => ULKE.find((u) => u[0] === k)?.[1] || '';
+export const kimim = () => { const k = rd('kapis'); return { ad: (k.ad || rd('masa').nick || '').trim().slice(0, 12), renk: k.renk || 0, av: k.av || '', cr: k.cr || '', bio: (k.bio || '').slice(0, 160), ulke: k.ulke || (/^tr/i.test(navigator.language || '') ? 'TR' : '') }; };
+export const kimlikYaz = (o) => { const y = { ...rd('kapis'), ...o }; try { localStorage.setItem('kapis', JSON.stringify(y)); if (o.ad) localStorage.setItem('masa', JSON.stringify({ ...rd('masa'), nick: o.ad })); } catch { /* yok */ } return kimim(); };
+export const engelli = (id) => (rd('engel')[id] ? 1 : 0), engelle = (id, v) => { const e = rd('engel'); if (v) e[id] = 1; else delete e[id]; try { localStorage.setItem('engel', JSON.stringify(e)); } catch { /* yok */ } };

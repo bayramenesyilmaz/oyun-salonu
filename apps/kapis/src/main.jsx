@@ -12,5 +12,5 @@ const o = OYUN.find((x) => location.pathname.replace(/\/+$/, '') === '/' + x.id)
 if (o) { ads.banner(false); oynandi(o.id); }
 // ekran telefonla birlikte döner (AndroidManifest: fullSensor); düğme ise elle çevirir
 window.__cevir = async () => { const y = innerWidth > innerHeight ? 'portrait' : 'landscape'; try { await ScreenOrientation.lock({ orientation: y }); } catch { /* yok */ } };
-Cap.addListener('backButton', () => { const b = document.querySelector('.ms-top .ms-x,.cn-x,.yk-top>button,.sz-x,.od-g,.ms-tp .yv'); if (b) b.click(); else if (o) location.href = '/'; else Cap.exitApp(); });
+Cap.addListener('backButton', () => { const b = document.querySelector('.ms-top .ms-x,.cn-x,.yk-top>button,.sz-x,.od-g,.ms-tp .yv'); const m = [...document.querySelectorAll('.ns,.tn-g')].pop(); if (m) m.click(); else if (b) b.click(); else if (location.hash) history.back(); else if (o) location.href = '/'; else Cap.exitApp(); });
 (o ? o.load() : import('../../../src/parti/Parti.jsx')).then((mod) => createRoot(document.getElementById("root")).render(<mod.default />));

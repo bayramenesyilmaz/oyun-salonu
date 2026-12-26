@@ -159,6 +159,90 @@
           }
         }
       }
+    },
+    "sira": {
+      "$h": {
+        "$g": {
+          ".read": "auth != null && $h.length < 8 && $g.length < 12",
+          ".indexOn": [
+            "k",
+            "uk"
+          ],
+          "$uid": {
+            ".write": "auth != null && $uid === auth.uid && $h.length < 8 && $g.length < 12",
+            ".validate": "newData.hasChildren(['n','k','uk'])",
+            "n": {
+              ".validate": "newData.isString() && newData.val().length <= 14"
+            },
+            "a": {
+              ".validate": "newData.isString() && newData.val().length <= 12"
+            },
+            "f": {
+              ".validate": "newData.isString() && newData.val().length <= 4"
+            },
+            "u": {
+              ".validate": "newData.isString() && newData.val().length <= 2"
+            },
+            "r": {
+              ".validate": "newData.isNumber()"
+            },
+            "l": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 1000"
+            },
+            "k": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && (($g === 'genel' && newData.val() <= 20000) || newData.val() <= 2800)"
+            },
+            "uk": {
+              ".validate": "newData.isString() && newData.val().length <= 8"
+            },
+            "$x": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "profil": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && $uid === auth.uid",
+        ".validate": "newData.hasChildren(['n'])",
+        "n": {
+          ".validate": "newData.isString() && newData.val().length <= 14"
+        },
+        "a": {
+          ".validate": "newData.isString() && newData.val().length <= 12"
+        },
+        "f": {
+          ".validate": "newData.isString() && newData.val().length <= 4"
+        },
+        "u": {
+          ".validate": "newData.isString() && newData.val().length <= 2"
+        },
+        "r": {
+          ".validate": "newData.isNumber()"
+        },
+        "l": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 1000"
+        },
+        "b": {
+          ".validate": "newData.isString() && newData.val().length <= 160"
+        },
+        "t": {
+          ".validate": "newData.isNumber()"
+        },
+        "$x": {
+          ".validate": false
+        }
+      }
+    },
+    "istek": {
+      "$uid": {
+        "$z": {
+          ".write": "auth != null && $uid === auth.uid && !data.exists()",
+          ".validate": "newData.hasChildren(['m']) && newData.child('m').isString() && newData.child('m').val().length <= 1200"
+        }
+      }
     }
   }
 }

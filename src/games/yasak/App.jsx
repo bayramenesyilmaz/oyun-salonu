@@ -2,7 +2,8 @@
 // Online: anlatanın telefonu durumu yazar (pos kaydı), en büyük n geçerlidir. Rakip kartı görür ve "yasak" diyebilir.
 import '../../parti/cevir.js';
 import { useEffect, useRef, useState } from 'react';
-import Oda, { Kapak, useAd } from '../../parti/ui.jsx';
+import Oda, { Kapak, useAd, useBanner } from '../../parti/ui.jsx';
+import { Odul, useOdul } from '../../parti/Lig.jsx';
 import { FX, unlock, setSound } from '../masa/sfx.js';
 import { deste, KART } from './kartlar.js';
 import './yasak.css';
@@ -34,7 +35,7 @@ export default function App() {
   // süre
   useEffect(() => { if (S?.ph !== 'oyun') return; const id = setInterval(() => { const l = Math.max(0, Math.ceil((G.end - performance.now()) / 1000)); setLeft((o) => { if (o !== l && l <= 5 && l > 0) FX.knock(0.8); return l; }); if (l <= 0 && mine && sr.current.ph === 'oyun') { FX.crash(); vib([120, 60, 200]); const s = cp(); s.ph = 'ozet'; push(s); } }, 100); setLeft(S.opt.sec); return () => clearInterval(id); /* eslint-disable-next-line */ }, [S?.ph, S?.t]);
   if (import.meta.env.DEV) window.__y = { S: () => sr.current, act, start, next, mine, rival };
-  const card = S && KART[G.deck[S.ci % KART.length]], u = S ? unitOf(S) : 0, tell = S && net ? G.P[tellerOf(S)].n : null, best = S ? Math.max(...S.sc) : 0;
+  const card = S && KART[G.deck[S.ci % KART.length]], u = S ? unitOf(S) : 0, tell = S && net ? G.P[tellerOf(S)].n : null, best = S ? Math.max(...S.sc) : 0, bi = net && S ? (S.sc.length === 1 ? 0 : S.sc.length === 2 ? G.P.findIndex((p) => p.id === G.room.uid) % 2 : G.P.findIndex((p) => p.id === G.room.uid)) : -1, od = useOdul(net && S?.ph === 'son', 'yasak', bi >= 0 && S.sc[bi] === best); useBanner(S?.ph === 'son');
   const Scores = () => <div className="yk-sc">{S.sc.map((v, i) => <div key={i} className={i === u && S.ph !== 'son' ? 'on' : ''} style={{ '--c': COL[i] }}><small>{unitName(i)}</small><b>{v}</b></div>)}</div>;
   return (
     <div className="yk" style={{ '--t': COL[u] }}>
@@ -49,7 +50,7 @@ export default function App() {
           {mine && (net && G.P.length === 3 ? <div className="yk-bt"><button className="n" onClick={() => act(-1)}>Yasak</button><button className="p" disabled={!S.pas} onClick={() => act(0)}>Pas {S.pas}</button>{G.P.map((p, i) => i !== S.t % 3 && <button key={p.id} className="y" onClick={() => act(1, 0, i)}>{p.n} bildi</button>)}</div> : <div className="yk-bt"><button className="n" onClick={() => act(-1)}>Yasak</button><button className="p" disabled={!S.pas} onClick={() => act(0)}>Pas {S.pas}</button><button className="y" onClick={() => act(1)}>Doğru</button></div>)}
           {rival && <div className="yk-bt"><button className="n w" onClick={buzz}>Yasak dedi!</button></div>}</>}
         {S.ph === 'ozet' && <div className="yk-mid oz"><small>Süre doldu</small><h2>{(() => { const t = S.log.reduce((a, x) => a + x[1], 0); return t > 0 ? `+${t} puan` : `${t} puan`; })()}</h2><ul>{S.log.map(([c, r], i) => <li key={i} className={'r' + r}>{KART[c][0]}<b>{r > 0 ? 'Doğru' : r < 0 ? 'Yasak' : 'Pas'}</b></li>)}</ul>{mine ? <button className="yk-go" onClick={next}>{S.t + 1 >= S.opt.turns ? 'Sonucu gör' : 'Sıradaki'}</button> : <p className="yk-wt">{tell} devam edecek</p>}</div>}
-        {S.ph === 'son' && <div className="yk-mid"><small>Oyun bitti</small><h2>{S.sc.length === 1 ? `${S.sc[0]} puan topladınız!` : S.sc.filter((x) => x === best).length > 1 ? 'Berabere!' : `${unitName(S.sc.indexOf(best))} kazandı!`}</h2>{!net || G.room.isHost ? <button className="yk-go" onClick={again}>Yeniden</button> : <p className="yk-wt">Rövanşı kurucu başlatır</p>}<button className="yk-pl" onClick={() => leave()}>Menü</button></div>}
+        {S.ph === 'son' && <div className="yk-mid"><small>Oyun bitti</small><h2>{S.sc.length === 1 ? `${S.sc[0]} puan topladınız!` : S.sc.filter((x) => x === best).length > 1 ? 'Berabere!' : `${unitName(S.sc.indexOf(best))} kazandı!`}</h2><Odul o={od} />{!net || G.room.isHost ? <button className="yk-go" onClick={again}>Yeniden</button> : <p className="yk-wt">Rövanşı kurucu başlatır</p>}<button className="yk-pl" onClick={() => leave()}>Menü</button></div>}
       </div>}
       {sor}
     </div>
