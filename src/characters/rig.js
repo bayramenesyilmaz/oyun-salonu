@@ -3,7 +3,7 @@
 // Savaşçı alanları: ch (karakter), st, mv (hamle), mvT, y (yerden yükseklik), x, dT (yatma süresi).
 import { CHARACTERS } from './roster.js';
 
-const INK = '#141018';
+let INK = '#141018', GOZ = null; // GOZ: gölge kipinde yüz yerine parlayan gözler
 const D = Math.PI / 180;
 export const WLEN = { sword: 72, hammer: 70, bow: 0, staff: 74, spear: 104 };
 const IDLE_W = { sword: -62, hammer: -82, bow: -4, staff: -78, spear: -22 };
@@ -368,6 +368,7 @@ function head(c, f, P, time) {
     disc(c, -3, -85, 7, col.hair, 2.5);
     disc(c, -3, -79, 2.4, col.accent, 1.8);
   }
+  if (GOZ) { if (GOZ === 'yok') return; const m0 = P.mood, kis = m0 === 'hurt' || m0 === 'ko' ? 0.28 : Math.sin(time * 1.7 + (f.slot || 0) * 2) > 0.985 ? 0.1 : 1; c.fillStyle = GOZ; for (const [x, w] of [[2.5, 4.2], [11.5, 3.6]]) { c.beginPath(); c.moveTo(x - w, -66 - 2.6 * kis); c.quadraticCurveTo(x, -62.6, x + w, -63.2); c.quadraticCurveTo(x, -63.2 + 3.4 * kis, x - w, -66 - 2.6 * kis); c.fill(); } return; }
   // yüz
   const m = P.mood;
   c.strokeStyle = INK;
@@ -463,6 +464,7 @@ function head(c, f, P, time) {
 
 // ——— ana çizim ———
 export function drawFighter(c, f, time, o = {}) {
+  INK = o.ink || '#141018'; GOZ = o.goz || null;
   const S = o.scale ?? 1.1;
   const face = o.face ?? f.face ?? 1;
   const col = f.ch.colors;
@@ -473,7 +475,7 @@ export function drawFighter(c, f, time, o = {}) {
   if (o.alpha != null) c.globalAlpha = o.alpha;
   c.scale(face * S, S);
 
-  if (P.glow > 0) {
+  if (P.glow > 0 && !o.sade) {
     const g = P.glow;
     c.fillStyle = col.accent;
     c.globalAlpha = (o.alpha ?? 1) * (0.18 + 0.16 * Math.sin(time * 24));

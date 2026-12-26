@@ -1,6 +1,6 @@
 // Ortak oyun kiti: blok (voxel) tarzı objeler. Ön yüz −Z, taban y=0, birim metre.
 import * as THREE from 'three';
-import { tiledBox } from '../games/operasyon/game/tex.js';
+import { tiledBox } from './blokdoku.js';
 export { tiledBox };
 
 const gcache = new Map(), mcache = new Map();

@@ -1,203 +1,32 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Race, CAR_COLORS } from './game/Race.js';
+import { useEffect, useRef, useState } from 'react';
+import { CAR_COLORS, Race } from './game/Race.js';
 import { TRACKS } from './game/track.js';
-import RoomLobby from '../../engine/RoomLobby.jsx';
-import { MemHub, createRoom, joinRoom } from '../../engine/oproom.js';
+import { GORUNUM } from './game/themes.js';
 import * as S from './game/sfx.js';
-import './yaris.css';
-
-const QS = new URLSearchParams(location.search);
-const TEST = QS.has('test');
-const IS_TOUCH = QS.has('touch') || (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches);
-const hex = (c) => '#' + c.toString(16).padStart(6, '0');
-const fmt = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
-const readPrefs = () => { try { return JSON.parse(localStorage.getItem('by-prefs') || '{}'); } catch { return {}; } };
-
+import Oda, { Ik, Kapak, useAd } from '../../parti/ui.jsx';
+import Cagri from '../../parti/Cagri.jsx';
+import Laf from '../../parti/Laf.jsx';
+import { gorun } from '../../parti/salon.js';
+import { Secici, Sonuc, kayit, odulVer, saat } from '../aksiyon/kabuk.jsx';
+import { FX, setSound, unlock } from '../masa/sfx.js';
+const K = kayit('bulut'), QS = new URLSearchParams(location.search), hx = (c) => '#' + c.toString(16).padStart(6, '0'), RENKLER = CAR_COLORS.map(hx), HOW = ['Araba kendiliğinden gaza basar. Ekranın solunu ya da sağını tutunca o yana döner.', 'Tepelerden ve renkli kapılı rampalardan uçarsın. Hızlı girersen uzağa düşersin.', 'Havadayken takla düğmesini tut, düz inersen nitro kazanırsın. Ters inersen kaza yaparsın.', 'Mor baloncuklardan roket, mayın ya da nitro çıkar.', 'Turları ilk bitiren kazanır.'];
+const Rk = () => <svg viewBox="0 0 24 24"><path d="M13.5 4.500c3-2 6-1.500 6-1.500s.500 3-1.500 6l-6.500 7-5-5zM8 12l-3.500.500L7 9.500h3M12 16l-.500 3.500 3-2.500v-3M5 19l2.500-2.500" /></svg>, Mn = () => <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="6" /><path d="M12 7V3.500M5 9L3 7M19 9l2-2M5.500 17.500L3.500 19.500M18.500 17.500l2 2" /></svg>, Al = () => <svg viewBox="0 0 24 24"><path d="M12 3c1 4 5 6 5 11a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3-1-6 1-10z" /></svg>;
 export default function App() {
-  const cv = useRef(null);
-  const game = useRef(null);
-  const prefs = readPrefs();
-  const [screen, setScreen] = useState(QS.get('oda') ? 'lobby' : 'menu');
-  const [color, setColor] = useState(Number.isInteger(prefs.color) ? prefs.color : 0);
-  const [sound, setSound] = useState(prefs.sound !== false);
-  const [track, setTrackId] = useState(TRACKS.some((t) => t.id === prefs.track) ? prefs.track : 'bulut');
-  const [nick, setNick] = useState(prefs.nick || '');
-  const [h, setH] = useState(null);
-  const [end, setEnd] = useState(null);
-  const [how, setHow] = useState(false);
-  const [msg, setMsg] = useState('');
-  const [online, setOnline] = useState(false);
-
-  useEffect(() => {
-    try { localStorage.setItem('by-prefs', JSON.stringify({ color, sound, track, nick })); } catch { /* yok say */ }
-    S.setSound(sound);
-  }, [color, sound, track, nick]);
-
-  useEffect(() => {
-    const g = new Race(cv.current, {
-      touch: IS_TOUCH,
-      onHud: (x) => setH(x),
-      onEnd: (r) => { setEnd({ ...r, order: g.standings() }); setScreen('end'); },
-      onNetClosed: () => { g.toMenu(); setOnline(false); setMsg('Kurucu odadan ayrıldı.'); setScreen('menu'); },
-    });
-    game.current = g;
-    g.setTrack(TRACKS.some((t) => t.id === prefs.track) ? prefs.track : 'bulut');
-    if (TEST) { window.__race = g; window.__BY = { Race, MemHub, createRoom, joinRoom }; }
-    return () => g.dispose();
-    // eslint-disable-next-line
-  }, []);
-
-  const pickTrack = (id) => { setTrackId(id); game.current?.setTrack(id); };
-  const begin = useCallback(() => {
-    setEnd(null);
-    setH(null);
-    setOnline(false);
-    game.current.setTrack(track);
-    game.current.start(CAR_COLORS[color]);
-    setScreen('play');
-  }, [color, track]);
-  const beginOnline = (room, host, meta) => {
-    const g = game.current;
-    setEnd(null); setH(null); setMsg(''); setOnline(true);
-    g.setTrack(meta.track || 'bulut');
-    const on = g.attachOnline(room, meta);
-    g.start(CAR_COLORS[color], on);
-    setScreen('play');
-  };
-
-  useEffect(() => {
-    if (QS.has('quick')) setTimeout(() => begin(), 300);
-  }, [begin]);
-
-  // klavye
-  useEffect(() => {
-    const st = { l: 0, r: 0 };
-    const upd = () => game.current?.setSteer(st.r - st.l);
-    const key = (down) => (e) => {
-      const g = game.current;
-      if (!g) return;
-      const k = e.key.toLowerCase();
-      if (k === 'arrowleft' || k === 'a') { st.l = down ? 1 : 0; upd(); }
-      else if (k === 'arrowright' || k === 'd') { st.r = down ? 1 : 0; upd(); }
-      else if (k === ' ' || k === 'arrowup' || k === 'w') { g.setNitro(down); e.preventDefault(); }
-      else if (k === 'arrowdown' || k === 's' || k === 'shift') g.setBrake(down);
-      else if ((k === 'f' || k === 'e') && down) g.fireItem();
-    };
-    const d = key(true), u = key(false);
-    addEventListener('keydown', d);
-    addEventListener('keyup', u);
-    return () => { removeEventListener('keydown', d); removeEventListener('keyup', u); };
-  }, []);
-
-  const hold = (fn) => ({
-    onPointerDown: (e) => { e.preventDefault(); e.currentTarget.setPointerCapture?.(e.pointerId); fn(true); },
-    onPointerUp: () => fn(false),
-    onPointerCancel: () => fn(false),
-    onPointerLeave: () => fn(false),
-    onContextMenu: (e) => e.preventDefault(),
-  });
-  const g = () => game.current;
-  const playing = screen === 'play';
-  const tdef = TRACKS.find((t) => t.id === track);
-  const myName = nick.trim() || 'Pilot';
-  const trackChips = (cur, on) => (
-    <div className="by-tracks">
-      {TRACKS.map((t) => <button key={t.id} className={cur === t.id ? 'on' : ''} onClick={() => on(t.id)}><b>{t.name}</b><small>{t.desc}</small></button>)}
-    </div>
-  );
-
-  return (
-    <div className={'by' + (IS_TOUCH ? ' touch' : '')}>
-      <canvas ref={cv} className="by-cv" />
-      {playing && h && (
-        <div className="by-hud">
-          <div className="by-top">
-            <div className="by-pill"><b>{h.rank}</b>/{h.total}<small>sıra</small></div>
-            {h.item && <div className="by-pill item"><small>EŞYA</small><b>{h.itemName}</b></div>}
-            <div className="by-pill"><b>{h.lap}</b>/{h.laps}<small>tur</small></div>
-          </div>
-          {(h.combo || h.air > 0) && <div className="by-combo">{h.combo || `HAVADA +${h.air}`}</div>}
-          {h.toast && <div className="by-toast">{h.toast}</div>}
-          {h.count > 0 && <div className="by-count" key={h.count}>{h.count}</div>}
-          {h.go && <div className="by-count go">BAŞLA!</div>}
-          <div className="by-speed"><b>{h.speed}</b><small>km/s</small></div>
-          <div className={'by-nitro' + (h.nitroOn ? ' on' : '')}><i style={{ width: h.nitro * 100 + '%' }} /><small>NİTRO</small></div>
-        </div>
-      )}
-      {playing && (
-        <>
-          <div className="by-zone left" {...hold((v) => g()?.setSteer(v ? -1 : 0))} />
-          <div className="by-zone right" {...hold((v) => g()?.setSteer(v ? 1 : 0))} />
-          <button className="by-btn nitro" {...hold((v) => g()?.setNitro(v))}>NİTRO</button>
-          <button className={'by-btn brake' + (h?.inAir ? ' flip' : '')} {...hold((v) => g()?.setBrake(v))}>{h?.inAir ? 'TAKLA' : 'FREN'}</button>
-          {h?.item && <button className="by-btn fire" onPointerDown={(e) => { e.preventDefault(); g()?.fireItem(); }}>{h.item === 'mine' ? 'BIRAK' : h.item === 'nitro' ? 'KULLAN' : 'ATEŞ'}</button>}
-          {!IS_TOUCH && <div className="by-keys">← → direksiyon · Boşluk nitro · S fren / havada takla · F eşya</div>}
-        </>
-      )}
-      {screen === 'menu' && (
-        <div className="by-menu">
-          <div className="by-logo"><small>BULUT ÜSTÜ</small><b>YARIŞ</b></div>
-          {msg && <p className="by-err">{msg}</p>}
-          {trackChips(track, pickTrack)}
-          <div className="by-colors">
-            {CAR_COLORS.map((c, i) => <button key={c} className={color === i ? 'on' : ''} style={{ background: hex(c) }} onClick={() => setColor(i)} aria-label={'Renk ' + (i + 1)} />)}
-          </div>
-          <button className="by-go" onClick={begin}>YARIŞA BAŞLA</button>
-          <div className="by-row">
-            <button onClick={() => { setMsg(''); setScreen('lobby'); }}>Arkadaşlarla online</button>
-            <button onClick={() => setHow(true)}>Nasıl oynanır</button>
-            <button onClick={() => setSound(!sound)}>Ses: {sound ? 'açık' : 'kapalı'}</button>
-            <a href="/">Ana sayfa</a>
-          </div>
-          <small className="by-fine">{tdef?.laps} tur · {tdef?.name} · botlara ya da arkadaşlarına karşı</small>
-        </div>
-      )}
-      {screen === 'lobby' && (
-        <RoomLobby
-          path="/bulutyaris"
-          title="ONLİNE YARIŞ · 4 KİŞİ"
-          info={{ n: myName, c: color }}
-          hostMeta={{ game: 'by', track }}
-          initialCode={QS.get('oda') || ''}
-          rowExtra={(p) => <span className="by-dot" style={{ background: hex(CAR_COLORS[(p.c || 0) % 6]) }} />}
-          hostPanel={(room) => (
-            <>
-              <label className="rl-fine">Adın <input className="rl-in small" maxLength={12} value={nick} placeholder="Pilot" onChange={(e) => setNick(e.target.value)} /></label>
-              {trackChips(track, (id) => { pickTrack(id); room.setMeta({ track: id }); })}
-              <div className="by-colors">{CAR_COLORS.map((c, i) => <button key={c} className={color === i ? 'on' : ''} style={{ background: hex(c) }} onClick={() => setColor(i)} />)}</div>
-            </>
-          )}
-          guestNote={(m) => <><label className="rl-fine">Adın <input className="rl-in small" maxLength={12} value={nick} placeholder="Pilot" onChange={(e) => setNick(e.target.value)} /></label><span className="by-colors">{CAR_COLORS.map((c, i) => <button key={c} className={color === i ? 'on' : ''} style={{ background: hex(c) }} onClick={() => setColor(i)} />)}</span>Pist: {TRACKS.find((t) => t.id === m?.track)?.name || '…'}.</>}
-          buildStartMeta={() => ({ track })}
-          onStart={beginOnline}
-          onBack={() => setScreen('menu')}
-          minPlayers={2}
-        />
-      )}
-      {how && (
-        <div className="by-modal" onClick={() => setHow(false)}>
-          <div className="by-card" onClick={(e) => e.stopPropagation()}>
-            <h3>Nasıl oynanır</h3>
-            <ul>
-              <li>Araba kendiliğinden gaza basar. Ekranın sol/sağ yarısına basılı tutarak yönlendir (bilgisayarda ok tuşları).</li>
-              <li>Yolun tepelerinden ve sarı-siyah rampalardan havalanırsın. Hızlı girersen daha uzağa uçarsın.</li>
-              <li>Havadayken TAKLA (fren) tuşunu basılı tutup bırak: düz inersen puan ve nitro kazanırsın, ters inersen kaza yaparsın.</li>
-              <li>Mor ? kutularından roket, mayın ya da nitro al. Roket önündeki arabayı kovalar.</li>
-              <li>Mavi oklu plaka hız verir. Turları ilk bitiren kazanır.</li>
-            </ul>
-            <button className="by-go small" onClick={() => setHow(false)}>Tamam</button>
-          </div>
-        </div>
-      )}
-      {screen === 'end' && end && (
-        <div className="by-menu end">
-          <div className="by-logo"><small>{end.rank === 1 ? 'KAZANDIN' : 'YARIŞ BİTTİ'}</small><b>{end.rank}. SIRA</b></div>
-          <div className="by-stats"><span>Süre <b>{fmt(end.time)}</b></span><span>Hava puanı <b>{end.score}</b></span></div>
-          <ol className="by-order">{end.order.map((o, i) => <li key={i} className={o.me ? 'me' : ''}><b>{i + 1}</b>{o.name}{o.fin ? <small>{fmt(o.fin)}</small> : <small>yolda</small>}</li>)}</ol>
-          {!online && <button className="by-go" onClick={begin}>TEKRAR YARIŞ</button>}
-          <div className="by-row"><button onClick={() => { game.current.toMenu(); setOnline(false); setScreen('menu'); }}>Menü</button><a href="/">Ana sayfa</a></div>
-        </div>
-      )}
-    </div>
-  );
+  const cv = useRef(null), g = useRef(null), [ad, sor] = useAd(), adR = useRef(ad), v0 = K.oku(), [scr, setScr] = useState(QS.get('oda') || QS.get('hizli') || QS.get('cagir') ? 'oda' : 'menu'), [renk, setRenk] = useState(v0.renk || 0), [snd, setSnd] = useState(v0.snd !== 0), [pist, setPist] = useState(TRACKS.some((t) => t.id === v0.pist) ? v0.pist : 'bulut'), [h, setH] = useState(null), [son, setSon] = useState(null), [od, setOd] = useState(null), [msg, setMsg] = useState(''), [oda, setOda] = useState(null), [bek, setBek] = useState(0); adR.current = ad;
+  useEffect(() => { K.yaz({ renk, pist, snd: snd ? 1 : 0 }); setSound(snd); S.setSound(snd); }, [renk, pist, snd]);
+  const bitti = useRef(); bitti.current = (r) => { const q = g.current; setOd(odulVer('bulutyaris', { sira: r.rank, n: 5, online: !!q.net })); setSon({ ...r, L: q.standings() }); };
+  useEffect(() => { const q = (g.current = new Race(cv.current, { touch: matchMedia('(pointer:coarse)').matches, ad: () => adR.current, onHud: setH, onEnd: (r) => bitti.current(r), onNetClosed: () => { q.toMenu(); setOda(null); setMsg('Kurucu odadan ayrıldı.'); setSon(null); setScr('menu'); } })); q.setTrack(pist); if (import.meta.env.DEV) window.__race = q; const st = { l: 0, r: 0 }, f = (d) => (e) => { const k = e.key.toLowerCase(); if (k === 'arrowleft' || k === 'a') { st.l = d; q.setSteer(st.r - st.l); } else if (k === 'arrowright' || k === 'd') { st.r = d; q.setSteer(st.r - st.l); } else if (k === ' ' || k === 'arrowup' || k === 'w') { q.setNitro(!!d); e.preventDefault(); } else if (k === 'arrowdown' || k === 's') q.setBrake(!!d); else if ((k === 'f' || k === 'e') && d) q.fireItem(); }, a = f(1), z = f(0); addEventListener('keydown', a); addEventListener('keyup', z); return () => { removeEventListener('keydown', a); removeEventListener('keyup', z); q.dispose(); }; /* eslint-disable-next-line */ }, []);
+  const sec = (id) => { setPist(id); g.current.setTrack(id); }, oyna = () => { unlock(); S.unlock(); setSon(null); setOd(null); setH(null); g.current.setTrack(pist); g.current.start(CAR_COLORS[renk]); setScr('oyun'); };
+  const online = (room, host, meta) => { const q = g.current; setBek(0); gorun({ g: 'bulutyaris' }); setSon(null); setOd(null); setH(null); setMsg(''); setOda(room); q.leaveOnline(); q.setTrack(meta.pist || 'bulut'); q.start(CAR_COLORS[renk], q.attachOnline(room, meta)); setScr('oyun'); };
+  const cik = () => { if (son) window.__ads?.between?.(); g.current.toMenu(); setOda(null); setSon(null); if (bek) { setBek(0); setScr('oda'); return; } setScr(oda ? 'menu' : 'sec'); if (QS.get('oda')) history.replaceState(null, '', location.pathname); };
+  const tut = (f) => ({ onPointerDown: (e) => { e.preventDefault(); unlock(); e.currentTarget.setPointerCapture?.(e.pointerId); e.currentTarget.classList.add('b'); f(true); }, onPointerUp: (e) => { e.currentTarget.classList.remove('b'); f(false); }, onPointerCancel: (e) => { e.currentTarget.classList.remove('b'); f(false); }, onContextMenu: (e) => e.preventDefault() }), q = () => g.current, oy = scr === 'oyun', m = h && !son ? (h.combo || h.toast || (h.go ? 'Başla!' : '')) : '';
+  return <div className="ak"><canvas ref={cv} className="ak-cv" />{oy && !son && <><div className="by-z" {...tut((v) => q()?.setSteer(v ? -1 : 0))} /><div className="by-z sag" {...tut((v) => q()?.setSteer(v ? 1 : 0))} /></>}
+    {oy && h && !son && <><div className="ak-u"><button className="yv" onClick={cik} aria-label="Çık"><Ik n="geri" /></button><span className="ak-p">{h.rank}.<small>/ {h.total}</small></span><i className="bs0" /><span className="ak-p">{h.lap}<small>/ {h.laps} tur</small></span></div>
+      {h.count > 0 && <div className="ak-m s" key={h.count}>{h.count}</div>}{m && !(h.count > 0) && <div className="ak-m" key={m}>{m}</div>}<span className="ak-p by-hz">{h.speed}<small>km/sa</small></span>
+      <button className={'ak-b by-fr' + (h.inAir ? ' v' : '')} {...tut((v) => q()?.setBrake(v))}>{h.inAir ? 'Takla' : 'Fren'}</button><button className="ak-b dl by-ni" style={{ '--w': h.nitro }} {...tut((v) => q()?.setNitro(v))} aria-label="Nitro"><Al /></button>{h.item && <button className="ak-b by-es" onPointerDown={(e) => { e.preventDefault(); q()?.fireItem(); }} aria-label={h.itemName}>{h.item === 'rocket' ? <Rk /> : h.item === 'mine' ? <Mn /> : <Al />}</button>}</>}
+    {scr === 'menu' && <Kapak id="bulutyaris" s="Rampadan uç, havada takla at, roketi yolla." msg={msg} how={HOW} snd={snd} setSnd={setSnd}><button className="bt kp-on" onClick={() => { FX.ui(); unlock(); setMsg(''); setScr('oda'); }}>Arkadaşlarınla online</button><button className="bt i2 kp-bt" onClick={() => { FX.ui(); unlock(); setScr('sec'); }}>Botlara karşı</button></Kapak>}
+    {scr === 'sec' && <Secici b="Pist seç" L={TRACKS.map((t) => ({ id: t.id, t: t.name, a: `${t.desc}, ${t.laps} tur`, bg: GORUNUM[t.id] }))} v={pist} on={sec} renkler={RENKLER} renk={renk} renkOn={setRenk} basla={oyna} geri={() => setScr('menu')} bt="Yarışa başla" />}
+    {(scr === 'oda' || bek > 0) && <Oda secenek={[{ k: 'p', b: 'Pist', L: TRACKS.map((t) => [t.id, t.name]) }]} v={{ p: pist }} setV={(v) => sec(v.p)} etiket={(v) => TRACKS.find((t) => t.id === v.p)?.name} gizli={bek > 0 && oy} beklerken={() => { setBek(1); oyna(); }} path="/bulutyaris" info={{ n: ad || 'Oyuncu', c: renk }} maxPlayers={4} hostMeta={{ game: 'bulutyaris' }} initialCode={QS.get('oda') || ''} buildStartMeta={(_, _o, v) => ({ pist: v?.p || 'bulut' })} onStart={online} onBack={() => setScr('menu')} />}
+    {oy && son && <Sonuc ust={TRACKS.find((t) => t.id === g.current.trackId)?.name} b={son.rank === 1 ? 'Kazandın!' : `${son.rank}. oldun`} od={od} L={son.L.map((r) => ({ ad: r.name, renk: r.renk, ben: r.me, sag: r.fin ? saat(r.fin) : 'yolda' }))}>{!oda && <button className="bt v" onClick={() => { window.__ads?.between?.(); oyna(); }}>Tekrar yarış</button>}<button className="bt i2" onClick={cik}>{oda ? 'Menü' : 'Pistler'}</button></Sonuc>}
+    {oy && oda && <Laf room={oda} adlar={(u) => oda.players[u]?.n || 'Rakip'} />}<Cagri mesgul={!!oda} />{sor}</div>;
 }

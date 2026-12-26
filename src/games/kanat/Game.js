@@ -1,165 +1,86 @@
-// Kanat Yarışı: 3B süzülme yarışı. Adalar arasında halkalardan geç, dalışla hızlan.
-import * as THREE from 'three';
-import * as S from '../bulutyaris/game/sfx.js';
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const TAU = Math.PI * 2;
-export const COLS = [0xe5483a, 0x3a8fe5, 0xf2b630, 0x4cbf5a];
-export const N_RINGS = 22;
-const NAMES = ['Karga', 'Şahin', 'Turna', 'Albatros'];
-const mulberry = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-
+// Kanat Yarışı: ince kanatlarla süzül, halkalardan geç, ışık topla, rüzgârını sakla ve doğru yerde bırak.
+import { THREE, Cizici, Iz, TAU, Toz, benek, bir, boya, bulutlar, clamp, deniz, gok, gur, isilti, kaya, lerp, mulberry, palmiye, temizle, yer } from '../aksiyon/dunya.js';
+import { FX } from '../masa/sfx.js';
+export const RENK = ['#ff5a2b', '#2f8cff', '#ffb81f', '#1fb57a', '#a45bff', '#ff5fa2'], AD = ['Karga', 'Şahin', 'Turna', 'Albatros', 'Leylek'];
+export const TEMA = [
+  { t: 'Sabah adaları', a: 'Palmiyeler ve ilk ışık', bg: 'linear-gradient(#2f7be0,#8fd3ff 52%,#ffe7c2 60%,#1f9fc4 62%,#0f6fa8)', gok: { ust: '#2467d8', orta: '#7fc8ff', ufuk: '#ffe9c6', gunes: [0.35, 0.3, -0.85] }, su: ['#0c6aa8', '#23b4cf'], sis: '#d3ecf8', isik: ['#ffffff', '#7fb7d6', 1.7, '#fff0cf', 2.1], ada: ['#8b8f8a', '#57b65b', '#f2dcaa'], bul: ['#ffffff', '#b8d8f4'], h: [30, 120], ha: '#ffffff' },
+  { t: 'Kızıl akşam', a: 'Güneş denize batıyor', bg: 'linear-gradient(#2c2470,#c4507f 40%,#ffb06a 60%,#7a3f86 62%,#3a2468)', gok: { ust: '#231d63', orta: '#c24f86', ufuk: '#ffb877', gunes: [0.2, 0.1, -0.95], gr: '#ffdf9e', gb: 0.12 }, su: ['#3a2468', '#a24f86'], sis: '#f0a07f', isik: ['#ffd9c4', '#5b3f86', 1.5, '#ffb27a', 2.3], ada: ['#6b4a68', '#7a6fae', '#d99a86'], bul: ['#ffd9c2', '#b45f97'], h: [30, 130], ha: '#ffe6c2' },
+  { t: 'Kanyon', a: 'Kaya kemerlerin altından', bg: 'linear-gradient(#2f8fd8,#ffe0b0 46%,#e58a4c 60%,#a8492c)', gok: { ust: '#2a86d4', orta: '#9fd6ee', ufuk: '#ffe6bd', gunes: [-0.5, 0.5, -0.6] }, su: ['#c9713e', '#e9a566'], cok: 1, sis: '#f6cfa0', isik: ['#fff3e0', '#c9713e', 1.6, '#fff0cf', 2.0], ada: ['#c25a33', '#e08a4e', '#f0b377'], bul: ['#ffffff', '#f2d3b4'], h: [36, 104], ha: '#ffffff' },
+  { t: 'Fener gecesi', a: 'Gökte yüzlerce kandil', bg: 'radial-gradient(circle at 70% 22%,#fff3c4 0 6%,transparent 7%),linear-gradient(#0b1140,#27337f 55%,#101a4a 62%,#0a1030)', gok: { ust: '#070b2c', orta: '#1f2a72', ufuk: '#5a4f9e', gunes: [0.45, 0.42, -0.8], gr: '#e9edff', gb: 0.1, yildiz: 1 }, su: ['#0b1238', '#27418f'], sis: '#33377d', isik: ['#9fb0ff', '#20285e', 1.5, '#cfd8ff', 1.4], ada: ['#2c3368', '#3f5a8c', '#5a5f92'], bul: ['#6f78c4', '#2c346f'], h: [34, 130], ha: '#ffd98a', gece: 1 },
+  { t: 'Bulut ülkesi', a: 'Havada asılı bahçeler', bg: 'linear-gradient(#3b63e0,#a9b8ff 45%,#ffd9ec 60%,#ffffff 70%,#dfe6ff)', gok: { ust: '#3559dc', orta: '#9fb2ff', ufuk: '#ffdff0', gunes: [0.3, 0.4, -0.8], gr: '#fff2f8' }, sis: '#f3e4fb', isik: ['#ffffff', '#c3b4f0', 1.8, '#fff3e6', 1.9], ada: ['#a58ccf', '#7fd08f', '#d9c4ee'], bul: ['#ffffff', '#d6cdf6'], h: [70, 170], ha: '#fff3b8', ucan: 1 },
+];
+export const BOLUM = Array.from({ length: 15 }, (_, i) => ({ no: i + 1, tema: Math.floor(i / 3), tohum: 101 + i * 37, halka: 11 + Math.floor(i * 0.65) + (i % 3), usta: 0.44 + i * 0.033, kivrim: 0.75 + (i % 3) * 0.22 + i * 0.02, aralik: 150 - i * 1.5 }));
+const V = () => new THREE.Vector3();
 export class Glide {
-  constructor(cv, cb = {}) {
-    this.cv = cv; this.cb = cb; this.touch = !!cb.touch;
-    this.r = new THREE.WebGLRenderer({ canvas: cv, antialias: !this.touch, powerPreference: 'high-performance' });
-    this.scene = new THREE.Scene(); this.scene.background = new THREE.Color(0x8fd0ff); this.scene.fog = new THREE.Fog(0x9fd8ff, 120, 900);
-    this.cam = new THREE.PerspectiveCamera(70, 1, 0.5, 1400);
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x5a8fb0, 1.6));
-    const sun = new THREE.DirectionalLight(0xfff2d0, 1.6); sun.position.set(100, 200, 60); this.scene.add(sun);
-    this.input = { x: 0, y: 0 }; this.state = 'idle'; this.acc = 0; this.last = performance.now(); this.running = true; this.t = 0;
-    this.resize(); this._rs = () => this.resize(); addEventListener('resize', this._rs);
-    this.loop = this.loop.bind(this); requestAnimationFrame(this.loop);
-  }
-  resize() { const w = innerWidth, h = innerHeight; this.r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
-  destroy() { this.running = false; removeEventListener('resize', this._rs); this.r.dispose(); }
-  build(seed) {
-    if (this.root) this.scene.remove(this.root); this.root = new THREE.Group(); this.scene.add(this.root); const R = mulberry(seed), root = this.root;
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.MeshLambertMaterial({ color: 0x2d8fd0 })); sea.rotation.x = -Math.PI / 2; root.add(sea);
-    // halka yolu
-    this.rings = []; let p = new THREE.Vector3(0, 120, 0), yaw = 0;
-    for (let i = 0; i < N_RINGS; i++) {
-      yaw += (R() - 0.5) * 1.1; const step = 150 + R() * 70; p = p.clone().add(new THREE.Vector3(Math.sin(yaw) * step, (R() - 0.5) * 50, -Math.cos(yaw) * step));
-      p.y = clamp(p.y, 55, 200); this.rings.push({ p: p.clone(), yaw, r: 11, big: i % 5 === 4 });
+  constructor(cv, cb = {}) { this.cb = cb; this.z = new Cizici(cv); this.scene = this.z.sahne; this.cam = this.z.kam; this.z.onBoy = (w, h) => { this.dik = h > w; }; this.z.boy(); this.input = { x: 0, y: 0 }; this.state = 'idle'; this.acc = 0; this.last = performance.now(); this.running = true; this.t = 0; this.gt = 0; this.loop = this.loop.bind(this); requestAnimationFrame(this.loop); }
+  destroy() { this.running = false; temizle(this.root); this.z.kapat(); }
+  build(B) {
+    if (this.root) { this.scene.remove(this.root); temizle(this.root); } const root = (this.root = new THREE.Group()), R = mulberry(B.tohum), T = (this.T = TEMA[B.tema]); this.B = B; this.scene.add(root); this.scene.fog = new THREE.Fog(T.sis, 160, 980); root.add((this.gk = gok(T.gok))); { const [a, b, c, d, e] = T.isik, h = new THREE.HemisphereLight(a, b, c), s = new THREE.DirectionalLight(d, e); s.position.set(...T.gok.gunes).multiplyScalar(200); root.add(h, s, s.target); }
+    if (T.su) { this.den = deniz({ derin: T.su[0], sig: T.su[1], ufuk: T.sis, gunes: T.gok.gunes, gr: T.gok.gr || '#fff4cf', parlak: T.cok ? 0 : 1 }); root.add(this.den); } else { this.den = null; const f = new THREE.Mesh(new THREE.PlaneGeometry(5200, 5200), new THREE.MeshBasicMaterial({ color: '#efe6fb' })); f.rotation.x = -Math.PI / 2; f.position.y = -14; root.add(f); }
+    // yol
+    this.rings = []; let p = new THREE.Vector3(0, (T.h[0] + T.h[1]) / 2, 0), yaw = 0, dy = 0; const N = (this.N = B.halka); for (let i = 0; i < N; i++) { dy = clamp(dy + (R() - 0.5) * B.kivrim * 1.5, -0.62, 0.62); if (R() < 0.3) dy *= -0.6; yaw += dy; const s = B.aralik * (0.86 + R() * 0.3); p = p.clone().add(new THREE.Vector3(Math.sin(yaw) * s, (R() - 0.5) * 58, -Math.cos(yaw) * s)); p.y = clamp(p.y, T.h[0], T.h[1]); this.rings.push({ p: p.clone(), yaw, r: 11.5, big: i % 4 === 3 }); } this.rings.forEach((r, i) => { const a = this.rings[i - 1]?.p || V().set(0, p.y, 0), b = this.rings[i + 1]?.p; if (b) r.yaw = Math.atan2(b.x - a.x, -(b.z - a.z)); if (r.big) r.r = 15; });
+    const tor = new THREE.TorusGeometry(1, 0.075, 10, 40), dis = new THREE.CircleGeometry(0.98, 32); this.rings.forEach((r) => { const g = new THREE.Group(), c = r.big ? '#ffd23f' : T.ha; r.m1 = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.5 }); r.m2 = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }); g.add(new THREE.Mesh(tor, r.m1), new THREE.Mesh(dis, r.m2)); r.k = new THREE.Mesh(tor, r.m1); r.k.scale.setScalar(0.8); g.add(r.k); g.scale.setScalar(r.r); g.position.copy(r.p); g.rotation.y = -r.yaw; root.add(g); r.mesh = g; });
+    // engeller ve süs
+    this.eng = []; const G = [], agac = [], yakin = (x, z, d, y0, y1) => this.rings.some((r, i) => { const a = this.rings[i - 1]?.p || V().set(0, 90, 0), t = clamp(((x - a.x) * (r.p.x - a.x) + (z - a.z) * (r.p.z - a.z)) / ((r.p.x - a.x) ** 2 + (r.p.z - a.z) ** 2 || 1), 0, 1), qx = lerp(a.x, r.p.x, t), qz = lerp(a.z, r.p.z, t), qy = lerp(a.y, r.p.y, t); return Math.hypot(qx - x, qz - z) < d && qy < y1 && qy > y0; });
+    for (let i = 0; i < 130 && G.length < 58; i++) {
+      const b = this.rings[Math.floor(R() * N)].p, a = R() * TAU, d = 26 + R() * R() * 330, x = b.x + Math.cos(a) * d, z = b.z + Math.sin(a) * d;
+      if (T.ucan) { const rx = 14 + R() * 26, y = 30 + R() * 150; if (yakin(x, z, rx + 15, y - 44, y + 34) || this.eng.some((e) => Math.hypot(e.x - x, e.z - z) < e.r + rx)) continue; G.push(yer(kaya(rx, rx * 1.05, T.ada, R, { asili: 1 }), x, y, z)); this.eng.push({ x, y: y - rx * 0.22, z, r: rx * 0.95, h: rx * 0.72 }); for (let k = 0; k < 4; k++) { const q = R() * TAU, w = R() * rx * 0.55; agac.push([x + Math.cos(q) * w, y + rx * 0.24, z + Math.sin(q) * w, 2.4 + R() * 3]); } if (R() < 0.5) { const w = new THREE.PlaneGeometry(rx * 0.3, 90, 1, 6); G.sel ||= []; G.sel.push(yer(w, x + rx * 0.7, y - 44, z, { ry: R() * 3 })); } }
+      else if (T.cok) { const rx = 15 + R() * 26, h = 44 + R() * 90; if (yakin(x, z, rx + 15, -9, h + 12) || this.eng.some((e) => Math.hypot(e.x - x, e.z - z) < (e.r + rx) * 0.8)) continue; G.push(yer(kaya(rx * 1.35, h, T.ada, R, { bant: 1 }), x, -2, z)); this.eng.push({ x, z, sil: 1, r: rx * 1.02, h: h * 0.96 }); }
+      else { const rx = 18 + R() * 32, h = 14 + R() * R() * 95; if (yakin(x, z, rx * 0.75 + 15, -9, h + 14) || this.eng.some((e) => Math.hypot(e.x - x, e.z - z) < (e.r + rx) * 0.8)) continue; G.push(yer(kaya(rx, h, T.ada, R), x, -1.5, z)); this.eng.push({ x, y: -1.5, z, r: rx * 0.97, h: h * 0.96 }); for (let k = 0; k < 7; k++) { const q = R() * TAU, w = Math.sqrt(R()) * 0.8, yy = Math.sqrt(1 - w * w) * h * 0.93 - 2; if (w < 0.25 && h > 40) continue; agac.push([x + Math.cos(q) * w * rx, yy, z + Math.sin(q) * w * rx, 2.3 + R() * 2.6]); } if (G.length % 9 === 4 && h > 20) { const y = h * 0.94; G.push(yer(boya(new THREE.CylinderGeometry(1.5, 2.3, 16, 12), '#fff7ec'), x, y + 6, z), yer(boya(new THREE.CylinderGeometry(1.75, 1.85, 3.2, 12), '#ff5a2b'), x, y + 7, z), yer(boya(new THREE.CylinderGeometry(1.3, 1.3, 2.4, 10), '#ffe08a'), x, y + 15, z), yer(boya(new THREE.ConeGeometry(2.1, 2.4, 12), '#ff5a2b'), x, y + 17.4, z)); const l = isilti('#ffd98a', T.gece ? 30 : 9, T.gece ? 0.9 : 0.5); l.position.set(x, y + 15, z); root.add(l); } }
     }
-    const rg = new THREE.TorusGeometry(1, 0.09, 8, 28);
-    this.rings.forEach((r, i) => { const m = new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ color: r.big ? 0xffd84a : 0xffffff })); m.scale.setScalar(r.r * (r.big ? 1.35 : 1)); if (r.big) r.r *= 1.35; m.position.copy(r.p); m.rotation.y = -r.yaw; root.add(m); r.mesh = m; });
-    // adalar
-    this.isl = [];
-    const palm = new THREE.MeshLambertMaterial({ color: 0x4cae55 }), sand = new THREE.MeshLambertMaterial({ color: 0xe8d29a }), rock = new THREE.MeshLambertMaterial({ color: 0x8a8f99 });
-    for (let i = 0; i < 70; i++) {
-      const base = this.rings[(R() * N_RINGS) | 0].p, a = R() * TAU, dist = 50 + R() * 260, x = base.x + Math.cos(a) * dist, z = base.z + Math.sin(a) * dist, h = 20 + R() * 70, rad = 20 + R() * 30;
-      // halka yoluna çok yakınsa atla
-      if (this.rings.some((r) => Math.hypot(r.p.x - x, r.p.z - z) < rad + 30 && r.p.y < h + 25)) continue;
-      const m = new THREE.Mesh(new THREE.ConeGeometry(rad, h, 9), rock); m.position.set(x, h / 2, z); root.add(m);
-      const top = new THREE.Mesh(new THREE.CylinderGeometry(rad * 0.45, rad * 0.55, 3, 9), palm); top.position.set(x, h - 0.3, z); root.add(top);
-      this.isl.push({ x, z, h, rad });
-    }
-    const beach = new THREE.Mesh(new THREE.RingGeometry(0, 1, 2), sand); void beach;
-    // bulutlar
-    const cm = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
-    for (let i = 0; i < 40; i++) { const c = new THREE.Mesh(new THREE.SphereGeometry(18 + R() * 20, 8, 6), cm); const b = this.rings[(R() * N_RINGS) | 0].p; c.position.set(b.x + (R() - 0.5) * 900, 230 + R() * 120, b.z + (R() - 0.5) * 900); c.scale.y = 0.45; root.add(c); }
-    // bitiş
-    const lr = this.rings[N_RINGS - 1]; const fin = new THREE.Mesh(new THREE.TorusGeometry(lr.r + 6, 1.2, 8, 30), new THREE.MeshBasicMaterial({ color: 0xff5ab0 })); fin.position.copy(lr.p); fin.rotation.y = -lr.yaw; root.add(fin);
+    // kaya kemerler: halkayı saran geçitler
+    this.rings.forEach((r, i) => { if (T.ucan || (T.cok ? i % 3 !== 1 : i % 5 !== 2)) return; const Ra = r.r + 13, g = new THREE.TorusGeometry(Ra, 5.6, 10, 26, Math.PI), P = g.attributes.position; for (let k = 0; k < P.count; k++) { const n = 1 + gur(P.getX(k) * 0.11, P.getY(k) * 0.13, P.getZ(k) * 0.2 + i) * 0.16; P.setXYZ(k, P.getX(k) * n, P.getY(k) * n, P.getZ(k) * (n + 0.25)); } const L = [boya(g, T.ada[0])]; for (const s of [-1, 1]) { const h = r.p.y + 6, c = new THREE.CylinderGeometry(5.4, 9.5, h, 11, 6), Q = c.attributes.position; for (let k = 0; k < Q.count; k++) { const n = 1 + gur(Q.getX(k) * 0.3 + s, Q.getY(k) * 0.09, Q.getZ(k) * 0.3 + i) * 0.2; Q.setX(k, Q.getX(k) * n); Q.setZ(k, Q.getZ(k) * n * 1.2); } c.computeVertexNormals(); L.push(yer(boya(c, T.ada[0]), s * Ra, -h / 2 + 2, 0)); } g.computeVertexNormals(); const m = bir(L), C = m.attributes.color, Y = m.attributes.position, a = new THREE.Color(T.ada[0]), b = new THREE.Color(T.ada[1]), o = new THREE.Color(); for (let k = 0; k < C.count; k++) { const n = m.attributes.normal.getY(k); o.copy(a).lerp(b, T.cok ? (Math.floor((Y.getY(k) + r.p.y) / 7) % 2 ? 0.75 : 0) : clamp(n * 1.8 - 0.3, 0, 1)); C.setXYZ(k, o.r, o.g, o.b); } m.rotateY(-r.yaw); m.translate(r.p.x, r.p.y, r.p.z); G.push(m); r.kem = Ra; });
+    const mt = new THREE.MeshLambertMaterial({ vertexColors: true }); if (G.length) root.add(new THREE.Mesh(bir(G), mt)); if (G.sel) root.add(new THREE.Mesh(bir(G.sel), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false })));
+    if (agac.length) { const palm = !T.ucan, L = palm ? [palmiye(T.gece ? ['#2a2c50', '#2f5a7c', '#3a6b8c'] : B.tema === 1 ? ['#8a5a34', '#8a6fb0', '#7a5fa0'] : undefined)] : [yer(boya(new THREE.CylinderGeometry(0.12, 0.2, 1, 6), '#a5744e'), 0, 0.5, 0), ...[[0, 1.4, 0, 0.72], [0.42, 1.1, 0.1, 0.5], [-0.4, 1.15, -0.1, 0.52]].map(([x, y, z, r], i) => yer(boya(new THREE.IcosahedronGeometry(r, 2), ['#ffb3d4', '#ff94c2', '#ffc7e0'][i]), x, y, z))], im = new THREE.InstancedMesh(bir(L), mt, agac.length), o = new THREE.Object3D(); agac.forEach(([x, y, z, s], i) => { o.position.set(x, y, z); o.rotation.set((R() - 0.5) * 0.2, R() * TAU, (R() - 0.5) * 0.24); o.scale.setScalar(s); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); root.add(im); }
+    { const bl = (n, f, ay) => root.add(bulutlar(n, f, { ust: T.bul[0], alt: T.bul[1], R, ay })), orta = this.rings[Math.floor(N / 2)].p; bl(34, () => { const a = R() * TAU, d = 420 + R() * 620; return { x: orta.x + Math.cos(a) * d, y: 90 + R() * 210, z: orta.z + Math.sin(a) * d, s: 26 + R() * 44 }; }); bl(16, () => { const b = this.rings[Math.floor(R() * N)].p, a = R() * TAU; return { x: b.x + Math.cos(a) * (55 + R() * 120), y: b.y + 26 + R() * 60, z: b.z + Math.sin(a) * (55 + R() * 120), s: 7 + R() * 12 }; }); if (T.ucan) bl(230, () => { const b = this.rings[Math.floor(R() * N)].p, a = R() * TAU, d = R() * 640; return { x: b.x + Math.cos(a) * d, y: -10 + R() * 12, z: b.z + Math.sin(a) * d, s: 28 + R() * 40, b: 0.4 }; }, 1); }
+    // kandiller
+    this.kan = null; if (T.gece) { const n = 150, L = bir([yer(boya(new THREE.CylinderGeometry(0.9, 0.62, 1.7, 8), '#ffb347'), 0, 0, 0), yer(boya(new THREE.CylinderGeometry(0.62, 0.62, 0.14, 8), '#fff2b0'), 0, -0.9, 0)]), im = new THREE.InstancedMesh(L, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }), n), o = new THREE.Object3D(), P = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const b = this.rings[Math.floor(R() * N)].p, a = R() * TAU, d = 16 + R() * 170; o.position.set(b.x + Math.cos(a) * d, 18 + R() * 170, b.z + Math.sin(a) * d); o.scale.setScalar(1.1 + R() * 1.3); o.updateMatrix(); im.setMatrixAt(i, o.matrix); P.set(o.position.toArray(), i * 3); } const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(P, 3)); this.kan = new THREE.Group(); this.kan.add(im, new THREE.Points(pg, new THREE.PointsMaterial({ map: benek(), color: '#ff9a3c', size: 15, transparent: true, opacity: 0.62, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }))); root.add(this.kan); im.frustumCulled = false; }
+    // ışıklar: halkalar arasındaki yay
+    this.isk = []; const cr = new THREE.CatmullRomCurve3([V().set(0, this.rings[0].p.y, 0), ...this.rings.map((r) => r.p)], false, 'catmullrom', 0.5); this.yol = cr; for (let i = 0; i < N; i++) for (let k = 1; k < 5; k++) { const q = cr.getPoint((i + k / 5) / N), s = Math.sin(k * 1.26 + i) * 5; this.isk.push({ p: q.add(V().set(s, Math.cos(k + i) * 4, 0)), al: 0 }); } this.im = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1.15, 0), new THREE.MeshBasicMaterial({ color: '#ffe48a' }), this.isk.length); this.im.frustumCulled = false; root.add(this.im); { const P = new Float32Array(this.isk.length * 3); this.isk.forEach((q, i) => P.set(q.p.toArray(), i * 3)); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); this.ip = new THREE.Points(g, new THREE.PointsMaterial({ map: benek(), color: '#ffc93f', size: 6.5, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false })); this.ip.frustumCulled = false; root.add(this.ip); }
+    // yükselen hava sütunları
+    this.sut = []; for (let i = 3; i < N - 1; i += 4) { const a = cr.getPoint((i + 0.5) / N), h = a.y + 60, m = new THREE.Mesh(new THREE.CylinderGeometry(15, 11, h, 20, 1, true), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform float t;void main(){float s=smoothstep(.55,1.,sin(u.x*50.+sin(u.y*7.-t*2.)*1.6)*.5+.5)*smoothstep(.2,1.,sin(u.y*16.-t*7.+floor(u.x*8.)*2.)*.5+.5);gl_FragColor=vec4(1.,1.,1.,s*.5*smoothstep(1.,.6,u.y)*smoothstep(0.,.15,u.y));}' })); m.position.set(a.x, h / 2, a.z); root.add(m); this.sut.push({ x: a.x, z: a.z, h, m }); }
+    this.toz = new Toz(200); root.add(this.toz.m); { const n = 46, P = new Float32Array(n * 6), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); this.cz = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, fog: false })); this.cz.frustumCulled = false; this.czq = Array.from({ length: n }, () => [(Math.random() - 0.5) * 34, (Math.random() - 0.5) * 34, -Math.random() * 70]); root.add(this.cz); }
   }
-  start({ seed = 1, nick = 'Sen', color = 0, level = 1 } = {}) {
-    this.build(seed); this.level = level; this.t = 0; this.state = 'count'; this.countT = 3.4; this.over = false; this.endT = undefined; this.finN = 0; this.toastT = 0; this.shake = 0;
-    this.racers = [];
-    for (let i = 0; i < 4; i++) {
-      const me = i === 0, col = me ? color : [0, 1, 2, 3].filter((c) => c !== color)[i - 1];
-      const off = new THREE.Vector3((i - 1.5) * 14, 0, 0);
-      const rc = { name: me ? nick : NAMES[i - 1], color: col, me, bot: !me, pos: new THREE.Vector3(0, 120, 0).add(off), yaw: 0, pitch: -0.05, roll: 0, spd: 36, next: 0, boost: 0, fin: 0, crash: 0, lastSafe: new THREE.Vector3(0, 120, 0).add(off), skill: 0.55 + level * 0.14 + Math.random() * 0.15, think: 0, ax: 0, ay: 0, hits: 0, score: 0 };
-      rc.mesh = this.mkBird(COLS[col % 4]); this.root.add(rc.mesh); this.racers.push(rc);
-    }
-    this.me = this.racers[0];
+  // süzülen pilot
+  kus(c) {
+    const g = new THREE.Group(), K = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), a = new THREE.Color(c), b = new THREE.Color('#fff7ec'), d = new THREE.Color(c).multiplyScalar(0.55), kan = (s) => { const nu = 12, nv = 4, P = [], C = [], I = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const u = i / nu, v = j / nv, ch = 2.7 * (1 - u * 0.78), z = -1.15 + u * u * 2.5 + v * ch - (j === nv ? Math.abs(Math.sin(u * 15.7)) * 0.34 * (1 - u) : 0); P.push(s * u * 6.6, Math.sin(u * 1.5) * 0.95 + Math.sin(v * 3.14) * 0.22 * (1 - u), z); const q = u > 0.5 && u < 0.66 ? b : u > 0.86 ? d : a, w = 1 - v * 0.16; C.push(q.r * w, q.g * w, q.b * w); if (i < nu && j < nv) { const o = i * (nv + 1) + j; I.push(o, o + nv + 1, o + 1, o + 1, o + nv + 1, o + nv + 2); } } const m = new THREE.BufferGeometry(); m.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); m.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); m.setIndex(I); m.computeVertexNormals(); const o = new THREE.Mesh(m, K); return o; };
+    g.sol = kan(-1); g.sag = kan(1); g.add(g.sol, g.sag); const S = '#26304f', L = [yer(boya(new THREE.CapsuleGeometry(0.44, 1.25, 4, 10), S), 0, -0.42, 0.25, { rx: Math.PI / 2 }), yer(boya(new THREE.SphereGeometry(0.46, 14, 10), c), 0, -0.24, -1.02), yer(boya(new THREE.BoxGeometry(0.62, 0.2, 0.2), '#ffe9a8'), 0, -0.22, -1.42), yer(boya(new THREE.CapsuleGeometry(0.17, 1.15, 3, 8), S), -0.23, -0.5, 1.55, { rx: Math.PI / 2 }), yer(boya(new THREE.CapsuleGeometry(0.17, 1.15, 3, 8), S), 0.23, -0.5, 1.55, { rx: Math.PI / 2 }), yer(boya(new THREE.CapsuleGeometry(0.2, 0.2, 3, 8), '#fff7ec'), -0.23, -0.5, 2.3, { rx: Math.PI / 2 }), yer(boya(new THREE.CapsuleGeometry(0.2, 0.2, 3, 8), '#fff7ec'), 0.23, -0.5, 2.3, { rx: Math.PI / 2 }), yer(boya(new THREE.CylinderGeometry(0.06, 0.06, 6.4, 5), '#fff7ec'), -2.8, 0.42, -0.62, { rz: 1.44, ry: 0.2 }), yer(boya(new THREE.CylinderGeometry(0.06, 0.06, 6.4, 5), '#fff7ec'), 2.8, 0.42, -0.62, { rz: -1.44, ry: -0.2 })]; g.add(new THREE.Mesh(bir(L), K)); g.scale.setScalar(0.92); g.traverse((o) => { o.frustumCulled = false; }); return g;
   }
-  mkBird(c) {
-    const g = new THREE.Group(), m = new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide });
-    const body = new THREE.Mesh(new THREE.ConeGeometry(0.8, 4.4, 8), new THREE.MeshLambertMaterial({ color: 0xffffff })); body.rotation.x = -Math.PI / 2; g.add(body);
-    const wing = new THREE.Mesh(new THREE.BufferGeometry(), m); const v = new Float32Array([0, 0, 1.2, -6.5, 0.2, -1.2, 0, 0, -1.2, 0, 0, 1.2, 0, 0, -1.2, 6.5, 0.2, -1.2]); wing.geometry.setAttribute('position', new THREE.BufferAttribute(v, 3)); wing.geometry.computeVertexNormals(); g.add(wing);
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.15, 1), m); tail.position.set(0, 0, -2.2); g.add(tail);
-    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1.2, 1), m); fin.position.set(0, 0.6, -2.2); g.add(fin);
-    g.scale.setScalar(0.9); return g;
+  start({ bolum = 1, ad = 'Sen', renk = 0 } = {}) {
+    const B = BOLUM[bolum - 1]; this.build(B); Object.assign(this, { t: 0, state: 'count', countT: 3.4, over: false, endT: undefined, finN: 0, shake: 0, chase: undefined, topla: 0, mesaj: '', dm: 0 }); const y = this.rings[0].p.y; this.racers = Array.from({ length: 5 }, (_, i) => { const me = !i, c = me ? RENK[renk] : RENK.filter((q) => q !== RENK[renk])[i - 1], pos = V().set([0, -15, 15, -28, 28][i], y + (i % 2) * 3, me ? 0 : -4), r = { name: me ? ad : AD[i - 1], c, me, bot: !me, pos, yaw: this.rings[0].yaw * 0.3, pitch: 0, roll: 0, spd: 40, next: 0, boost: 0, fin: 0, crash: 0, safe: pos.clone(), skill: clamp(B.usta + (i - 2) * 0.06, 0.2, 0.98), think: 0, ax: 0, ay: 0, ruz: me ? 0.35 : 0, iz: [new Iz(me ? '#ffffff' : c), new Iz(me ? '#ffffff' : c)] }; r.mesh = this.kus(c); this.root.add(r.mesh, r.iz[0].m, r.iz[1].m); return r; }); this.me = this.racers[0]; this.ilkk = 1; this.place(0.016);
   }
+  // seçim ekranının arkasında kendi kendine süzülür
+  demo(bolum, renk) { this.start({ bolum, renk }); this.dm = 1; this.state = 'play'; this.me.bot = true; this.me.skill = 0.95; }
+  esinti() { const m = this.me; if (this.state !== 'play' || !m || m.crash > 0 || m.ruz < 0.3) return; m.ruz -= 0.3; m.boost = Math.max(m.boost, 1.5); m.spd += 14; FX.whoosh(); this.shake = 0.35; this.toz.at(m.pos.x, m.pos.y, m.pos.z, 24, 16, ['#ffffff', '#bfe8ff'], 1.1, { T: 0.5 }); }
+  say(t) { this.mesaj = t; this.mt = 1; }
   step(dt) {
-    if (this.state === 'idle') return;
-    if (this.state === 'count') { this.countT -= dt; const c = Math.ceil(this.countT - 0.4); if (c !== this._lc) { this._lc = c; if (c > 0) S.beep?.(false); } if (this.countT <= 0) { this.state = 'play'; this.toast('UÇ!'); S.beep?.(true); } this.place(); return; }
-    this.t += dt;
-    for (const r of this.racers) this.stepR(r, dt);
-    const me = this.me;
-    if ((me.fin) && !this.over) { this.endT = (this.endT ?? 3) - dt; if (this.endT <= 0) this.finish(); }
-    if (this.finN > 0 && !this.over) { this.chase = (this.chase ?? 25) - dt; if (this.chase <= 0) this.finish(); }
-    if (this.toastT > 0) this.toastT -= dt; if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 2);
-    this.place();
+    if (this.state === 'idle' || this.state === 'end') return; if (this.state === 'count') { this.countT -= dt; const c = Math.ceil(this.countT - 0.4); if (c !== this._lc) { this._lc = c; if (c > 0) FX.knock(0.9); } if (this.countT <= 0) { this.state = 'play'; this.say('Uç!'); FX.turn(); } return; }
+    this.t += dt; for (const r of this.racers) this.stepR(r, dt); if (this.me.fin && !this.over) { this.endT = (this.endT ?? 2.2) - dt; if (this.endT <= 0) this.finish(); } if (this.finN && !this.over && !this.me.fin) { this.chase = (this.chase ?? 22) - dt; if (this.chase <= 0) this.finish(); } if (this.mt > 0) this.mt -= dt; this.shake = Math.max(0, this.shake - dt * 1.8);
   }
   stepR(r, dt) {
-    if (r.fin) { r.pos.y += 0.0; r.yaw += dt * 0.4; r.pos.x += Math.sin(r.yaw) * r.spd * 0.5 * dt; r.pos.z -= Math.cos(r.yaw) * r.spd * 0.5 * dt; return; }
-    if (r.crash > 0) { r.crash -= dt; if (r.crash <= 0) { r.pos.copy(r.lastSafe); const ring = this.rings[Math.max(0, r.next - 1)]; r.yaw = ring ? ring.yaw : 0; r.pitch = 0; r.roll = 0; r.spd = 34; } return; }
-    if (r.bot) this.botAI(r, dt); else { r.ax = this.input.x; r.ay = this.input.y; }
-    if (r.boost > 0) r.boost -= dt;
-    // kontrol: x → yaw/roll, y (+ aşağı) → burun aşağı
-    r.roll += (r.ax * 0.9 - r.roll) * Math.min(1, dt * 4);
-    r.yaw += r.roll * dt * 1.3 * (24 / Math.max(24, r.spd) + 0.4);
-    r.pitch += (r.ay * 0.85 - r.pitch) * Math.min(1, dt * 2.5); r.pitch = clamp(r.pitch, -0.95, 0.7);
-    // enerji: burun aşağı hızlanır, yukarı yavaşlar
-    const base = (38 + (r.boost > 0 ? 26 : 0)) * (r.spdK || 1);
-    r.spd += (-Math.sin(r.pitch) * 34 - (r.spd - base) * 0.35) * dt; r.spd = clamp(r.spd, 18, 120);
-    let sink = 0; if (r.spd < 26) sink = (26 - r.spd) * 0.7; // stall
-    const cp = Math.cos(r.pitch);
-    r.pos.x += Math.sin(r.yaw) * cp * r.spd * dt; r.pos.z -= Math.cos(r.yaw) * cp * r.spd * dt; r.pos.y += (Math.sin(r.pitch) * r.spd - sink - 1.2) * dt;
-    if (r.pos.y > 320) { r.pos.y = 320; if (r.pitch > 0) r.pitch = 0; }
-    // halka
-    const ring = this.rings[r.next];
-    if (ring) {
-      const d = r.pos.clone().sub(ring.p), nrm = new THREE.Vector3(Math.sin(ring.yaw), 0, -Math.cos(ring.yaw)), along = d.dot(nrm);
-      const prev = r._along ?? -1; r._along = along;
-      if (prev < 0 && along >= 0 && d.clone().addScaledVector(nrm, -along).length() < ring.r + 1.5) {
-        r.next++; r._along = undefined; r.boost = ring.big ? 2.6 : 1.1; r.lastSafe = ring.p.clone(); r.score += ring.big ? 3 : 1;
-        if (r.me) { S.pick?.(); this.toast(ring.big ? 'ALTIN HALKA! +HIZ' : 'Halka!'); }
-        if (r.next >= N_RINGS) { r.fin = this.t; this.finN++; r.spd = 40; if (r.me) { S.done?.(); this.toast('BİTİŞ!'); } }
-      } else if (prev < 0 && along >= 0) { r._along = undefined; r.missed = (r.missed || 0) + 1; } // ıskaladı: sonraki halkaya geçmez; geri dönebilir
-      else if (along > 120) { /* çok ileri */ }
-    }
-    // çarpışma
-    if (r.pos.y < 2.5) this.crashR(r, 'Denize düştün!');
-    else for (const i of this.isl) { if (r.pos.y < i.h + 1 && Math.hypot(r.pos.x - i.x, r.pos.z - i.z) < i.rad * (1 - r.pos.y / i.h) + 2) { this.crashR(r, 'Adaya çarptın!'); break; } }
+    if (r.fin) { r.yaw += dt * 0.35; r.roll += (0.4 - r.roll) * dt * 2; r.pitch *= 0.96; r.pos.x += Math.sin(r.yaw) * r.spd * 0.6 * dt; r.pos.z -= Math.cos(r.yaw) * r.spd * 0.6 * dt; return; }
+    if (r.crash > 0) { r.crash -= dt; if (r.crash <= 0) { r.pos.copy(r.safe); if (r.bot && r.next < this.N - 1 && (r.kz = (r.kz || 0) + 1) > 1) { r.pos.copy(this.rings[r.next].p); r.next++; r.kz = 0; } const a = this.rings[r.next]; r.yaw = a ? Math.atan2(a.p.x - r.pos.x, -(a.p.z - r.pos.z)) : r.yaw; r.pitch = r.roll = 0; r.spd = 42; r.iz.forEach((q) => q.sil()); r.dok = 1.2; } return; } if (r.dok > 0) r.dok -= dt;
+    if (r.bot) this.botAI(r, dt); else { r.ax = this.input.x; r.ay = this.input.y; } if (r.boost > 0) r.boost -= dt; r.roll += (r.ax * 0.98 - r.roll) * Math.min(1, dt * 4.6); r.yaw += r.roll * dt * 1.42 * (24 / Math.max(24, r.spd) + 0.5); r.pitch += (r.ay * 0.82 - r.pitch) * Math.min(1, dt * 3); const taban = (45 + (r.boost > 0 ? 27 : 0)) * (r.kk || 1); r.spd += (-Math.sin(r.pitch) * 30 - (r.spd - taban) * 0.5) * dt; r.spd = clamp(r.spd, 24, 125);
+    const cp = Math.cos(r.pitch); let kal = -0.9; for (const s of this.sut) if (r.pos.y < s.h && Math.hypot(r.pos.x - s.x, r.pos.z - s.z) < 14) { kal = 15; if (r.me) { r.ruz = Math.min(1, r.ruz + dt * 0.4); if (Math.random() < 0.3) this.toz.at(r.pos.x, r.pos.y - 2, r.pos.z, 1, 4, ['#ffffff'], 0.7, { yy: 16 }); } } r.vk = lerp(r.vk || 0, kal, Math.min(1, dt * 3)); r.pos.x += Math.sin(r.yaw) * cp * r.spd * dt; r.pos.z -= Math.cos(r.yaw) * cp * r.spd * dt; r.pos.y = Math.min(260, r.pos.y + (Math.sin(r.pitch) * r.spd + r.vk) * dt);
+    const h = this.rings[r.next]; if (h) { const dx = r.pos.x - h.p.x, dy = r.pos.y - h.p.y, dz = r.pos.z - h.p.z, nx = Math.sin(h.yaw), nz = -Math.cos(h.yaw), al = dx * nx + dz * nz, on = r.al ?? -1; r.al = al; const yan = Math.hypot(dx - nx * al, dy, dz - nz * al); if (on < 0 && al >= 0 && al < 30) { if (yan < h.r + 2.2) { r.next++; r.al = undefined; r.boost = Math.max(r.boost, h.big ? 2 : 0.8); r.safe.copy(h.p); if (r.me) { r.ruz = Math.min(1, r.ruz + (h.big ? 0.35 : 0.12)); this.comb = (this.comb || 0) + 1; if (!this.dm) FX.nota(Math.min(9, this.comb - 1)); this.say(h.big ? 'Altın halka!' : yan < 4 ? 'Tam ortadan!' : ''); this.toz.at(h.p.x, h.p.y, h.p.z, h.big ? 44 : 26, 22, h.big ? ['#ffd23f', '#fff', '#ff9a3c'] : ['#ffffff', '#ffe9b0', r.c], 1.5, { T: 0.7 }); h.gec = 1; } if (r.next >= this.N) { r.fin = this.t; this.finN++; if (r.me && !this.dm) { this.say('Bitiş!'); FX.win(); } } } else { r.al = undefined; if (r.me) { this.comb = 0; this.say('Kaçırdın, geri dön!'); FX.bad(); } else { r.next++; } } } if (h.kem && Math.abs(al) < 5 && r.pos.y > 0) { const v = dy > 0 ? Math.abs(Math.hypot(dx - nx * al, dy, dz - nz * al) - h.kem) : Math.abs(Math.hypot(dx - nx * al, dz - nz * al) - h.kem); if (v < 5.4 && !(r.dok > 0)) this.crashR(r, 'Kemere çarptın!'); } }
+    if (r.me) for (const q of this.isk) if (!q.al) { const d = q.p.distanceToSquared(r.pos); if (d < 60) { q.al = 1; this.topla++; r.ruz = Math.min(1, r.ruz + 0.07); if (!this.dm) FX.click(0.5); this.toz.at(q.p.x, q.p.y, q.p.z, 7, 9, ['#ffe48a', '#ffffff'], 0.8, { T: 0.4 }); } }
+    if (r.dok > 0) return; if (r.pos.y < (this.T.ucan ? -8 : 2.2)) { this.crashR(r, this.T.su && !this.T.cok ? 'Cup!' : 'Yere değdin!'); return; } for (const e of this.eng) { const dx = r.pos.x - e.x, dz = r.pos.z - e.z; if (Math.abs(dx) > e.r + 3 || Math.abs(dz) > e.r + 3) continue; const d = (dx * dx + dz * dz) / (e.r + 1.2) ** 2; if (e.sil ? d < 1 && r.pos.y < e.h : d + ((r.pos.y - e.y) / (e.h + 1)) ** 2 < 1) { this.crashR(r, 'Kayaya çarptın!'); return; } }
   }
-  crashR(r, msg) { r.crash = 1.6; r.hits++; r.boost = 0; if (r.me) { S.boom?.(); this.toast(msg); this.shake = 1; } }
+  crashR(r, m) { r.crash = 1.1; r.boost = 0; this.toz.at(r.pos.x, r.pos.y, r.pos.z, 30, 15, r.pos.y < 6 && !this.T.cok ? ['#ffffff', '#bfeaff'] : ['#ffffff', r.c, '#ffd9a8'], 1.7, { g: 12, T: 0.8, yy: 5 }); if (r.me && !this.dm) { this.comb = 0; if (r.pos.y < 6) FX.splash(1); else FX.crash(); this.say(m); this.shake = 1; this.cb.onCrash?.(); } }
   botAI(r, dt) {
-    r.think -= dt; if (r.think > 0) return; r.think = 0.06 + (1 - r.skill) * 0.12;
-    const ring = this.rings[Math.min(r.next, N_RINGS - 1)];
-    // adadan kaçınma: ileri bak
-    let tgt = ring.p.clone(); tgt.x += (Math.random() - 0.5) * (1 - r.skill) * 14; tgt.y += (Math.random() - 0.5) * (1 - r.skill) * 10;
-    const dir = new THREE.Vector3(Math.sin(r.yaw), 0, -Math.cos(r.yaw));
-    for (const i of this.isl) { const ahead = r.pos.clone().addScaledVector(dir, 60); if (Math.hypot(ahead.x - i.x, ahead.z - i.z) < i.rad + 30 && r.pos.y < i.h + 30) { tgt = new THREE.Vector3(i.x, i.h + 70, i.z); break; } }
-    const to = tgt.clone().sub(r.pos), want = Math.atan2(to.x, -to.z); let dy = want - r.yaw; dy = ((dy + Math.PI) % TAU + TAU) % TAU - Math.PI;
-    r.ax = clamp(dy * 1.6, -1, 1);
-    const hd = Math.hypot(to.x, to.z), wantP = clamp(Math.atan2(to.y, Math.max(40, hd)), -0.5, 0.45);
-    r.ay = clamp(wantP / 0.85 + (wantP - r.pitch) * 1.2, -1, 1);
-    // yüksekliği korumak için hızlı kuş burnu yukarı çeker
-    if (r.pos.y < 30) r.ay = 1;
-    // rubber band
-    if (this.me && r !== this.me) { const dd = r.next - this.me.next; r.spdK = dd > 2 ? 0.93 : dd < -2 ? 1.07 : 1; }
+    r.think -= dt; if (r.think > 0) return; r.think = 0.05 + (1 - r.skill) * 0.14; const h = this.rings[Math.min(r.next, this.N - 1)], t = h.p.clone(), s = (1 - r.skill) * 15; r.sx = lerp(r.sx || 0, (Math.random() - 0.5) * s * 2, 0.2); t.x += r.sx; t.y += r.sx * 0.5; const fx = Math.sin(r.yaw), fz = -Math.cos(r.yaw); for (const e of this.eng) for (const u of [26, 52]) { const x = r.pos.x + fx * u - e.x, z = r.pos.z + fz * u - e.z; if (Math.hypot(x, z) < e.r + 7 && (e.sil ? r.pos.y < e.h + 6 : Math.abs(r.pos.y - e.y) < e.h + 7)) { t.set(r.pos.x + fx * 40, r.pos.y + 40, r.pos.z + fz * 40); break; } } const dx = t.x - r.pos.x, dy = t.y - r.pos.y, dz = t.z - r.pos.z; let d = Math.atan2(dx, -dz) - r.yaw; d = ((d + Math.PI) % TAU + TAU) % TAU - Math.PI; r.ax = clamp(d * 1.9, -1, 1); const p = clamp(Math.atan2(dy, Math.max(24, Math.hypot(dx, dz))), -0.6, 0.6); r.ay = clamp(p / 0.82 + (p - r.pitch) * 0.8, -1, 1); if (r.pos.y < 14) r.ay = 1; const f = r.next - this.me.next; r.kk = (0.86 + r.skill * 0.17) * (f > 1 ? 0.9 : f < -1 ? 1.08 : 1); if (r.boost <= 0 && Math.random() < 0.004 * r.skill) r.boost = 1.2;
   }
-  toast(t) { this.toastT = 1.2; this.toastText = t; }
-  finish() {
-    this.over = true; this.state = 'end';
-    const rows = this.racers.map((r) => ({ name: r.name, me: r.me, color: r.color, fin: r.fin, rings: r.next, hits: r.hits })).sort((a, b) => (b.fin > 0) - (a.fin > 0) || (a.fin && b.fin ? a.fin - b.fin : b.rings - a.rings));
-    this.cb.onEnd?.({ rows, rank: rows.findIndex((r) => r.me) + 1, time: this.me.fin });
+  finish() { if (this.dm) { this.demo(this.B.no, 0); return; } this.over = true; this.state = 'end'; const L = this.sirala().map((r) => ({ ad: r.name, ben: r.me, renk: r.c, fin: r.fin, halka: r.next })); this.cb.onEnd?.({ L, sira: L.findIndex((r) => r.ben) + 1, sure: this.me.fin, isik: this.topla, isikT: this.isk.length }); }
+  sirala() { const u = (r) => (r.next < this.N ? r.pos.distanceTo(this.rings[r.next].p) : 0); return [...this.racers].sort((a, b) => (b.fin > 0) - (a.fin > 0) || (a.fin && b.fin ? a.fin - b.fin : b.next - a.next || u(a) - u(b))); }
+  place(dt) {
+    this.gt += dt; const G = this.gt, me = this.me, o = (this._o ||= new THREE.Object3D()); this.den?.zaman(G); for (const s of this.sut) s.m.material.uniforms.t.value = G; if (this.kan) this.kan.position.y = Math.sin(G * 0.35) * 5;
+    for (const r of this.racers) { const m = r.mesh, k = r.crash > 0; m.position.copy(r.pos); m.rotation.set(r.pitch, -r.yaw, -r.roll * 1.05, 'YXZ'); m.visible = !k && !(r.dok > 0 && Math.floor(G * 14) % 2); const f = Math.sin(G * (r.boost > 0 ? 17 : 3.4) + r.spd) * (r.boost > 0 ? 0.13 : 0.05) + (r.vk > 5 ? 0.12 : 0) - r.pitch * 0.12; m.sol.rotation.z = -f + r.roll * 0.12; m.sag.rotation.z = f + r.roll * 0.12; if (!k && this.state !== 'count') { m.updateMatrixWorld(); for (const [i, s] of [[0, -6], [1, 6]]) { const q = m.localToWorld(V().set(s, 0.95 + s * 0, 1.7)); r.iz[i].u.o.value = clamp((r.spd - 40) / 45 + (r.boost > 0 ? 0.35 : 0.12), 0, 0.85); r.iz[i].ekle(q.x, q.y, q.z); } } }
+    this.rings.forEach((r, i) => { const n = i - me.next, a = n < 0 ? Math.max(0, r.gec ? (r.gec -= dt * 2.2) : 0) : n === 0 ? 1 : n === 1 ? 0.62 : 0.3, s = r.r * (n < 0 ? 1 + (1 - a) * 0.9 : 1 + (n === 0 ? Math.sin(G * 6) * 0.035 : 0)); r.mesh.visible = a > 0.01; r.m1.opacity = a; r.m2.opacity = n === 0 ? 0.13 + Math.sin(G * 6) * 0.05 : 0; r.mesh.scale.setScalar(s); r.k.scale.setScalar(n === 0 ? 0.62 + ((G * 0.6) % 1) * 0.36 : 0.86); r.k.visible = n === 0; });
+    this.isk.forEach((q, i) => { if (q.al && q.al < 9) { q.al = 9; o.scale.setScalar(0); o.position.copy(q.p); o.updateMatrix(); this.im.setMatrixAt(i, o.matrix); this.ip.geometry.attributes.position.setY(i, -999); this.ip.geometry.attributes.position.needsUpdate = true; } else if (!q.al) { o.position.copy(q.p); o.rotation.set(0, G * 2.4 + i, 0.3); o.scale.setScalar(1); o.updateMatrix(); this.im.setMatrixAt(i, o.matrix); } }); this.im.instanceMatrix.needsUpdate = true; this.toz.ilerle(dt);
+    const c = this.cam, D = this.dik ? 21 : 15, cx = Math.cos(me.pitch * 0.55), hd = V().set(me.pos.x - Math.sin(me.yaw) * cx * D, me.pos.y - Math.sin(me.pitch * 0.55) * D + (this.dik ? 8.6 : 5.6), me.pos.z + Math.cos(me.yaw) * cx * D); if (this.ilkk) { c.position.copy(hd); this.ilkk = 0; } else c.position.lerp(hd, 1 - Math.exp(-dt * (me.crash > 0 ? 1.2 : 9))); if (this.shake > 0) c.position.add(V().set((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake, 0)); if (c.position.y < 3 && !this.T.ucan) c.position.y = 3; c.lookAt(me.pos.x + Math.sin(me.yaw) * 20, me.pos.y + Math.sin(me.pitch) * 12 - (this.dik ? 3 : 1), me.pos.z - Math.cos(me.yaw) * 20); c.rotateZ(-me.roll * 0.3); const fv = (this.dik ? 74 : 62) + clamp((me.spd - 44) * 0.38, 0, 22); c.fov += (fv - c.fov) * Math.min(1, dt * 5); c.updateProjectionMatrix(); this.gk.position.copy(c.position); if (this.den) { this.den.position.x = c.position.x; this.den.position.z = c.position.z; }
+    { const w = clamp((me.spd - 56) / 40, 0, 1), P = this.cz.geometry.attributes.position; this.cz.material.opacity = w * 0.5; this.cz.position.copy(c.position); this.cz.quaternion.copy(c.quaternion); this.czq.forEach((q, i) => { q[2] += me.spd * dt * 1.5; if (q[2] > -4) { q[2] = -70; q[0] = (Math.random() - 0.5) * 40; q[1] = (Math.random() - 0.5) * 40; } const v = Math.hypot(q[0], q[1]) < 7 ? 3 : 1; P.setXYZ(i * 2, q[0] * v, q[1] * v, q[2]); P.setXYZ(i * 2 + 1, q[0] * v, q[1] * v, q[2] - 2 - w * 5); }); P.needsUpdate = true; }
   }
-  place() {
-    for (const r of this.racers) {
-      r.mesh.position.copy(r.pos); r.mesh.rotation.set(r.pitch * (r.crash > 0 ? 0 : 1), -r.yaw + (r.crash > 0 ? this.t * 8 : 0), -r.roll * 0.9, 'YXZ');
-      r.mesh.visible = !(r.crash > 0 && Math.floor(this.t * 12) % 2);
-    }
-    for (const r of this.rings) { r.mesh.rotation.z += 0.004; }
-    const me = this.me, back = new THREE.Vector3(-Math.sin(me.yaw) * Math.cos(me.pitch * 0.5), -Math.sin(me.pitch * 0.5), Math.cos(me.yaw) * Math.cos(me.pitch * 0.5));
-    const tgt = me.pos.clone().addScaledVector(back, 16).add(new THREE.Vector3(0, 4.5, 0));
-    this.cam.position.lerp(tgt, 0.18); if (this.shake > 0) this.cam.position.add(new THREE.Vector3((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake, 0));
-    this.cam.lookAt(me.pos.clone().add(new THREE.Vector3(Math.sin(me.yaw) * 14, Math.sin(me.pitch) * 8, -Math.cos(me.yaw) * 14)));
-    this.cam.rotation.z += -me.roll * 0.25; this.cam.fov = 68 + clamp((me.spd - 40) * 0.35, 0, 20); this.cam.updateProjectionMatrix();
-  }
-  hud() {
-    if (!this.me) return null; const me = this.me;
-    const order = [...this.racers].sort((a, b) => (b.fin > 0) - (a.fin > 0) || b.next - a.next || 0);
-    const ring = this.rings[Math.min(me.next, N_RINGS - 1)], to = ring.p.clone().sub(me.pos);
-    let ang = Math.atan2(to.x, -to.z) - me.yaw; ang = ((ang + Math.PI) % TAU + TAU) % TAU - Math.PI;
-    return { state: this.state, count: this.state === 'count' ? Math.max(0, Math.ceil(this.countT - 0.4)) : -1, spd: Math.round(me.spd * 3.6), alt: Math.round(me.pos.y), rank: order.indexOf(me) + 1, ring: Math.min(me.next + 1, N_RINGS), total: N_RINGS, ang, up: to.y - 0, toast: this.toastT > 0 ? this.toastText : '', boost: me.boost > 0, crash: me.crash > 0, dist: Math.round(to.length()) };
-  }
-  advance(n, dt = 1 / 60) { for (let i = 0; i < n; i++) this.step(dt); this.place(); }
-  loop() {
-    if (!this.running) return; const now = performance.now(), dt = Math.min(0.1, (now - this.last) / 1000); this.last = now; this.acc += dt;
-    let n = 0; while (this.acc >= 1 / 60 && n < 6) { this.step(1 / 60); this.acc -= 1 / 60; n++; } if (n === 6) this.acc = 0;
-    this.r.render(this.scene, this.cam); if (this.state !== 'idle') this.cb.onFrame?.(this.hud());
-    requestAnimationFrame(this.loop);
-  }
+  hud() { const m = this.me, r = this.rings[Math.min(m.next, this.N - 1)], v = r.p.clone().project(this.cam), on = Math.abs(v.x) < 0.92 && Math.abs(v.y) < 0.86 && v.z < 1; let a = Math.atan2(r.p.x - m.pos.x, -(r.p.z - m.pos.z)) - m.yaw; a = ((a + Math.PI) % TAU + TAU) % TAU - Math.PI; return { say: this.state === 'count' ? Math.max(0, Math.ceil(this.countT - 0.4)) : 0, hiz: Math.round(m.spd * 3.6), sira: this.sirala().indexOf(m) + 1, halka: Math.min(m.next + 1, this.N), top: this.N, ok: on ? null : [a, r.p.y - m.pos.y], mesaj: this.mt > 0 ? this.mesaj : '', ruz: m.ruz, isik: this.topla }; }
+  advance(n, dt = 1 / 60) { for (let i = 0; i < n; i++) { this.step(dt); this.place(dt); } }
+  loop() { if (!this.running) return; const n = performance.now(), dt = Math.min(0.1, (n - this.last) / 1000); this.last = n; if (this.root && !window.__hold) { this.acc += dt; let k = 0; while (this.acc >= 1 / 60 && k < 6) { this.step(1 / 60); this.acc -= 1 / 60; k++; } if (k === 6) this.acc = 0; this.place(dt); this.z.ciz(dt); if (this.state === 'play' || this.state === 'count') this.cb.onFrame?.(this.hud()); } requestAnimationFrame(this.loop); }
 }

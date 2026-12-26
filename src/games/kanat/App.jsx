@@ -1,78 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
-import { Glide, COLS } from './Game.js';
-import * as S from '../bulutyaris/game/sfx.js';
-import './kanat.css';
-
-const QS = new URLSearchParams(location.search);
-const TEST = QS.has('test');
-const IS_TOUCH = QS.has('touch') || (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches);
-const hex = (c) => '#' + c.toString(16).padStart(6, '0');
-const rp = () => { try { return JSON.parse(localStorage.getItem('kn-prefs') || '{}'); } catch { return {}; } };
-const fmt = (t) => t ? `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}` : '—';
-
+import { BOLUM, Glide, RENK, TEMA } from './Game.js';
+import { Ik, Kapak, useAd } from '../../parti/ui.jsx';
+import Cagri from '../../parti/Cagri.jsx';
+import { Secici, Sonuc, kayit, odulVer, saat } from '../aksiyon/kabuk.jsx';
+import { FX, setSound, unlock } from '../masa/sfx.js';
+const K = kayit('kanat'), HOW = ['Parmağını ekrana koy ve kaydır: sağa sola dönersin, yukarı çekersen tırmanır, aşağı çekersen dalar ve hızlanırsın.', 'Parlayan halkadan geç. Altın halka çok hız verir.', 'Aradaki ışıkları topla, rüzgârın dolsun. Rüzgâr düğmesine basınca ileri fırlarsın.', 'Beyaz hava sütunları seni yukarı taşır.', 'Kayaya ya da suya değersen son halkandan sürersin. İlk üçe girersen sıradaki bölüm açılır.'];
 export default function App() {
-  const cv = useRef(null), game = useRef(null), pr = rp();
-  const [screen, setScreen] = useState('menu');
-  const [nick, setNick] = useState(pr.nick || '');
-  const [color, setColor] = useState(pr.color ?? 0);
-  const [level, setLevel] = useState(pr.level ?? 1);
-  const [sound, setSound] = useState(pr.sound !== false);
-  const [h, setH] = useState(null);
-  const [end, setEnd] = useState(null);
-  const stick = useRef({ id: null, ox: 0, oy: 0 });
-  const [knob, setKnob] = useState(null);
-  useEffect(() => { try { localStorage.setItem('kn-prefs', JSON.stringify({ nick, color, level, sound })); } catch { /* yok */ } S.setSound(sound); }, [nick, color, level, sound]);
-  useEffect(() => {
-    const g = new Glide(cv.current, { touch: IS_TOUCH, onFrame: (x) => setH(x), onEnd: (r) => { setEnd(r); setScreen('end'); } });
-    game.current = g; if (TEST) window.__kn = g;
-    const kd = {}; const upd = () => { g.input.x = (kd.ArrowRight || kd.d ? 1 : 0) - (kd.ArrowLeft || kd.a ? 1 : 0); g.input.y = (kd.ArrowUp || kd.w ? 1 : 0) - (kd.ArrowDown || kd.s ? 1 : 0); };
-    const k1 = (e) => { kd[e.key] = true; upd(); }, k2 = (e) => { kd[e.key] = false; upd(); };
-    addEventListener('keydown', k1); addEventListener('keyup', k2);
-    return () => { removeEventListener('keydown', k1); removeEventListener('keyup', k2); g.destroy(); };
-  }, []);
-  const play = () => { S.unlock(); setEnd(null); game.current.start({ seed: 1 + Math.floor(Math.random() * 9999), nick: nick.trim() || 'Sen', color, level }); setScreen('play'); };
-  useEffect(() => { if (QS.has('quick')) setTimeout(play, 300); /* eslint-disable-next-line */ }, []);
-  const dn = (e) => { const s = stick.current; if (s.id !== null) return; s.id = e.pointerId; s.ox = e.clientX; s.oy = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); setKnob({ x: e.clientX, y: e.clientY, dx: 0, dy: 0 }); };
-  const mv = (e) => { const s = stick.current; if (s.id !== e.pointerId) return; let dx = e.clientX - s.ox, dy = e.clientY - s.oy; const m = Math.hypot(dx, dy), R = 56; if (m > R) { dx = dx / m * R; dy = dy / m * R; } const g = game.current; g.input.x = dx / R; g.input.y = -dy / R; setKnob({ x: s.ox, y: s.oy, dx, dy }); };
-  const up = (e) => { const s = stick.current; if (s.id !== e.pointerId) return; s.id = null; game.current.input.x = 0; game.current.input.y = 0; setKnob(null); };
-  return (
-    <div className="kn">
-      <canvas ref={cv} className="kn-cv" />
-      {screen === 'play' && h && (
-        <div className="kn-hud">
-          <div className="kn-top"><div className="kn-pill"><small>SIRA</small><b>{h.rank}/4</b></div><div className="kn-pill"><small>HALKA</small><b>{h.ring}/{h.total}</b></div><div className="kn-pill"><b>{h.spd}</b><small>km/sa</small></div><div className="kn-pill"><b>{h.alt}</b><small>m</small></div></div>
-          <div className="kn-arrow" style={{ transform: `translateX(-50%) rotate(${h.ang}rad)` }}>▲</div>
-          <div className="kn-dist">{h.dist} m</div>
-          {h.count > 0 && <div className="kn-count">{h.count}</div>}
-          {h.toast && <div className="kn-toast">{h.toast}</div>}
-          {h.boost && <div className="kn-fx" />}
-          {!IS_TOUCH && <div className="kn-keys">← → yönlen · ↑ burun yukarı · ↓ dalış (hızlanır)</div>}
-        </div>
-      )}
-      {screen === 'play' && IS_TOUCH && <>
-        <div className="kn-zone" onPointerDown={dn} onPointerMove={mv} onPointerUp={up} onPointerCancel={up} />
-        {knob && <div className="kn-knob" style={{ left: knob.x - 52, top: knob.y - 52 }}><i style={{ transform: `translate(${knob.dx}px,${knob.dy}px)` }} /></div>}
-      </>}
-      {screen === 'menu' && (
-        <div className="kn-menu">
-          <div className="kn-logo"><small>SÜZÜLME YARIŞI</small><b>Kanat Yarışı</b></div>
-          <p className="kn-sub">Adaların üstünde süzül, halkalardan geç, dalışla hızlan. Altın halka sana ekstra hız verir.</p>
-          <input className="kn-in" value={nick} maxLength={10} placeholder="Takma adın" onChange={(e) => setNick(e.target.value)} />
-          <div className="kn-cols">{COLS.map((c, i) => <button key={i} className={i === color ? 'on' : ''} style={{ background: hex(c) }} onClick={() => setColor(i)} />)}</div>
-          <div className="kn-chips">{['Kolay', 'Normal', 'Zor'].map((t, i) => <button key={t} className={i === level ? 'on' : ''} onClick={() => setLevel(i)}>{t}</button>)}</div>
-          <button className="kn-go" onClick={play}>UÇ!</button>
-          <button className="kn-snd" onClick={() => setSound(!sound)}>Ses: {sound ? 'açık' : 'kapalı'}</button>
-          <a className="kn-back" href="/">← Oyunlar</a>
-        </div>
-      )}
-      {screen === 'end' && end && (
-        <div className="kn-menu">
-          <div className="kn-logo"><small>YARIŞ BİTTİ</small><b>{end.rank === 1 ? 'BİRİNCİSİN!' : end.rank + '. oldun'}</b></div>
-          <div className="kn-tbl">{end.rows.map((r, i) => <div key={i} className={r.me ? 'me' : ''}><span>{i + 1}</span><i style={{ background: hex(COLS[r.color % 4]) }} /><em>{r.name}</em><u>{r.fin ? fmt(r.fin) : r.rings + ' halka'}</u></div>)}</div>
-          <button className="kn-go" onClick={play}>TEKRAR</button>
-          <button className="kn-snd" onClick={() => setScreen('menu')}>Menü</button>
-        </div>
-      )}
-    </div>
-  );
+  const cv = useRef(null), g = useRef(null), [ad, sor] = useAd(), v0 = K.oku(), [scr, setScr] = useState('menu'), [y, setY] = useState(v0.y || {}), [renk, setRenk] = useState(v0.renk || 0), [snd, setSnd] = useState(v0.snd !== 0), ac = Math.min(15, Math.max(0, ...Object.keys(y).filter((k) => y[k]).map(Number)) + 1), [b, setB] = useState(ac), [h, setH] = useState(null), [son, setSon] = useState(null), [od, setOd] = useState(null), st = useRef(null), [kn, setKn] = useState(null);
+  useEffect(() => { K.yaz({ renk, snd: snd ? 1 : 0 }); setSound(snd); }, [renk, snd]);
+  useEffect(() => { const q = (g.current = new Glide(cv.current, { onFrame: setH, onEnd: (r) => bitti.current(r) })), kd = {}, up = () => { q.input.x = (kd.ArrowRight || kd.d ? 1 : 0) - (kd.ArrowLeft || kd.a ? 1 : 0); q.input.y = (kd.ArrowUp || kd.w ? 1 : 0) - (kd.ArrowDown || kd.s ? 1 : 0); }, f = (d) => (e) => { if (e.key === ' ') { if (d && !e.repeat) q.esinti(); e.preventDefault(); return; } kd[e.key] = d; up(); }, a = f(true), z = f(false); if (import.meta.env.DEV) window.__kn = q; addEventListener('keydown', a); addEventListener('keyup', z); return () => { removeEventListener('keydown', a); removeEventListener('keyup', z); q.destroy(); }; }, []);
+  const bitti = useRef(); bitti.current = (r) => { const no = g.current.B.no, yl = r.sira < 4 && r.sure ? 4 - r.sira : 0, eski = y[no] || 0; if (yl > eski) { const Y = { ...y, [no]: yl }; setY(Y); K.yaz({ y: Y }); } setOd(odulVer('kanat', { sira: r.sira, n: no * 0.7, ilk: yl && !eski })); setSon({ ...r, yl, no }); };
+  const oyna = (n = b) => { unlock(); setSon(null); setOd(null); setB(n); g.current.start({ bolum: n, ad: ad || 'Sen', renk }); setScr('oyun'); };
+  const goster = (n, r = renk) => { setB(n); setRenk(r); g.current.demo(n, r); };
+  const dn = (e) => { if (st.current) return; unlock(); st.current = { id: e.pointerId, x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture?.(e.pointerId); setKn([e.clientX, e.clientY, 0, 0]); }, mv = (e) => { const s = st.current; if (s?.id !== e.pointerId) return; let dx = e.clientX - s.x, dy = e.clientY - s.y; const m = Math.hypot(dx, dy), R = 58; if (m > R) { dx *= R / m; dy *= R / m; } g.current.input.x = dx / R; g.current.input.y = -dy / R; setKn([s.x, s.y, dx, dy]); }, up = (e) => { if (st.current?.id !== e.pointerId) return; st.current = null; g.current.input.x = g.current.input.y = 0; setKn(null); }, cik = () => { if (son) window.__ads?.between?.(); setSon(null); goster(Math.min(15, b)); setScr('sec'); };
+  const oy = scr === 'oyun', L = BOLUM.map((q) => ({ id: q.no, no: q.no, t: TEMA[q.tema].t, a: TEMA[q.tema].a, bg: TEMA[q.tema].bg, kilit: q.no > ac, yildiz: y[q.no] || 0 }));
+  return <div className="ak"><canvas ref={cv} className="ak-cv" />{oy && <div className="ak-t" onPointerDown={dn} onPointerMove={mv} onPointerUp={up} onPointerCancel={up} />}
+    {oy && h && !son && <><div className="ak-u"><button className="yv" onClick={cik} aria-label="Çık"><Ik n="geri" /></button><span className="ak-p">{h.sira}.<small>sıra</small></span><i className="bs0" /><span className="ak-p">{h.halka}<small>/ {h.top} halka</small></span></div>
+      {h.say > 0 && <div className="ak-m s" key={h.say}>{h.say}</div>}{h.mesaj && <div className="ak-m" key={h.mesaj + h.halka}>{h.mesaj}</div>}{h.ok && !h.say && <svg className="kn-ok" viewBox="0 0 40 40" style={{ transform: `translate(-50%,-50%) rotate(${h.ok[0]}rad)` }}><path d="M20 4l12 26-12-7-12 7z" /></svg>}
+      <button className="ak-b dl kn-rz" style={{ '--w': h.ruz }} disabled={h.ruz < 0.3} onPointerDown={(e) => { e.stopPropagation(); g.current.esinti(); }}><svg viewBox="0 0 24 24"><path d="M3 9h10.500a2.800 2.800 0 10-2.700-3.600M3 13h15.200a2.800 2.800 0 11-2.700 3.600M3 17h7.500a2.200 2.200 0 11-2.100 2.800" /></svg></button><span className="ak-p kn-hz">{h.hiz}<small>km/sa</small></span>
+      {kn && <div className="kn-kn" style={{ left: kn[0], top: kn[1] }}><i style={{ transform: `translate(${kn[2]}px,${kn[3]}px)` }} /></div>}</>}
+    {scr === 'menu' && <Kapak id="kanat" s="Halkalardan süzül, ışık topla, rüzgârı arkana al." how={HOW} snd={snd} setSnd={setSnd}><button className="bt kp-bt" onClick={() => { FX.ui(); unlock(); goster(b); setScr('sec'); }}>Oyna</button></Kapak>}
+    {scr === 'sec' && <Secici b="Bölüm seç" L={L} v={b} on={goster} renkler={RENK} renk={renk} renkOn={(r) => goster(b, r)} basla={() => oyna()} geri={() => setScr('menu')} bt="Uç!" />}
+    {oy && son && <Sonuc ust={`${TEMA[BOLUM[son.no - 1].tema].t}, bölüm ${son.no}`} b={son.sira === 1 ? 'Birincisin!' : `${son.sira}. oldun`} yildiz={son.yl} od={od} L={son.L.map((r) => ({ ad: r.ad, renk: r.renk, ben: r.ben, sag: r.fin ? saat(r.fin) : `${r.halka} halka` }))}>{son.yl > 0 && son.no < 15 ? <button className="bt v" onClick={() => { window.__ads?.between?.(); oyna(son.no + 1); }}>Sıradaki bölüm</button> : <button className="bt v" onClick={() => oyna(son.no)}>Tekrar uç</button>}<button className="bt i2" onClick={cik}>Bölümler</button></Sonuc>}<Cagri mesgul={oy && !son} />{sor}</div>;
 }

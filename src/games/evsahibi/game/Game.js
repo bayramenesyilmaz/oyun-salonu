@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { EffectComposer, RenderPass, EffectPass, SMAAEffect, BloomEffect, VignetteEffect, ToneMappingEffect, ToneMappingMode } from 'postprocessing';
 import { VoiceSystem } from '@engine/voice.js';
 import { VoiceBank } from '@engine/voicebank.js';
-import { KeciAudio } from '../../keci/game/music.js';
+import { KeciAudio } from './music0.js';
 import { buildHouse, roomAt, FLOOR2, WALK_Z, STAIR } from './house.js';
 import { makePerson, makeCin } from './models.js';
 import { SPEAKERS, VOICE_INDEX, PRANKS, ITEMS, EPISODES, BARKS } from './story.js';

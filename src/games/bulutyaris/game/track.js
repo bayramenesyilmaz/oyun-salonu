@@ -13,21 +13,21 @@ const smooth = (a, b, x) => { const t = clampN((x - a) / (b - a), 0, 1); return 
 
 // Pist tanımları: kontrol noktaları (x, z), dalga (amp metre, per tepe sayısı), uçurumlar [merkez, derinlik, uzunluk, yumuşaklık] (tur oranı)
 export const TRACKS = [
-  { id: 'bulut', name: 'Bulut ovası', theme: 'cloud', desc: 'Klasik: hafif tepeler, 4 rampa',
+  { id: 'bulut', name: 'Bulut ovası', theme: 'cloud', desc: 'Yumuşak tepeler, dört rampa',
     ctrl: [[0, 0], [130, 0], [230, -50], [270, -150], [210, -240], [100, -265], [10, -215], [-70, -265], [-180, -250], [-260, -160], [-225, -50], [-125, 20]],
-    amp: 3, per: 7, ph: 0.6, cliffs: [[0.5, 9, 0.05, 0.026]], road: '#4d5270', curb: '#e8527a', laps: 3 },
-  { id: 'sehir', name: 'Şehir üstü', theme: 'city', desc: 'Altında devasa şehir, dik inişler',
+    amp: 3, per: 7, ph: 0.6, cliffs: [[0.5, 9, 0.05, 0.026]], road: '#5a6290', curb: '#ff5a86', laps: 3 },
+  { id: 'sehir', name: 'Şehir üstü', theme: 'city', desc: 'Işıklı kuleler, dik inişler',
     ctrl: [[0, 0], [150, -10], [280, -70], [340, -180], [300, -300], [180, -350], [60, -300], [40, -200], [-60, -150], [-180, -190], [-250, -290], [-340, -230], [-320, -100], [-200, -20]],
-    amp: 5, per: 9, ph: 1.2, cliffs: [[0.3, 12, 0.06, 0.026], [0.72, 10, 0.05, 0.026]], road: '#3a3f5c', curb: '#ffb02e', laps: 2 },
-  { id: 'okyanus', name: 'Okyanus kıyısı', theme: 'ocean', desc: 'Uçsuz okyanus, çok dalgalı yol',
+    amp: 5, per: 9, ph: 1.2, cliffs: [[0.3, 12, 0.06, 0.026], [0.72, 10, 0.05, 0.026]], road: '#4a4488', curb: '#ffb02e', laps: 2 },
+  { id: 'okyanus', name: 'Okyanus kıyısı', theme: 'ocean', desc: 'Adalar arasında dalgalı yol',
     ctrl: [[0, 0], [160, 0], [300, -40], [360, -140], [300, -230], [180, -250], [120, -170], [40, -120], [-60, -170], [-80, -280], [-190, -320], [-300, -250], [-320, -120], [-230, -30], [-110, 10]],
-    amp: 7, per: 11, ph: 2.1, cliffs: [[0.45, 11, 0.05, 0.026]], road: '#4a5870', curb: '#ffffff', laps: 2 },
-  { id: 'orman', name: 'Amazon ormanı', theme: 'forest', desc: 'Orman çatısı üstünde virajlı yol',
+    amp: 7, per: 11, ph: 2.1, cliffs: [[0.45, 11, 0.05, 0.026]], road: '#4f6a92', curb: '#ffffff', laps: 2 },
+  { id: 'orman', name: 'Amazon ormanı', theme: 'forest', desc: 'Ağaç tepelerinde sert virajlar',
     ctrl: [[0, 0], [110, 10], [190, -40], [200, -120], [140, -170], [150, -250], [80, -300], [0, -250], [-20, -170], [-100, -140], [-160, -200], [-230, -160], [-220, -70], [-140, -20]],
-    amp: 6, per: 10, ph: 0.2, cliffs: [[0.2, 10, 0.05, 0.026], [0.62, 12, 0.06, 0.026]], road: '#5b5240', curb: '#f2c230', laps: 3 },
-  { id: 'uzay', name: 'Uzay boşluğu', theme: 'space', desc: 'Yıldızlar arasında, dev tepeler',
+    amp: 6, per: 10, ph: 0.2, cliffs: [[0.2, 10, 0.05, 0.026], [0.62, 12, 0.06, 0.026]], road: '#6b5f5a', curb: '#f2c230', laps: 3 },
+  { id: 'uzay', name: 'Uzay boşluğu', theme: 'space', desc: 'Halkalı gezegen, dev tepeler',
     ctrl: [[0, 0], [150, -10], [280, -70], [340, -180], [300, -300], [180, -350], [60, -300], [40, -200], [-60, -150], [-180, -190], [-250, -290], [-340, -230], [-320, -100], [-200, -20]].map(([x, z]) => [x * 1.1, z * 1.1]),
-    amp: 8, per: 8, ph: 3.0, cliffs: [[0.38, 14, 0.06, 0.026], [0.8, 12, 0.05, 0.026]], road: '#232850', curb: '#6de0ff', laps: 2 },
+    amp: 8, per: 8, ph: 3.0, cliffs: [[0.38, 14, 0.06, 0.026], [0.8, 12, 0.05, 0.026]], road: '#3a3590', curb: '#6de0ff', laps: 2 },
 ];
 export const trackById = (id) => TRACKS.find((t) => t.id === id) || TRACKS[0];
 
@@ -133,7 +133,7 @@ function canvasTex(w, h, draw, rx = 1, ry = 1) {
 export function trackTextures(def = {}) {
   const road = canvasTex(128, 128, (g, w, h) => {
     g.fillStyle = def.road || '#4d5270'; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '0,0,0'},${Math.random() * 0.06})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+    for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '0,0,0'},${Math.random() * 0.06})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
     g.fillStyle = '#ffffff'; g.fillRect(w / 2 - 3, 8, 6, h * 0.5);
     g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(w * 0.06, 0, 3, h); g.fillRect(w * 0.94 - 3, 0, 3, h);
   });
@@ -141,12 +141,12 @@ export function trackTextures(def = {}) {
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
     g.fillStyle = def.curb || '#e8527a'; g.fillRect(0, 0, w, h / 2);
   });
-  const hazard = canvasTex(64, 64, (g, w, h) => {
+  const hazard = canvasTex(256, 256, (g, w, h) => { g.scale(4, 4); w = h = 64;
     g.fillStyle = '#f2c230'; g.fillRect(0, 0, w, h);
     g.fillStyle = '#23252e';
     for (let i = -2; i < 6; i++) { g.beginPath(); g.moveTo(i * 20, 0); g.lineTo(i * 20 + 10, 0); g.lineTo(i * 20 + 10 + 64, h); g.lineTo(i * 20 + 64, h); g.fill(); }
   });
-  const chevron = canvasTex(64, 64, (g, w, h) => {
+  const chevron = canvasTex(256, 256, (g, w, h) => { g.scale(4, 4); w = h = 64;
     g.fillStyle = '#12b6e0'; g.fillRect(0, 0, w, h);
     g.strokeStyle = '#fff6a0'; g.lineWidth = 9; g.lineJoin = 'miter';
     for (const y of [12, 40]) { g.beginPath(); g.moveTo(8, y + 18); g.lineTo(w / 2, y); g.lineTo(w - 8, y + 18); g.stroke(); }
@@ -208,23 +208,9 @@ export function buildTrackMesh(tr, tex) {
   };
   sideWall(-HW - 1.2);
   sideWall(HW + 1.2);
-  // korkuluklar
-  const rails = [];
-  for (let i = 0; i < N; i++) if (!noRail[i] && kind[i] === 0) rails.push(i);
-  const rg = new THREE.BoxGeometry(0.4, 0.8, STEP + 0.05);
-  const inst = new THREE.InstancedMesh(rg, new THREE.MeshLambertMaterial({ color: 0xf4f6ff, flatShading: true }), rails.length * 2);
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(1, 1, 1), ps = new THREE.Vector3();
-  let k = 0;
-  for (const i of rails) {
-    e.set(0, Math.atan2(tr.T[i].x, tr.T[i].z), 0);
-    q.setFromEuler(e);
-    for (const s of [-1, 1]) {
-      ps.set(P[i].x + R[i].x * s * (HW + 0.7), H[i] + 0.4, P[i].z + R[i].z * s * (HW + 0.7));
-      m4.compose(ps, q, sc);
-      inst.setMatrixAt(k++, m4);
-    }
-  }
-  group.add(inst);
+  // korkuluk: yuvarlak kesitli, kesintisiz şerit
+  const kor = (s, r, dy, mat) => { const pos = [], idx = [], M = 6; for (let i = 0; i < N; i++) { const j = w(i + 1); if (noRail[i] || noRail[j] || kind[i] || kind[j]) continue; const b = pos.length / 3; for (const q of [i, j]) for (let k = 0; k < M; k++) { const a = (k / M) * 6.2832, o = s * (HW + 0.75) + Math.cos(a) * r; pos.push(P[q].x + R[q].x * o, H[q] + dy + Math.sin(a) * r, P[q].z + R[q].z * o); } for (let k = 0; k < M; k++) { const n = (k + 1) % M; idx.push(b + k, b + n, b + M + k, b + n, b + M + n, b + M + k); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); group.add(new THREE.Mesh(g, mat)); };
+  for (const s of [-1, 1]) { kor(s, 0.3, 0.46, new THREE.MeshLambertMaterial({ color: '#ffffff', side: THREE.DoubleSide, emissive: '#8a8fa8', emissiveIntensity: 0.35 })); kor(s, 0.12, 0.92, new THREE.MeshBasicMaterial({ color: tr.def.curb === '#ffffff' ? '#ff5a2b' : tr.def.curb })); }
   // rampa ucunda ışıklı işaretler
   return group;
 }

@@ -2,17 +2,14 @@
 // Online'da her oyuncu yalnızca kendi savaşçısını yönetir; rakibin durumu ağdan gelir.
 // Vuruşu saldıran hesaplar ("hit" olayı gönderir), hasarı ve savunmayı vurulan oyuncu uygular.
 import { CHARACTERS, BODY, CHAIN } from '../../../characters/roster.js';
-import { drawFighter, drawSwoosh } from '../../../characters/rig.js';
-import { drawArena, ARENAS } from './arena.js';
+import { ARENA as ARENAS } from './arena.js';
+import { CIZIM } from './cizim.js';
 import { Sfx } from './sfx.js';
 import { Bot } from './bot.js';
 
 export const W = 800;
 export const H = 450;
 export const GROUND = 372;
-const SC = 1.1;
-const INK = '#141018';
-const FONT = '"Lilita One","Onest",system-ui,sans-serif';
 const ROUND_TIME = 60;
 const WIN_ROUNDS = 2;
 const FREE = new Set(['idle', 'walk', 'jump', 'block']);
@@ -60,6 +57,7 @@ export class Match {
     this.arenaKind = o.arena && o.arena !== 'random' ? o.arena : keys[Math.floor(Math.random() * keys.length)];
     const online = this.mode === 'online';
     this.F = [mkFighter(0, o.chars[0], o.nicks?.[0], !online || this.slot === 0), mkFighter(1, o.chars[1], o.nicks?.[1], !online || this.slot === 1)];
+    this.F.forEach((f, i) => { const g = o.guc?.[i] || {}; f.hpMax = f.hp = f.hpTrail = Math.round(f.ch.hp * (1 + (g.can || 0) * 0.06)); f.gm = 1 + (g.guc || 0) * 0.05; f.hm = 1 + (g.hiz || 0) * 0.025; f.es = o.esarp?.[i] || f.ch.colors.accent; });
     if (this.mode === 'bot') {
       this.F[1].bot = new Bot(o.diff);
       this.F[1].bot.m = this;
@@ -142,7 +140,7 @@ export class Match {
   }
 
   resize() {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(1.6, window.devicePixelRatio || 1); this.ks = null;
     const w = this.cv.clientWidth || 800;
     const h = this.cv.clientHeight || 450;
     this.cv.width = Math.round(w * dpr);
@@ -237,7 +235,7 @@ export class Match {
     this.phase = 'rend';
     this.phaseT = 0;
     if (w >= 0) this.wins[w]++;
-    this.banner = { text: why === 'ko' ? 'K.O.!' : 'SÜRE DOLDU', sub: w >= 0 ? this.F[w].ch.name + ' raundu aldı' : 'Berabere', t: 0 };
+    this.banner = { text: why === 'ko' ? 'Nakavt!' : 'Süre doldu', sub: w >= 0 ? this.F[w].ch.name + ' raundu aldı' : 'Berabere', t: 0 };
     this.flash = 0.5;
     this.flashCol = '#fff';
     this.winner = w;
@@ -326,7 +324,7 @@ export class Match {
       }
       case 'res': {
         if (e.r === 'blk' || e.r === 'gb') this.spark(this.foe.x - this.me.face * 14, this.foe.y + 70, '#9ad4ff', 6);
-        if (e.r === 'ctr') this.text(this.me.x, 190, 'KARŞILIK!', '#ffd166');
+        if (e.r === 'ctr') this.text(this.me.x, 190, 'Karşılık!', '#ffd166');
         break;
       }
       case 'pj':
@@ -346,7 +344,7 @@ export class Match {
           this.wins = e.wn || this.wins;
           this.phase = 'rend';
           this.phaseT = 0;
-          this.banner = { text: e.why === 'ko' ? 'K.O.!' : 'SÜRE DOLDU', sub: e.w >= 0 ? this.F[e.w].ch.name + ' raundu aldı' : 'Berabere', t: 0 };
+          this.banner = { text: e.why === 'ko' ? 'Nakavt!' : 'Süre doldu', sub: e.w >= 0 ? this.F[e.w].ch.name + ' raundu aldı' : 'Berabere', t: 0 };
           this.flash = 0.5;
           this.winner = e.w;
           this.sfx.play(e.why === 'ko' ? 'ko' : 'go');
@@ -565,7 +563,7 @@ export class Match {
       }
     }
     const dir = (inp.r ? 1 : 0) - (inp.l ? 1 : 0);
-    const sp = BODY.speed * f.ch.speed * (f.rage ? 1.08 : 1);
+    const sp = BODY.speed * f.ch.speed * f.hm * (f.rage ? 1.08 : 1);
     if (grounded) {
       f.vx = dir * sp * (dir === f.face ? 1 : 0.85);
       if (f.st !== 'jump') f.st = dir ? 'walk' : 'idle';
@@ -795,7 +793,7 @@ export class Match {
     const mul = 1 + Math.min(f.cb, 6) * 0.04;
     const info = {
       fr: f.slot,
-      dmg: r1((ex.dmg ?? mv.dmg) * rage * mul),
+      dmg: r1((ex.dmg ?? mv.dmg) * rage * mul * f.gm),
       kb: ex.kb ?? mv.kb ?? 150,
       stun: ex.stun ?? mv.stun ?? 0.3,
       down: ex.down ?? mv.down ?? false,
@@ -820,14 +818,14 @@ export class Match {
     const cx = o.x - info.dir * 10;
     const cy = o.y + 72;
     if (res === 'ctr') {
-      this.text(o.x, 190, 'KARŞILIK!', '#ffd166');
+      this.text(o.x, 190, 'Karşılık!', '#ffd166');
       return;
     }
     if (res === 'blk' || res === 'gb') {
       st.blocks++;
       this.spark(cx, cy, '#9ad4ff', 6);
       f.meter = Math.min(100, f.meter + info.dmg * 0.4);
-      if (res === 'gb') this.text(o.x, 190, 'GUARD KIRILDI!', '#9ad4ff');
+      if (res === 'gb') this.text(o.x, 190, 'Kalkan kırıldı!', '#9ad4ff');
       return;
     }
     st.hits++;
@@ -971,343 +969,6 @@ export class Match {
     this.texts = this.texts.filter((t) => t.life > 0);
   }
 
-  // ——— çizim ———
-  draw() {
-    const c = this.c;
-    const cw = this.cw;
-    const chh = this.ch;
-    const hs = Math.min(cw / W, chh / H);
-    this.hs = hs;
-    this.ox = (cw - W * hs) / 2;
-    this.oy = (chh - H * hs) / 2;
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.fillStyle = '#1b1432';
-    c.fillRect(0, 0, cw, chh);
-
-    // dünya (kamera)
-    c.save();
-    const z = this.zoom;
-    const sx = this.shake ? rnd(-this.shake, this.shake) : 0;
-    const sy = this.shake ? rnd(-this.shake, this.shake) : 0;
-    c.translate(cw / 2 + sx * hs, chh / 2 + sy * hs);
-    c.scale(hs * z, hs * z);
-    c.translate(-this.camX, -(H / 2 + (z - 1) * 30));
-    drawArena(c, this.arenaKind, this.time, GROUND);
-    if (this.dim > 0.01) {
-      c.fillStyle = 'rgba(8,4,20,' + this.dim + ')';
-      c.fillRect(-700, -300, 2200, 1000);
-    }
-
-    for (const f of this.F) {
-      const gx = f.x;
-      const sh = clamp(1 - f.y / 220, 0.4, 1);
-      c.fillStyle = 'rgba(0,0,0,0.32)';
-      c.beginPath();
-      c.ellipse(gx, GROUND + 4, 36 * sh, 7 * sh, 0, 0, 7);
-      c.fill();
-    }
-    // kesikler
-    for (const e of this.fx) if (e.t === 'cut') this.drawCut(c, e);
-    // savaşçılar: saldıran öne
-    const order = [...this.F].sort((p, q) => (p.st === 'atk' ? 1 : 0) - (q.st === 'atk' ? 1 : 0));
-    for (const f of order) {
-      const o = { x: f.x, y: GROUND - f.y, scale: SC, face: f.face, rage: f.rage, alpha: f.inv > 0 && f.st !== 'atk' && Math.floor(this.time * 20) % 2 ? 0.55 : 1 };
-      drawFighter(c, f, this.time, o);
-      drawSwoosh(c, f, o);
-    }
-    this.drawProj(c);
-    for (const e of this.fx) this.drawFx(c, e);
-    for (const t of this.texts) {
-      const a = clamp(t.life / 0.35, 0, 1);
-      c.globalAlpha = a;
-      c.font = '26px ' + FONT;
-      c.textAlign = 'center';
-      c.lineWidth = 5;
-      c.strokeStyle = INK;
-      c.strokeText(t.s, t.x, t.y);
-      c.fillStyle = t.col;
-      c.fillText(t.s, t.x, t.y);
-      c.globalAlpha = 1;
-    }
-    c.restore();
-
-    if (this.flash > 0) {
-      c.fillStyle = this.flashCol;
-      c.globalAlpha = clamp(this.flash * 2, 0, 0.55);
-      c.fillRect(0, 0, cw, chh);
-      c.globalAlpha = 1;
-    }
-
-    // HUD
-    c.save();
-    c.translate(this.ox, this.oy);
-    c.scale(hs, hs);
-    this.drawHud(c);
-    c.restore();
-  }
-
-  drawCut(c, e) {
-    const a = clamp(e.life / e.max, 0, 1);
-    c.save();
-    c.globalAlpha = a;
-    c.strokeStyle = '#ffffff';
-    c.lineCap = 'round';
-    c.lineWidth = 14 * a + 2;
-    c.beginPath();
-    c.moveTo(e.x1, e.y - 12);
-    c.lineTo(e.x2, e.y + 12);
-    c.stroke();
-    c.strokeStyle = INK;
-    c.lineWidth = 3;
-    c.stroke();
-    c.restore();
-  }
-
-  drawProj(c) {
-    for (const p of this.proj) {
-      const dir = p.vx >= 0 ? 1 : -1;
-      const gy = GROUND - p.y;
-      c.save();
-      c.translate(p.x, gy);
-      if (p.spr === 'wave' || p.spr === 'quake') {
-        const h = p.spr === 'quake' ? 56 : 34;
-        c.scale(dir, 1);
-        c.beginPath();
-        c.moveTo(-18, 0);
-        c.quadraticCurveTo(-4, -h, 20, -h * 0.2);
-        c.lineTo(22, 0);
-        c.closePath();
-        c.fillStyle = p.spr === 'quake' ? '#ffd166' : '#c9a26b';
-        c.fill();
-        c.lineWidth = 3;
-        c.strokeStyle = INK;
-        c.stroke();
-      } else {
-        const ang = Math.atan2(-(p.vy || 0), p.vx || 0.0001) + (p.vx < 0 ? 0 : 0);
-        c.rotate(Math.atan2(-(p.vy || 0), p.vx));
-        const L = p.spr === 'bolt' ? 40 : 28;
-        c.lineCap = 'round';
-        c.strokeStyle = INK;
-        c.lineWidth = 6;
-        c.beginPath();
-        c.moveTo(-L, 0);
-        c.lineTo(0, 0);
-        c.stroke();
-        c.strokeStyle = p.spr === 'bolt' ? '#ffd166' : '#e6edf5';
-        c.lineWidth = 3;
-        c.beginPath();
-        c.moveTo(-L, 0);
-        c.lineTo(0, 0);
-        c.stroke();
-        c.fillStyle = p.spr === 'bolt' ? '#ffd166' : '#e6edf5';
-        c.strokeStyle = INK;
-        c.lineWidth = 2;
-        c.beginPath();
-        c.moveTo(0, -5);
-        c.lineTo(10, 0);
-        c.lineTo(0, 5);
-        c.closePath();
-        c.fill();
-        c.stroke();
-        void ang;
-      }
-      c.restore();
-    }
-  }
-
-  drawFx(c, e) {
-    const a = clamp(e.life / e.max, 0, 1);
-    if (e.t === 'sp') {
-      c.globalAlpha = a;
-      c.fillStyle = e.col;
-      c.beginPath();
-      c.arc(e.x, e.y, e.sz * (0.4 + a * 0.6), 0, 7);
-      c.fill();
-      c.globalAlpha = 1;
-    } else if (e.t === 'ring') {
-      c.globalAlpha = a;
-      c.strokeStyle = e.col;
-      c.lineWidth = 6 * a + 1;
-      c.beginPath();
-      c.arc(e.x, e.y, e.r * (1 - a) + 8, 0, 7);
-      c.stroke();
-      c.globalAlpha = 1;
-    } else if (e.t === 'star') {
-      c.globalAlpha = a;
-      c.fillStyle = e.col;
-      c.strokeStyle = INK;
-      c.lineWidth = 2.5;
-      const R = 12 + 22 * (1 - a);
-      c.beginPath();
-      for (let i = 0; i < 16; i++) {
-        const r = i % 2 ? R * 0.45 : R;
-        const ang = (i / 16) * Math.PI * 2;
-        c.lineTo(e.x + Math.cos(ang) * r, e.y + Math.sin(ang) * r);
-      }
-      c.closePath();
-      c.fill();
-      c.stroke();
-      c.globalAlpha = 1;
-    }
-  }
-
-  drawHud(c) {
-    const [a, b] = this.F;
-    c.textBaseline = 'alphabetic';
-    const bar = (f, x, right) => {
-      const w = 330;
-      const hy = 16;
-      const frac = clamp(f.hp / f.hpMax, 0, 1);
-      const tr = clamp(f.hpTrail / f.hpMax, 0, 1);
-      c.lineWidth = 4;
-      c.strokeStyle = INK;
-      c.fillStyle = '#2a2140';
-      c.beginPath();
-      c.roundRect ? c.roundRect(x, hy, w, 24, 8) : c.rect(x, hy, w, 24);
-      c.fill();
-      c.stroke();
-      const fillX = (fr) => (right ? x + 3 : x + w - 3 - (w - 6) * fr);
-      c.fillStyle = '#ffd166';
-      c.fillRect(fillX(tr), hy + 3, (w - 6) * tr, 18);
-      c.fillStyle = frac > 0.3 ? '#6cbf6a' : '#e0675a';
-      c.fillRect(fillX(frac), hy + 3, (w - 6) * frac, 18);
-      // enerji
-      const my = hy + 30;
-      c.fillStyle = '#2a2140';
-      c.fillRect(x, my, w, 9);
-      c.strokeRect(x, my, w, 9);
-      const mf = clamp(f.meter / 100, 0, 1);
-      const full = f.meter >= 100;
-      c.fillStyle = full ? (Math.floor(this.time * 8) % 2 ? '#fff3a0' : '#ffb347') : '#4aa3d8';
-      const mx = right ? x + 2 : x + w - 2 - (w - 4) * mf;
-      c.fillRect(mx, my + 2, (w - 4) * mf, 5);
-      // isim
-      c.font = '17px ' + FONT;
-      c.textAlign = right ? 'left' : 'right';
-      const nx = right ? x : x + w;
-      c.lineWidth = 4;
-      c.strokeStyle = INK;
-      const label = f.ch.name.toUpperCase() + (f.nick ? '  ·  ' + f.nick : '');
-      c.strokeText(label, nx, hy + 56);
-      c.fillStyle = f.ch.colors.accent === '#e6edf5' ? '#fff' : f.ch.colors.body;
-      c.fillText(label, nx, hy + 56);
-      if (full) {
-        c.font = '13px ' + FONT;
-        c.textAlign = right ? 'right' : 'left';
-        const t2 = 'BİTİRİŞ HAZIR';
-        const tx = right ? x + w : x;
-        c.strokeText(t2, tx, hy + 56);
-        c.fillStyle = '#ffd166';
-        c.fillText(t2, tx, hy + 56);
-      }
-      // özel bekleme
-      const cdW = 56;
-      const cdx = right ? x : x + w - cdW;
-      c.fillStyle = '#2a2140';
-      c.fillRect(cdx, hy + 62, cdW, 6);
-      c.fillStyle = f.scd <= 0 ? '#9ad4ff' : '#6b6385';
-      const cf = f.scd <= 0 ? 1 : 1 - f.scd / f.ch.scd;
-      c.fillRect(cdx, hy + 62, cdW * cf, 6);
-      // raund puanları
-      for (let i = 0; i < WIN_ROUNDS; i++) {
-        const px = right ? x + w - 12 - i * 22 : x + 12 + i * 22;
-        c.beginPath();
-        c.arc(px, hy + 72, 7, 0, 7);
-        c.fillStyle = this.wins[f.slot] > i ? '#ffd166' : '#2a2140';
-        c.fill();
-        c.lineWidth = 3;
-        c.stroke();
-      }
-    };
-    bar(a, 20, false);
-    bar(b, 450, true);
-    // zamanlayıcı
-    c.beginPath();
-    c.arc(400, 36, 27, 0, 7);
-    c.fillStyle = '#2a2140';
-    c.fill();
-    c.lineWidth = 4;
-    c.strokeStyle = INK;
-    c.stroke();
-    c.font = '28px ' + FONT;
-    c.textAlign = 'center';
-    c.fillStyle = this.timer < 10 && this.phase === 'fight' ? '#ff6b5e' : '#fff';
-    c.fillText(String(Math.max(0, Math.ceil(this.timer))), 400, 46);
-    // kombo
-    for (const f of this.F) {
-      if (f.cb >= 2 && f.cbT > 0) {
-        const x = f.slot ? 640 : 160;
-        const pop = 1 + Math.max(0, f.cbT - 1.4) * 1.5;
-        c.save();
-        c.translate(x, 150);
-        c.scale(pop, pop);
-        c.font = '34px ' + FONT;
-        c.textAlign = 'center';
-        c.lineWidth = 6;
-        c.strokeStyle = INK;
-        c.strokeText(f.cb + ' KOMBO!', 0, 0);
-        c.fillStyle = f.cb >= 4 ? '#ffd166' : '#fff';
-        c.fillText(f.cb + ' KOMBO!', 0, 0);
-        c.restore();
-      }
-    }
-    // bitiriş şeridi
-    if (this.finBan) {
-      const t = this.finBan.t;
-      const k = t < 0.15 ? t / 0.15 : 1;
-      c.save();
-      c.globalAlpha = t > 0.9 ? clamp((1.1 - t) / 0.2, 0, 1) : 1;
-      c.translate(400, 210);
-      c.rotate(-0.06);
-      c.fillStyle = INK;
-      c.fillRect(-W * k, -38, W * 2 * k, 76);
-      c.fillStyle = this.finBan.col;
-      c.fillRect(-W * k, -30, W * 2 * k, 60);
-      c.font = '44px ' + FONT;
-      c.textAlign = 'center';
-      c.lineWidth = 7;
-      c.strokeStyle = INK;
-      const nm = this.finBan.name.toUpperCase() + '!';
-      c.strokeText(nm, 0, 15);
-      c.fillStyle = '#fff';
-      c.fillText(nm, 0, 15);
-      c.restore();
-    }
-    // afiş
-    const phase = this.phase;
-    let big = '';
-    let sub = '';
-    if (phase === 'intro') {
-      if (this.phaseT < 1.3) {
-        big = 'RAUND ' + this.round;
-        sub = this.F[0].ch.name + '  ×  ' + this.F[1].ch.name;
-      } else big = 'SAVAŞ!';
-    } else if (phase === 'wait') {
-      big = '';
-    } else if ((phase === 'rend') && this.banner) {
-      big = this.banner.text;
-      sub = this.banner.sub;
-    } else if (phase === 'fight' && this.phaseT < 0.6) big = 'SAVAŞ!';
-    if (big) {
-      const pop = phase === 'fight' ? 1 + (0.6 - this.phaseT) * 0.5 : 1;
-      c.save();
-      c.translate(400, 190);
-      c.scale(pop, pop);
-      c.font = '78px ' + FONT;
-      c.textAlign = 'center';
-      c.lineWidth = 10;
-      c.strokeStyle = INK;
-      c.strokeText(big, 0, 0);
-      c.fillStyle = phase === 'rend' ? '#ffd166' : '#fff';
-      c.fillText(big, 0, 0);
-      if (sub) {
-        c.font = '24px ' + FONT;
-        c.lineWidth = 6;
-        c.strokeText(sub, 0, 40);
-        c.fillStyle = '#fff';
-        c.fillText(sub, 0, 40);
-      }
-      c.restore();
-    }
-  }
+  // çizim cizim.js içinde
 }
+Object.assign(Match.prototype, CIZIM);

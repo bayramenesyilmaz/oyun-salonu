@@ -5,9 +5,11 @@ const LEVELS = {
   zor: { react: 0.16, aggr: 0.9, block: 0.78, plan: 0.95, tick: 0.18 },
 };
 
+// sayı verilirse 0-11 arası rakip sırası: her rakip bir öncekinden atik
+const ara = (n) => { const u = Math.min(1, n / 11); return { react: 0.62 - u * 0.47, aggr: 0.3 + u * 0.6, block: 0.12 + u * 0.64, plan: 0.4 + u * 0.55, tick: 0.56 - u * 0.38 }; };
 export class Bot {
   constructor(level = 'orta') {
-    this.p = LEVELS[level] || LEVELS.orta;
+    this.p = typeof level === 'number' ? ara(level) : LEVELS[level] || LEVELS.orta;
     this.think = 0.3;
     this.dir = 0;
     this.dirT = 0;

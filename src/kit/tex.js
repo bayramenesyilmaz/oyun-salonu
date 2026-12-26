@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { T } from '../games/operasyon/game/tex.js';
+import { T } from './blokdoku.js';
 // Kitin ek dokuları (pikselli, küçük canvas). Operasyon dokuları T ile birlikte kullanılır.
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 function mk(size, draw, seed = 1) {
