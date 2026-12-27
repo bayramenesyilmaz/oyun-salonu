@@ -30,12 +30,12 @@ const yap = (tur) => ({
   skip(S, M) { return M.next(S); },
   Game: class {
     constructor(st, M) { this.st = st; this.M = M; this.harf = 0; this.yb = []; st.draw = (g) => this.draw(g); st.onResize = () => { this.res = 0; this.fit(); }; }
-    fit() { const s = this.st, N = this.g?.N || 3, dik = s.H > s.W, b = tur === 'sos' ? 1 : 0; this.dik = dik; const kw = s.W - (dik ? 34 : b * 170 + 60), kh = s.H - (dik ? 250 + b * 110 : 118), z = Math.min(kw, kh) / (N + 0.5); this.z = z; s.aim(!dik && b ? 85 / z : 0, dik ? (b ? 30 : -18) / z : -42 / z, z, 0); }
+    fit() { const s = this.st, N = this.g?.N || 3, dik = s.H > s.W, b = tur === 'sos' ? 1 : 0; this.dik = dik; const kw = s.W - (dik ? 34 : s.pay + b * 130 + 30), kh = s.H - (dik ? 250 + b * 110 : 34), z = Math.min(kw, kh) / (N + 0.5); this.z = z; s.aim(dik ? 0 : (b * 65 - s.pay / 2) / z, dik ? (b ? 30 : -18) / z : 0, z, 0); }
     load(g) { const y = !this.g || this.g.N !== g.N; this.g = g; this.an = null; this.vur = null; if (y) { this.res = 0; this.fit(); } }
     turn(t) { this.t = t; const D = { xox: 'Boş bir kareye dokun', sos: 'Harfini seç, boş kareye dokun', kutu: 'İki nokta arasına dokunup çizgi çek' }; this.M.set({ tip: t.mine && this.st.H > this.st.W ? D[tur] : null }); }
     idle() { this.t = null; this.M.set({ tip: null }); }
     // harf düğmelerinin ekrandaki yeri
-    dug(h) { const s = this.st; return this.dik ? [s.W / 2 + (h ? 62 : -62), s.H / 2 + (this.g.N / 2) * this.z - s.c.y * this.z + 82, 50] : [92, s.H / 2 - 30 + (h ? 62 : -62), 50]; }
+    dug(h) { const s = this.st; return this.dik ? [s.W / 2 + (h ? 62 : -62), s.H / 2 + (this.g.N / 2) * this.z - s.c.y * this.z + 82, 50] : [s.W / 2 - s.c.x * this.z + (this.g.N / 2 + 0.4) * this.z + 66, s.H / 2 + (h ? 62 : -62), 50]; }
     hangi(x, y) { const N = this.g.N, a = this.st.sx(x) + N / 2, b = this.st.sy(y) + N / 2; if (tur !== 'kutu') { const X = Math.floor(a), Y = Math.floor(b); return X < 0 || Y < 0 || X >= N || Y >= N ? -1 : Y * N + X; } let e = -1, u = 0.55; const H = N * (N + 1), X = Math.floor(a), Y = Math.floor(b); for (const [i, d, ok] of [[Math.round(b) * N + X, Math.abs(b - Math.round(b)), X >= 0 && X < N && Math.round(b) >= 0 && Math.round(b) <= N], [H + Y * (N + 1) + Math.round(a), Math.abs(a - Math.round(a)), Y >= 0 && Y < N && Math.round(a) >= 0 && Math.round(a) <= N]]) if (ok && d < u && this.g.c[i] < 0) { u = d; e = i; } return e; }
     down(x, y) { if (!this.t?.mine || this.M.busy) return; if (tur === 'sos') for (const h of [0, 1]) { const [a, b, r] = this.dug(h); if (Math.hypot(x - a, y - b) < r + 8) { this.harf = h; FX.ui(); return; } } this.bas = 1; this.move(x, y); }
     move(x, y) { if (!this.bas) return; const i = this.hangi(x, y); this.vur = i >= 0 && this.g.c[i] < 0 ? i : null; if (i >= 0) this.M.aimed([this.vur ?? -1, this.harf]); }

@@ -3,7 +3,7 @@
 import '../../parti/cevir.js';
 import { useEffect, useRef, useState } from 'react';
 import Cagri from '../../parti/Cagri.jsx';
-import Oda, { Kapak, useAd, useBanner } from '../../parti/ui.jsx';
+import Oda, { arada, Kapak, useAd, useBanner } from '../../parti/ui.jsx';
 import { Odul, useOdul } from '../../parti/Lig.jsx';
 import { FX, unlock, setSound } from '../masa/sfx.js';
 import { deste, KART } from './kartlar.js';
@@ -26,13 +26,13 @@ export default function App() {
   const snap = (r) => { if (r === 1) { FX.good(); vib(30); } else if (r === -1) { FX.bad(); vib([60, 40, 60]); } else FX.ui(); };
   const wire = (room, meta) => { G.room = room; G.P = meta.order.map((u) => ({ id: u, n: room.players[u]?.n || 'Oyuncu' })); G.deck = deste(meta.seed); const N = G.P.length; room.on('pos', (u, v) => { if (!v?.a) return; try { const m = JSON.parse(v.a); if (m.s) sync(m.s); else if (m.bz !== undefined) { const s = sr.current; if (s?.ph === 'oyun' && G.P[s.t % N].id === room.uid && s.ci === m.bz) act(-1, true); } } catch { /* bozuk kayıt */ } }); room.on('closed', () => leave('Kurucu odadan ayrıldı.')); room.on('players', (pl) => { const c = G.P.filter((p) => pl[p.id]).length; if (c < 2) leave('Arkadaşın ayrıldı.'); else if (sr.current && !pl[G.P[sr.current.t % N].id] && G.P.find((p) => pl[p.id])?.id === room.uid && sr.current.ph !== 'son') next(); }); sr.current = null; setS({ ...fresh(0, { units: N === 4 ? 2 : N === 3 ? 3 : 1, sec: meta.sec || 60, turns: (meta.rounds || 2) * N }) }); setScr('oyun'); };
   const local = () => { unlock(); G.room = null; G.P = null; G.deck = deste(1 + Math.floor(Math.random() * 1e6)); sr.current = null; setS(fresh(0, { units: 2, sec, turns: rounds * 2 })); setScr('oyun'); };
-  const leave = (m) => { const had = sr.current?.ph === 'son'; G.room?.leave?.(); G.room = null; sr.current = null; setS_(null); setMsg(m || ''); setScr('menu'); if (QS.get('oda')) history.replaceState(null, '', location.pathname); if (had) window.__ads?.between?.(); };
+  const leave = (m) => { const had = sr.current?.ph === 'son'; G.room?.leave?.(); G.room = null; sr.current = null; setS_(null); setMsg(m || ''); setScr('menu'); if (QS.get('oda')) history.replaceState(null, '', location.pathname); if (had) window.__ads?.ara?.(); };
   const cp = () => JSON.parse(JSON.stringify(sr.current));
   const start = () => { unlock(); FX.turn(); const s = cp(); s.ph = 'oyun'; s.pas = 3; s.log = []; G.end = performance.now() + s.opt.sec * 1000; push(s); };
   const act = (r, remote, who) => { const s = cp(); if (s.ph !== 'oyun' || (r === 0 && s.pas <= 0)) return; if (r === 0) s.pas--; const u = unitOf(s); s.sc[u] = s.sc[u] + r; if (r === 1 && who !== undefined) s.sc[who]++; s.log.push([G.deck[s.ci % KART.length], r]); s.ci++; snap(r); push(s); };
   const next = () => { const s = cp(); s.t++; s.ph = s.t >= s.opt.turns ? 'son' : 'hazir'; if (s.ph === 'son') FX.win(); s.log = []; push(s); };
   const buzz = () => { vib(60); FX.bad(); G.room.sendPos({ a: JSON.stringify({ bz: sr.current.ci, k: Math.random() }), x: 0, y: 0 }); };
-  const again = () => { const s = fresh(sr.current.n, sr.current.opt); s.ci = sr.current.ci; push(s); window.__ads?.between?.(); };
+  const again = () => arada(() => { const s = fresh(sr.current.n, sr.current.opt); s.ci = sr.current.ci; push(s); });
   // süre
   useEffect(() => { if (S?.ph !== 'oyun') return; const id = setInterval(() => { const l = Math.max(0, Math.ceil((G.end - performance.now()) / 1000)); setLeft((o) => { if (o !== l && l <= 5 && l > 0) FX.knock(0.8); return l; }); if (l <= 0 && mine && sr.current.ph === 'oyun') { FX.crash(); vib([120, 60, 200]); const s = cp(); s.ph = 'ozet'; push(s); } }, 100); setLeft(S.opt.sec); return () => clearInterval(id); /* eslint-disable-next-line */ }, [S?.ph, S?.t]);
   if (import.meta.env.DEV) window.__y = { S: () => sr.current, act, start, next, mine, rival };

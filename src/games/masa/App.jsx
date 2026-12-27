@@ -1,7 +1,7 @@
 // Arkadaşla oynanan masa oyunları: her oyun kendi adresinde ayrı oyundur, menü ve oda ekranı ortaktır.
 import '../../parti/cevir.js';
 import { useEffect, useRef, useState } from 'react';
-import Oda, { Kapak, useAd, useBanner, Ik, Secenek, botAd } from '../../parti/ui.jsx';
+import Oda, { arada, Kapak, useAd, useBanner, Ik, Secenek, botAd } from '../../parti/ui.jsx';
 import Cagri from '../../parti/Cagri.jsx';
 import { gorun } from '../../parti/salon.js';
 import Laf from '../../parti/Laf.jsx';
@@ -41,6 +41,7 @@ const tohum = (v) => { let s = 1 + Math.floor(Math.random() * 9990); if (G.har &
 const pref = () => { try { return JSON.parse(localStorage.getItem('masa') || '{}'); } catch { return {}; } };
 const BOTS = ['Kaptan', 'Zeynep', 'Usta'];
 
+const DIZ = ['seri', 'cift', 'oto']; // taş dizme düğmeleri: yan ekranda ıstakanın soluna, hamle düğmeleri sağına geçer
 export default function App() {
   const cv = useRef(null), eng = useRef({}), bot0 = useRef(0), [scr, setScr] = useState(QS.get('oda') || QS.get('hizli') || QS.get('cagir') ? 'lobby' : 'menu'), [nick, sor] = useAd(), [ok, setOk] = useState({ k: G.tip?.[G.dort ? 1 : 0].id, y: G.yer?.[0][0], h: -1, z: 1 }), [bek, setBek] = useState(0), [niyet, setNiyet] = useState(null), [od, setOd] = useState(null), [snd, setSnd] = useState(pref().snd !== false), [h, setH] = useState(null), [over, setOver] = useState(null), [msg, setMsg] = useState(''), [names, setNames] = useState(pref().names || ['', '', '', '']), [cnt, setCnt] = useState(2), [busy, setBusy] = useState(false), [call, setCall] = useState(null);
   useEffect(() => { try { localStorage.setItem('masa', JSON.stringify({ ...pref(), snd, names })); } catch { /* yok */ } setSound(snd); }, [nick, snd, names]);
@@ -59,7 +60,7 @@ export default function App() {
     setBusy(false);
   };
   const [stars, setStars] = useState(readStars); const solo = (lv) => play([{ id: 'ben', n: me, kind: 'me', c: COLORS[0] }], null, {}, { lv });
-  const again = (d) => { window.__ads?.between?.(); const m = eng.current.match, lv = Math.min(G.solo, m.opt.lv + d); setOver(null); m.opt.lv = lv; m.rematch(); }, sec = (f) => { FX.ui(); setMsg(''); if (SECIM.length) { setNiyet(() => f); setScr('tip'); } else f(); };
+  const again = (d) => arada(() => { const m = eng.current.match, lv = Math.min(G.solo, m.opt.lv + d); setOver(null); m.opt.lv = lv; m.rematch(); }), sec = (f) => { FX.ui(); setMsg(''); if (SECIM.length) { setNiyet(() => f); setScr('tip'); } else f(); };
   if (import.meta.env.DEV) { window.__play = play; window.__solo = solo; }
   const Ov = (v) => { const o = {}; if (G.tip) o.k = v.k; if (G.yer) o.y = v.y; if (G.zor) o.z = v.z; return Object.keys(o).length ? o : undefined; }, O = Ov(ok), local = () => play(Array.from({ length: cnt }, (_, i) => ({ id: 'y' + i, n: names[i].trim() || (i ? `${i + 1}. Oyuncu` : me), kind: 'local', c: COLORS[i] })), null, { seed: tohum(ok) }, O);
   const mac = (n) => play([{ id: 'ben', n: me, kind: 'me', c: COLORS[0] }, { id: 'bot', n: LIG[id].ad[n], kind: 'bot', c: COLORS[1] }], null, {}, { lig: { n }, don: donanim(id) });
@@ -68,10 +69,10 @@ export default function App() {
   const isin = () => { setBek(1); bot(); };
   const online = (room, host, meta) => { const pl = room.players; setBek(0); gorun({ g: id }); play(meta.order.map((u, i) => (/^bot/.test(u) ? { id: u, n: botAd(i), kind: 'bot', c: COLORS[i] } : { id: u, n: pl[u]?.n || 'Oyuncu', kind: u === room.uid ? 'me' : 'remote', c: COLORS[i] })), room, meta, meta.opt); };
   const ptr = (f) => (e) => { const g = eng.current.match?.game; if (!g || eng.current.match.dead) return; if (f === 'down') { unlock(); e.currentTarget.setPointerCapture?.(e.pointerId); eng.current.pid = e.pointerId; } else if (eng.current.pid !== e.pointerId) return; g[f]?.(e.clientX, e.clientY); if (f === 'up') eng.current.pid = null; };
-  const quit = () => { if (over) window.__ads?.between?.(); stop(); setOver(null); setH(null); if (bek) { setBek(0); setScr('lobby'); return; } setScr('menu'); if (QS.get('oda')) history.replaceState(null, '', location.pathname); };
+  const quit = () => { if (over) window.__ads?.ara?.(); stop(); setOver(null); setH(null); if (bek) { setBek(0); setScr('lobby'); return; } setScr('menu'); if (QS.get('oda')) history.replaceState(null, '', location.pathname); };
   const g = () => eng.current.match?.game, M = eng.current.match, sc = (i) => (M?.def.scoreText ? M.def.scoreText(M.S, i) : h.sc[i] + (M?.def.unit || ''));
   return (
-    <div className={'ms' + (h?.gizle && scr === 'play' ? ' gz' : '')}>
+    <div className={'ms o-' + id + (h?.gizle && scr === 'play' ? ' gz' : '') + (scr === 'play' ? ' ' + (eng.current.match?.def.sade || (id === 'kostebek' ? '' : 'sut')) : '')}>
       <canvas ref={cv} className="ms-cv" />
       {scr === 'play' && <div className="ms-touch" onPointerDown={ptr('down')} onPointerMove={ptr('move')} onPointerUp={ptr('up')} onPointerCancel={ptr('up')} />}
       {scr === 'play' && busy && !h && <div className="ms-load">Hazırlanıyor…</div>}
@@ -97,7 +98,7 @@ export default function App() {
           {h.bar != null && <div className="ms-bar"><i style={{ width: h.bar * 100 + '%', background: h.bar > 0.9 ? '#5dff9a' : h.bar > 0.6 ? '#ffd23f' : '#ff8a5a' }} /></div>}
           {h.up && !h.rot && !h.busy && <div className="ms-ud"><button onClick={() => { const q = g(); q.zy = Math.min(q.ty, q.zy + 1.8); q.view(5); }}>▲</button><button onClick={() => { const q = g(); q.zy = Math.max(1.5, q.zy - 1.8); q.view(5); }}>▼</button></div>}
           {h.dgm && !h.busy && h.mine && <div className="ms-act"><button onClick={() => { FX.ui(); g().bas(); }}>{h.dgm}</button></div>}
-          {h.dg && (h.dgh || (h.mine && !h.busy)) && <div className={'ms-dg' + (h.dgh ? ' yan' : '')} style={{ bottom: h.dgy }}>{h.dg.map((q) => <button key={q.k} className={(q.v ? 'v' : '') + (q.a ? ' a' : '') + (q.o ? ' o' + q.o : '')} disabled={q.d} onClick={() => { FX.ui(); g()?.dugme(q.k); }}>{q.t}</button>)}</div>}
+          {h.dg && (h.dgh || (h.mine && !h.busy)) && <div className={'ms-dg' + (h.dgh ? ' yan' : '')} style={{ bottom: h.dgy }}>{(h.dgh ? [['sol', h.dg.filter((q) => DIZ.includes(q.k))], ['sag', h.dg.filter((q) => !DIZ.includes(q.k))]].reverse() : [['', h.dg]]).map(([y, L]) => <span key={y} className={y}>{L.map((q) => <button key={q.k} className={(q.v ? 'v' : '') + (q.a ? ' a' : '') + (q.o ? ' o' + q.o : '')} disabled={q.d} onClick={() => { FX.ui(); g()?.dugme(q.k); }}>{q.t}</button>)}</span>)}</div>}
           {h.rot && !h.busy && h.mine && h.P[h.turn].kind !== 'bot' && <div className="ms-act"><button className="w" onClick={() => g().rotate()}>Çevir</button><button onClick={() => g().release()}>Bırak</button></div>}
         </>
       )}
@@ -122,8 +123,8 @@ export default function App() {
       {over && h && over.stars === undefined && (
         <div className="ms-over"><small>{over.txt}</small><h2>{bera(M) ? 'Berabere!' : over.team ? 'Takım kazandı!' : `${h.P[over.rank[0]].n} kazandı!`}</h2>
           <ol>{over.rank.map((i, k) => <li key={i} style={{ '--c': h.P[i].c }}><b>{over.loser === i ? '✕' : over.team ? (k < 2 ? 1 : 2) : k + 1}</b><span>{h.P[i].n}</span><em>{id === 'denge' ? `${h.sc[i]} hamle` : sc(i)}</em></li>)}</ol>
-          <Odul key={over.txt} o={od} />{M?.opt?.lig && over.rank[0] === 0 && !bera(M) && M.opt.lig.n < 11 && <button className="ms-go" onClick={() => { window.__ads?.between?.(); setOver(null); mac(M.opt.lig.n + 1); }}>Sıradaki rakip</button>}{M?.opt?.lig && LIG[id].guc.length > 0 && <button className="ms-go alt" onClick={() => { quit(); setScr('lig'); }}>Güçlen</button>}
-          {!M?.room || M.room.isHost ? <button className={'ms-go' + (M?.opt?.lig && over.rank[0] === 0 && !bera(M) ? ' alt' : '')} onClick={() => { window.__ads?.between?.(); setOver(null); M.lt = -1; M.rematch(); }}>{M?.opt?.lig ? 'Tekrar oyna' : 'Rövanş'}</button> : <p>Rövanşı kurucu başlatır</p>}<button className="ms-plain" onClick={quit}>Menü</button></div>
+          <Odul key={over.txt} o={od} />{M?.opt?.lig && over.rank[0] === 0 && !bera(M) && M.opt.lig.n < 11 && <button className="ms-go" onClick={() => { arada(() => { setOver(null); mac(M.opt.lig.n + 1); }); }}>Sıradaki rakip</button>}{M?.opt?.lig && LIG[id].guc.length > 0 && <button className="ms-go alt" onClick={() => { quit(); setScr('lig'); }}>Güçlen</button>}
+          {!M?.room || M.room.isHost ? <button className={'ms-go' + (M?.opt?.lig && over.rank[0] === 0 && !bera(M) ? ' alt' : '')} onClick={() => { arada(() => { setOver(null); M.lt = -1; M.rematch(); }); }}>{M?.opt?.lig ? 'Tekrar oyna' : 'Rövanş'}</button> : <p>Rövanşı kurucu başlatır</p>}<button className="ms-plain" onClick={quit}>Menü</button></div>
       )}
       {scr === 'play' && M?.room && h && !h.gizle && <Laf room={M.room} kose="sag" adlar={(u) => M.room.players[u]?.n || 'Rakip'} />}{kisi && <KisiKart p={kisi} onKapat={() => setKisi(null)} bil={() => {}} />}
       {sor}

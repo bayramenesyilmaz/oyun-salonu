@@ -22,7 +22,7 @@ export default {
       this.yaw = 0.62; this.pit = 0.26; this.zy = 5; this.yk = 1; this.view(0); st.onResize = () => this.view(0); this.T = 0; this.ss = [];
     }
     async ready() { const R = (await import('@dimforge/rapier3d-compat')).default; await R.init(); this.RA = R; }
-    view(k = 6) { const d = this.st.dist(8.2, 16.2) * this.yk, y = this.zy; this.st.aim(Math.sin(this.yaw) * Math.cos(this.pit) * d, y + Math.sin(this.pit) * d, Math.cos(this.yaw) * Math.cos(this.pit) * d, 0, y, 0, k); }
+    view(k = 6) { const d = this.st.dist(8.2, this.st.pay ? 14 : 17.6) * this.yk, y = this.zy; this.st.aim(Math.sin(this.yaw) * Math.cos(this.pit) * d, y + Math.sin(this.pit) * d, Math.cos(this.yaw) * Math.cos(this.pit) * d, 0, y, 0, k); }
     base() { const y0 = [0]; for (let r = 0; r < ROW; r++) y0.push(y0[r] + Math.max(...[0, 1, 2].map((k) => this.bl[r * 3 + k].h))); return this.bl.map((b) => { const r = Math.floor(b.i / 3), c = (b.i % 3) - 1, y = y0[r] + b.h / 2; return r % 2 ? [c, y, 0, 0, Math.SQRT1_2, 0, Math.SQRT1_2] : [0, y, c, 0, 0, 0, 1]; }); }
     put(t) { this.bl.forEach((b, i) => { const a = t[i]; b.p.set(a[0], a[1], a[2]); b.q.set(a[3], a[4], a[5], a[6]).normalize(); b.m.position.copy(b.p); b.m.quaternion.copy(b.q); }); }
     load(g) { this.free(); this.put(g.t ? g.t.map((s) => s.split(' ').map(Number)) : this.base()); this.sel = null; this.mode = null; this.bt = null; this.goal = 0; this.cr = 0; this.hay.visible = false; this.par(null); this.top(); }

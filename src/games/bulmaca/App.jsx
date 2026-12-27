@@ -1,7 +1,7 @@
 // Tek kişilik bulmacalar: Sekme, Lokum, 2048. Bölüm haritası, oyun içi yardımlar ve sonuç ekranı ortaktır. İnternet gerekmez.
 import '../../parti/cevir.js';
 import { useEffect, useRef, useState } from 'react';
-import { Ik, Kapak, useAd, useBanner } from '../../parti/ui.jsx';
+import { arada, Ik, Kapak, useAd, useBanner } from '../../parti/ui.jsx';
 import Cagri from '../../parti/Cagri.jsx';
 import { Odul } from '../../parti/Lig.jsx';
 import { Elmas } from '../../parti/avatar.jsx';
@@ -32,7 +32,7 @@ export default function App() {
   if (import.meta.env.DEV) window.__oyna = oyna;
   const ptr = (f) => (x) => { const g = e.current.g; if (!g || son) return; if (f === 'down') { if (e.current.pid != null) return; e.current.pid = x.pointerId; unlock(); x.currentTarget.setPointerCapture?.(x.pointerId); } else if (e.current.pid !== x.pointerId) return; g[f]?.(x.clientX, x.clientY); if (f === 'up' || f === 'iptal') e.current.pid = null; };
   useEffect(() => { const f = (x) => { const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[x.key]; if (k && e.current.g?.yon && !son) { x.preventDefault(); e.current.g.yon(...k); } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, [son]);
-  const devam = async (rk) => { if (rk) { setBz(1); const t = await window.__ads.odul(); setBz(0); if (!t) { setNot('Reklam şu an gelmedi'); return; } } else if (!harca(60)) { setNot('Elmasın yetmiyor'); return; } setSon(null); e.current.g.devam(); }, cik = () => { if (son && !son.devam) window.__ads?.between?.(); dur(); setSon(null); setScr('harita'); }, vaz = () => { e.current.g.vaz?.(); const o = { ...son, devam: 0 }; setSon(o); FX.bad(); mac(id, { kazandi: 0, bolum: 1 }); };
+  const devam = async (rk) => { if (rk) { setBz(1); const t = await window.__ads.odul(); setBz(0); if (!t) { setNot('Reklam şu an gelmedi'); return; } } else if (!harca(60)) { setNot('Elmasın yetmiyor'); return; } setSon(null); e.current.g.devam(); }, cik = () => { if (son && !son.devam) window.__ads?.ara?.(); dur(); setSon(null); setScr('harita'); }, vaz = () => { e.current.g.vaz?.(); const o = { ...son, devam: 0 }; setSon(o); FX.bad(); mac(id, { kazandi: 0, bolum: 1 }); };
   const yard = (k) => { const q = e.current.g; if (!q || son) return; if (!q.yardimOlur(k.k)) { setNot(k.no || 'Şimdi kullanamazsın'); return; } if (!harca(k.f)) { setNot('Elmasın yetmiyor'); return; } FX.good(); q.yardim(k.k); };
   return <div className={'bl ' + id}><canvas ref={cv} className="bl-cv" />{scr === 'oyun' && <div className="bl-t" onPointerDown={ptr('down')} onPointerMove={ptr('move')} onPointerUp={ptr('up')} onPointerCancel={ptr('iptal')} />}
     {scr === 'oyun' && <><div className="bl-u"><button className="yv" onClick={cik} aria-label="Çık"><Ik n="geri" /></button><b>{e.current.lv ? `Bölüm ${e.current.lv}` : 'Sonsuz'}</b><span className="bl-e"><Elmas n={v.e} /></span></div>
@@ -41,7 +41,7 @@ export default function App() {
     {scr === 'harita' && <Harita y={y} ac={ac} geri={() => setScr('menu')} oyna={(n) => { FX.ui(); oyna(n); }} />}
     {son && <div className="pt bl-o"><div>{son.yildiz ? <Yildiz n={son.yildiz} /> : null}<h2>{son.yildiz ? 'Bölüm geçildi!' : son.bas || 'Bu sefer olmadı'}</h2>{son.txt && <p>{son.txt}</p>}
       {son.devam ? <><button className="bt v" disabled={!!bz} onClick={() => devam(0)}>{son.dev || G.dev}<Elmas n={60} /></button>{window.__ads?.odul && <button className="bt i2" disabled={!!bz} onClick={() => devam(1)}>{bz ? 'Açılıyor…' : 'Reklam izle, devam et'}</button>}<button className="kp-n" onClick={vaz}>Vazgeç</button></>
-        : <><Odul key={son.yildiz + '' + (od?.altin || 0)} o={od} />{son.yildiz && e.current.lv < G.n ? <button className="bt" onClick={() => { window.__ads?.between?.(); oyna(e.current.lv + 1); }}>Sonraki bölüm</button> : null}<button className={'bt' + (son.yildiz ? ' i2' : '')} onClick={() => { window.__ads?.between?.(); oyna(e.current.lv); }}>Tekrar oyna</button><button className="kp-n" onClick={cik}>Bölümler</button></>}</div></div>}
+        : <><Odul key={son.yildiz + '' + (od?.altin || 0)} o={od} />{son.yildiz && e.current.lv < G.n ? <button className="bt" onClick={() => { arada(() => { oyna(e.current.lv + 1); }); }}>Sonraki bölüm</button> : null}<button className={'bt' + (son.yildiz ? ' i2' : '')} onClick={() => { arada(() => { oyna(e.current.lv); }); }}>Tekrar oyna</button><button className="kp-n" onClick={cik}>Bölümler</button></>}</div></div>}
     {not && !son && <p className="bl-n" role="status">{not}</p>}{sor}<Cagri /></div>;
 }
 const Yildiz = ({ n }) => <div className="bl-s">{[1, 2, 3].map((i) => <svg key={i} viewBox="0 0 24 24" className={i <= n ? 'd' : ''} style={{ animationDelay: i * 0.13 + 's' }}><path d="M12 2.200l3 6.300 6.900.9-5 4.800 1.200 6.900L12 17.800l-6.100 3.300 1.200-6.900-5-4.800 6.900-.9z" /></svg>)}</div>;

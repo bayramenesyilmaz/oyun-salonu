@@ -18,7 +18,7 @@ const id = location.pathname.split('/').filter(Boolean)[0] || 'ciz', G = LIST[id
 export default function App() {
   const p0 = rd('soz'), [scr, setScr] = useState(QS.get('oda') || QS.get('hizli') || QS.get('cagir') ? 'lobby' : 'menu'), [nick, sor] = useAd(), [snd, setSnd] = useState(p0.snd !== false), [tan, setTan] = useState(null), [msg, setMsg] = useState(''), [g, setG] = useState(null), [cnt, setCnt] = useState(p0.cnt || 4), [names, setNames] = useState(p0.names || Array(8).fill(''));
   useEffect(() => { try { localStorage.setItem('soz', JSON.stringify({ snd, cnt, names })); } catch { /* yok */ } setSound(snd); }, [snd, cnt, names]);
-  const leave = (m, ad) => { g?.net?.leave?.(); setG(null); setMsg(typeof m === 'string' ? m : ''); setScr('menu'); if (QS.get('oda')) history.replaceState(null, '', location.pathname); if (ad) window.__ads?.between?.(); }, seed = () => 1 + Math.floor(Math.random() * 1e6);
+  const leave = (m, ad) => { g?.net?.leave?.(); setG(null); setMsg(typeof m === 'string' ? m : ''); setScr('menu'); if (QS.get('oda')) history.replaceState(null, '', location.pathname); if (ad) window.__ads?.ara?.(); }, seed = () => 1 + Math.floor(Math.random() * 1e6);
   const online = (room, host, meta) => { room.on('closed', () => leave('Kurucu odadan ayrıldı.')); setG({ net: room, P: meta.order.map((u) => ({ id: u, n: room.players[u]?.n || 'Oyuncu' })), meta }); setScr('oyun'); };
   const ilk = (f) => { unlock(); FX.ui(); let g1 = 1; try { g1 = localStorage.getItem('casus-gor'); } catch { /* yok */ } if (id === 'casus' && !g1) setTan(() => f); else f(); };
   const Y = () => { unlock(); FX.ui(); if (id === 'casus') setScr('kisi'); else { setG({ net: null }); setScr('oyun'); } };

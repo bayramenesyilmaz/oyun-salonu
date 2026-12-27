@@ -8,7 +8,7 @@ const KAT = M.BOY + 0.5, TEMA = [{ d: ['#4b3a63', '#2b2142'], p: '#f0a35a', c: '
 const px = (n) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n)) || 0;
 export default class {
   constructor(st, o) { this.st = st; this.o = o; this.R = OD[o.lv - 1]; this.T = TEMA[Math.min(3, Math.floor((o.lv - 1) / 15))]; this.j = 0; this.kul = 0; this.top = this.R.reduce((a, r) => a + r.m, 0); this.fx = []; this.iz = []; this.olu = []; this.yavas = 1; this.cy = 0; this.a = [...this.R[0].a]; st.draw = (g) => this.ciz(g); st.onResize = () => this.fit(); this.odaAc(); this.fit(1); }
-  fit(h) { const s = this.st, u = px('--st') + 66, a = px('--sb') + 78, z = Math.min(s.W / 9.3, (s.H - u - a) / 14.3); this.z = z; this.ko = ((s.H - a + u) / 2 - s.H / 2) / z; this.kam(h || 1); this.hz = 0; }
+  fit(h) { const s = this.st, yn = s.W > s.H, u = px('--st') + (yn ? 8 : 66), a = px('--sb') + (yn ? 8 : 78), z = Math.min(s.W / 9.3, (s.H - u - a) / 14.3); this.z = z; this.ko = ((s.H - a + u) / 2 - s.H / 2) / z; this.kam(h || 1); this.hz = 0; }
   kam(h) { this.st.aim(4.5, 7 - this.j * KAT - this.ko, this.z, h ? 0 : 5); }
   odaAc() { const r = (this.r = this.R[this.j]); this.s = M.ac(r); this.mr = r.n; this.m = null; this.ni = null; this.hud(); }
   hud() { this.o.hud({ yard: [{ k: 'lazer', t: 'Tam yol', f: 25, on: this.lz }, { k: 'mermi', t: '+1 mermi', f: 40 }] }); }

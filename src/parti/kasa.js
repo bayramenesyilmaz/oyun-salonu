@@ -11,6 +11,7 @@ const kay = () => { yaz('kasa', K); D.forEach((f) => f()); };
 export const kasa = () => kur(), kasaDinle = (f) => { D.add(f); return () => D.delete(f); };
 export const elmas = () => kur().e, elmasEkle = (n) => { kur(); K.e = Math.max(0, Math.round(K.e + n)); kay(); };
 export const harca = (n) => { if (kur().e < n) return false; elmasEkle(-n); return true; };
+export const ODA_E = 20; // oda açma ücreti; katılmak ve “Hemen oyna” ücretsiz, oyun başlamadan çıkılırsa geri verilir
 export const reklamsiz = () => kur().rs > Date.now(), reklamsizEkle = (gn) => { kur(); K.rs = Math.max(Date.now(), K.rs) + gn * 864e5; kay(); };
 export const sahip = (id) => kur().sahip.includes(id), satinAl = (id, f) => { if (sahip(id)) return true; if (!harca(f)) return false; K.sahip.push(id); kay(); return true; };
 // ---- kupa. Her oyunun bir ağırlığı var: uzun ve ustalık isteyen oyun daha çok kupa verir

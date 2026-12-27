@@ -1,11 +1,12 @@
 // Yandan görünüşlü oyunların 2B sahnesi. Stage ile aynı arayüz: Match ikisini de kullanabilir. y aşağı doğru artar.
 // Hız: değişmeyen her şey (gök, dağ, toprak, masa) ayrı bir katman tuvaline bir kez çizilir ve ekran kartı onu yalnız kaydırır;
 // ana tuval saydamdır, her karede sadece hareket edenler çizilir.
+import { yanPay } from './stage.js';
 import { Kalite, hafifCizim } from '../../engine/kalite.js';
 export const lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export class Stage2 {
   constructor(cv) { this.cv = cv; this.g = cv.getContext('2d', { alpha: true }); this.K = new Map(); this.kutu = [0, 1].map((n) => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:strict'; if (n) cv.after(d); else cv.before(d); return d; }); this.c = { x: 0, y: 0, z: 20 }; this.want = { x: 0, y: 0, z: 20, k: 4 }; this.parts = []; this.shake = 0; this.T = 0; this.kl = new Kalite((q, h) => { hafifCizim(this.g, h); if (q !== this.q) this.resize(); }); hafifCizim(this.g, this.kl.hafif); this.onR = () => this.resize(); addEventListener('resize', this.onR); this.resize(); }
-  resize() { this.W = innerWidth; this.H = innerHeight; this.q = this.kl.q; this.D = Math.min(1.6, devicePixelRatio || 1) * this.q; this.cv.width = Math.round(this.W * this.D); this.cv.height = Math.round(this.H * this.D); this.onResize?.(); }
+  resize() { this.W = innerWidth; this.H = innerHeight; this.pay = yanPay(); this.q = this.kl.q; this.D = Math.min(1.6, devicePixelRatio || 1) * this.q; this.cv.width = Math.round(this.W * this.D); this.cv.height = Math.round(this.H * this.D); this.onResize?.(); }
   aim(x, y, z, k = 4) { this.want = { x, y, z, k }; if (k === 0) this.c = { x, y, z }; }
   sx(x) { return (x - this.W / 2) / this.c.z + this.c.x; } sy(y) { return (y - this.H / 2) / this.c.z + this.c.y; }
   px(x, y) { return [(x - this.c.x) * this.c.z + this.W / 2, (y - this.c.y) * this.c.z + this.H / 2]; }

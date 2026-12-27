@@ -24,6 +24,8 @@ const THEMES = {
   day: { bg: '#9fd8f5', fog: ['#c5e8f3', 60, 170], hemi: ['#dff3ff', '#6b8a4a', 1.1], key: ['#fff1d2', 2.5, [-14, 26, 12]], env: 0.4 },
   sunset: { bg: '#f3a779', fog: ['#f0ad86', 50, 190], hemi: ['#ffd3b0', '#3c5a70', 0.9], key: ['#ffc995', 2.3, [-20, 14, -26]], env: 0.4 },
 };
+// yan ekranda isimler, bilgi ve ipucu solda bir sütunda durur; oyun alanı kalan yerin ortasına oturur
+let slk; export const yanPay = () => { if (innerHeight >= innerWidth) return 0; if (!slk) { slk = document.createElement('i'); slk.style.cssText = 'position:fixed;visibility:hidden;width:env(safe-area-inset-left,0px)'; document.body.append(slk); } return 172 + (slk.offsetWidth || 0); };
 export class Stage {
   constructor(canvas) {
     const r = (this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.08;
@@ -33,9 +35,9 @@ export class Stage {
   theme(name, span = 16) {
     const t = THEMES[name], s = this.scene; s.background = new THREE.Color(t.bg); s.fog = new THREE.Fog(...t.fog); s.environmentIntensity = t.env; const h = new THREE.HemisphereLight(...t.hemi), k = new THREE.DirectionalLight(t.key[0], t.key[1]); k.position.set(...t.key[2]); k.castShadow = true; k.shadow.mapSize.set(1024, 1024); Object.assign(k.shadow.camera, { left: -span, right: span, top: span, bottom: -span, near: 1, far: 90 }); k.shadow.bias = -0.0006; k.shadow.normalBias = 0.03; s.add(h, k, k.target); this.key = k; this.resize(); return k;
   }
-  resize() { const w = innerWidth, h = innerHeight; this.q = this.kl.q; this.W = w; this.H = h; this.r.setPixelRatio(Math.min(1.75, devicePixelRatio || 1) * this.q); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.onResize?.(); }
+  resize() { const w = innerWidth, h = innerHeight; this.q = this.kl.q; this.W = w; this.H = h; this.r.setPixelRatio(Math.min(1.75, devicePixelRatio || 1) * this.q); this.r.setSize(w, h, false); const y = (this.pay = this.yan === 0 ? 0 : yanPay()); this.cam.aspect = w / h; if (y) this.cam.setViewOffset(w, h, -(y - (this.sag || 0)) / 2, 0, w, h); else this.cam.clearViewOffset(); this.cam.updateProjectionMatrix(); this.onResize?.(); }
   // istenen genişlik ve yüksekliği (dünya birimi) sığdıran uzaklık
-  dist(w, h) { const t = Math.tan((this.cam.fov * Math.PI) / 360); return Math.max(h / (2 * t), w / (2 * t * this.cam.aspect)); }
+  dist(w, h) { const t = Math.tan((this.cam.fov * Math.PI) / 360); return Math.max(h / (2 * t), w / (2 * t * ((this.W - this.pay - (this.pay ? this.sag || 0 : 0)) / this.H))); }
   aim(px, py, pz, lx, ly, lz, k = 5) { this.want.p.set(px, py, pz); this.want.l.set(lx, ly, lz); this.want.k = k; if (k === 0) { this.cam.position.copy(this.want.p); this.look.copy(this.want.l); } }
   mesh(geo, mat, x = 0, y = 0, z = 0, cast = true, recv = true, parent) { const m = new THREE.Mesh(geo, mat.isMaterial ? mat : new THREE.MeshStandardMaterial({ roughness: 0.6, ...mat })); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = recv; (parent || this.scene).add(m); return m; }
   box(w, h, d, mat, x, y, z, p) { return this.mesh(new THREE.BoxGeometry(w, h, d), mat, x, y, z, true, true, p); }

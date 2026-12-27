@@ -3,7 +3,7 @@ import { FX } from '../masa/sfx.js';
 import { useOyun, useSure, norm, karis, COL } from './net.js';
 import { CIZ } from './veri.js';
 import { Odul, useOdul } from '../../parti/Lig.jsx';
-import { useBanner } from '../../parti/ui.jsx';
+import { arada, useBanner } from '../../parti/ui.jsx';
 const RENK = ['#1b1523', '#e8283c', '#ff8a1f', '#ffd21f', '#1fa85a', '#2f8cff', '#8b4bd8', '#8a5230', '#ff8fc0', '#9aa0a8'], KAL = [6, 14, 34], PUAN = [10, 8, 6, 5, 4, 3, 3];
 const lev1 = (a, b) => { if (Math.abs(a.length - b.length) > 1 || a.length < 3) return false; let i = 0, j = 0, d = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; } else { if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } } } return d + (a.length - i) + (b.length - j) <= 1; };
 /* ---- çizim tahtası: 0-1000 koordinat, çizgiler küçük parçalar hâlinde yayınlanır ---- */
@@ -41,7 +41,7 @@ export function CizOnline({ net, P, meta, leave }) {
   useEffect(() => { if (S.got.length > gl.current) (S.got.at(-1) === me ? FX.good : FX.ui)(); gl.current = S.got.length; }, [S.got.length]); // eslint-disable-line
   useEffect(() => { if (S.ph === 'son') FX.win(); else if (S.ph === 'ciz') FX.turn(); setX(''); }, [S.key]); // eslint-disable-line
   if (import.meta.env.DEV) window.__z = { S, send, me };
-  if (S.ph === 'son') return <Sonuc id="ciz" ben={me} S={S} P={P} host={host} yine={() => { window.__ads?.between?.(); send({ t: 'yine' }); }} leave={leave} />;
+  if (S.ph === 'son') return <Sonuc id="ciz" ben={me} S={S} P={P} host={host} yine={() => { arada(() => { send({ t: 'yine' }); }); }} leave={leave} />;
   return <div className="yk-play" style={{ '--t': '#2f8cff' }}><div className="cz-u"><button className="sz-x" onClick={() => leave()} aria-label="Çık">‹</button><div className="cz-w">{S.ph === 'ciz' ? (ben || bildi ? <b>{w}</b> : <b className="ip">{ipucu(w, left, SEC)}</b>) : S.ph === 'ara' ? <b>{w}</b> : <b>{ben ? 'Bir kelime seç' : `${P[S.dr].n} seçiyor`}</b>}<small>{ben ? 'Sen çiziyorsun' : `${P[S.dr].n} çiziyor`} · {S.t + 1}/{S.turns}</small></div><div className={'cz-s' + (left < 11 ? ' az' : '')}>{Math.ceil(left)}</div></div>
     <Tahta k={S.t} aktif={ben && S.ph === 'ciz'} api={api} onEv={(e) => net.sendEv(e)} />
     {S.ph === 'sec' && ben && <div className="cz-p">{S.ops.map((o, i) => <button key={o} className="yk-go" onClick={() => send({ t: 'pick', i })}>{CIZ[o]}</button>)}</div>}

@@ -4,7 +4,7 @@ import '../../parti/cevir.js';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import Cagri from '../../parti/Cagri.jsx';
 import Laf from '../../parti/Laf.jsx';
-import Oda, { Ik, Kapak, RENK, kimim, useAd, useBanner } from '../../parti/ui.jsx';
+import Oda, { arada, Ik, Kapak, RENK, kimim, useAd, useBanner } from '../../parti/ui.jsx';
 import { Av } from '../../parti/avatar.jsx';
 import { Odul } from '../../parti/Lig.jsx';
 import { odul } from '../../parti/lig.js';
@@ -71,7 +71,7 @@ function Oyun({ net, P, seed, h, cik, snd }) {
     <div className="tb-a"><button className={'tb-bg' + (haz ? ' hz' : '')} disabled={ceza || S.ph !== 'oyna'} onClick={bas}>{ceza ? 'Susuyorsun…' : DGM[Math.max(0, w)]}</button><div className="tb-ay">{M.kurucu() ? <button className="tb-yr" onClick={() => { FX.ui(); M.hiz(); }}>Hız: <b>{HAD[S.h]}</b></button> : <span className="tb-yr">Hız: <b>{HAD[S.h]}</b></span>}<button className="tb-yr" role="switch" aria-checked={yrd} onClick={() => { const v = !yrd; setYrd(v); try { localStorage.setItem('tombala', JSON.stringify({ ...oku(), yrd: v })); } catch { /* yok */ } }}>Kaçanı göster<i className={yrd ? 'on' : ''} /></button></div></div>
     {ilan && <div className={'tb-il ' + (ilan.t === 'yanlis' || ilan.t === 'eksik' ? 'k' : 'i')} key={ilan.z}>{ilan.t === 'eksik' ? <><b>Önce kapat</b><span>Çıkan bir sayıyı kapatmamışsın</span></> : <><b>{ilan.t === 'yanlis' ? 'Boşa bağırdı!' : AD[ilan.t] + '!'}</b><span>{ilan.i === me ? (ilan.t === 'yanlis' ? 'İki sayı boyunca susuyorsun' : 'Sen kaptın!') : S.P[ilan.i]?.n}</span></>}{typeof ilan.t === 'number' && <div className="tb-kf">{Array.from({ length: 26 }, (_, k) => <i key={k} style={{ '--x': `${Math.cos(k * 2.4) * (70 + (k % 5) * 26)}px`, '--y': `${Math.sin(k * 2.4) * (60 + (k % 4) * 30) - 50}px`, '--c': TOP[k % 9] }} />)}</div>}</div>}
     {tab ? <Tablo c={c} onKapat={() => setTab(0)} /> : null}
-    {S.ph === 'son' && !ilan && <div className="tb-son"><div><small>{S.a[2] === null ? 'Torba bitti' : `Tombala: ${S.P[S.a[2]].n}`}</small><h2>{sirala(S)[0] === me ? 'Kazandın!' : `${S.P[sirala(S)[0]].n} kazandı!`}</h2><ol>{sirala(S).map((i, k) => <li key={i} className={i === me ? 'ben' : ''}><b>{k + 1}</b><Av n={S.P[i].n} a={S.P[i].bot ? 'robot' : S.P[i].a} f={S.P[i].f} c={RENK[S.P[i].r ?? i]} /><span>{i === me ? 'Sen' : S.P[i].n}</span><em>{S.sc[i]}</em></li>)}</ol><Odul key={S.el} o={od} />{M.kurucu() ? <button className="bt v" onClick={() => { window.__ads?.between?.(); M.yeni(); }}>Yeni el</button> : <p>Yeni eli kurucu başlatır</p>}<button className="tb-pl" onClick={cik}>Menü</button></div></div>}
+    {S.ph === 'son' && !ilan && <div className="tb-son"><div><small>{S.a[2] === null ? 'Torba bitti' : `Tombala: ${S.P[S.a[2]].n}`}</small><h2>{sirala(S)[0] === me ? 'Kazandın!' : `${S.P[sirala(S)[0]].n} kazandı!`}</h2><ol>{sirala(S).map((i, k) => <li key={i} className={i === me ? 'ben' : ''}><b>{k + 1}</b><Av n={S.P[i].n} a={S.P[i].bot ? 'robot' : S.P[i].a} f={S.P[i].f} c={RENK[S.P[i].r ?? i]} /><span>{i === me ? 'Sen' : S.P[i].n}</span><em>{S.sc[i]}</em></li>)}</ol><Odul key={S.el} o={od} />{M.kurucu() ? <button className="bt v" onClick={() => { arada(() => { M.yeni(); }); }}>Yeni el</button> : <p>Yeni eli kurucu başlatır</p>}<button className="tb-pl" onClick={cik}>Menü</button></div></div>}
     {net && <Laf room={net} kose="sag" adlar={(u) => net.players[u]?.n || 'Rakip'} />}</div>;
 }
 // Evde kâğıt kartla oynayanlar için: telefon torbanın yerine geçer
