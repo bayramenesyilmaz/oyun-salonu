@@ -1,0 +1,16 @@
+{
+  "name": "fistik",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": { "dev": "vite --port 5400", "build": "vite build" },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "^9.0.0",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/screen-orientation": "^9.0.0",
+    "@fontsource-variable/baloo-2": "^5.2.0",
+    "three": "^0.170.0"
+  },
+  "devDependencies": { "@capacitor/cli": "9.2.1", "vite": "^5.4.21" }
+}
