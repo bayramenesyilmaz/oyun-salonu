@@ -32,6 +32,7 @@ export const OYUN = [
   { id: 'boya', b: 'aksiyon', t: 'Boya Savaşı', a: 'İkiye iki paintball', c: '#a5dca8', k: '#14392c', load: () => import('../games/boya/App.jsx') },
   { id: 'kanat', b: 'aksiyon', tk: 1, t: 'Kanat Yarışı', a: 'Halkadan geç, rüzgârı yakala', c: '#4aa8e6', k: '#123a66', load: () => import('../games/kanat/App.jsx') },
   { id: 'golgedovus', b: 'aksiyon', t: 'Gölge Dövüş', a: 'Kombo yap, ölçeri doldur', c: '#3a2d58', k: '#1c1433', load: () => import('../games/golgedovus/App.jsx') },
+  { id: 'vagon', b: 'aksiyon', tk: 1, t: 'Son Vagon', a: 'Delil bul, treni durdur', c: '#26406e', k: '#101a3e', load: () => import('../games/vagon/App.jsx') },
   { id: 'evsahibi', b: 'aksiyon', tk: 1, t: 'Ev Sahibi', a: 'Sen cinsin, kiracıyı kaçır', c: '#c98f4a', k: '#3b2415', load: () => import('../games/evsahibi/App.jsx') },
   { id: 'isik', b: 'bulmaca', tk: 1, t: 'Işık', a: 'Aynayı çevir, kristali yak', c: '#a03ac0', k: '#1a0b3e', load: blm },
   { id: 'kayak', b: 'aksiyon', tk: 1, t: 'Kar Rüzgârı', a: 'Zıpla, takla at, kay', c: '#c2468a', k: '#3a2a78', load: blm },
