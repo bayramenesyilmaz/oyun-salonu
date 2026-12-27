@@ -73,3 +73,4 @@
 /* yan ekranda mesaj düğmesi ve ekran çevirme sağ üst köşede, birbirine ve oyuna değmeden */
 @media(orientation:landscape){.ms .laf.sag{top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 12px)}.ms .ms-top>.ms-x:last-child:not(:first-child),.ms.sut .ms-top>.ms-x:last-child:not(:first-child){position:fixed;left:auto;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 10px)}.ms:has(.ms-top>.ms-x:last-child:not(:first-child)) .laf.sag{top:calc(env(safe-area-inset-top) + 64px)}.ms:is(.o-bilardo,.o-kostebek):has(.ms-top>.ms-x:last-child:not(:first-child)) .laf.sag{top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 68px)}}
 @media(orientation:landscape){.ms.o-kostebek:has(.laf) .ms-ps{margin-right:122px}}
+@media(orientation:portrait){.ms-dg.cok{gap:5px;padding:0 6px}.ms-dg.cok button{padding:0 10px;font-size:14px;height:42px}}
