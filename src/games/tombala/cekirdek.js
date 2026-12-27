@@ -15,7 +15,7 @@ export const siralar = (K, c) => K.filter((r) => r.every((x) => !x || c.has(x)))
 export const kalan = (K, c) => K.flat().filter((x) => x && !c.has(x)).length;
 export const ODUL = [10, 20, 40], AD = ['Birinci çinko', 'İkinci çinko', 'Tombala'], DGM = ['ÇİNKO!', '2. ÇİNKO!', 'TOMBALA!'];
 export const BOT = ['Neriman', 'Kâzım', 'Bedia', 'Usta', 'Cavit', 'Pervin'];
-export const HIZ = { y: 4.6, o: 3.3, h: 2.2 };
+export const HIZ = { y: 9.5, o: 6.8, h: 4 }, HAD = { y: 'Sakin', o: 'Normal', h: 'Hızlı' };
 // tekerlemeler: çekilen topun altında çıkar
 export const LAKAP = { 1: 'Bir tanecik', 2: 'Çifte kumrular', 3: 'Üç silahşor', 5: 'Bir elin parmakları', 6: 'Yarım düzine', 7: 'Yedi cüceler', 8: 'Kardan adam', 9: 'Dokuz canlı', 10: 'Tam on', 11: 'İkiz çam', 12: 'Bir düzine', 13: 'Aman nazar', 17: 'Delikanlı', 18: 'Ehliyet zamanı', 22: 'İki ördek', 23: 'Bayram çocuğu', 24: 'Bir gün, bir gece', 29: 'Cumhuriyet', 31: 'Yılın son günü', 33: 'Tespihin üçte biri', 35: 'Yolun yarısı', 40: 'Kırk yılda bir', 41: 'Kırk bir kere maşallah', 44: 'İki sandalye', 50: 'Yarım yüz', 55: 'Beşi bir yerde', 60: 'Bir dakika', 61: 'Trabzon', 65: 'Bedava otobüs', 66: 'İki salyangoz', 69: 'Baş aşağı', 70: 'Yetmişlik delikanlı', 77: 'İki baston', 80: 'Seksek', 88: 'İki kardan adam', 90: 'Torbanın dibi' };
 // Kurucunun tuttuğu masa. P: { id, n, bot }. a: açılan ödüller [birinci, ikinci, tombala] → oyuncu sırası

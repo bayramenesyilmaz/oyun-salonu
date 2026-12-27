@@ -41,7 +41,8 @@
 
 .is-a{display:flex;gap:14px}.is-a button{border-radius:50%;padding:3px!important}.is-a .av{width:min(17vw,70px);height:min(17vw,70px)}.is-a .on{box-shadow:0 0 0 4px #fff}.od-p{cursor:pointer}
 /* reklam bandı içeriğin üstüne binmesin: ekran bandın üstünde biter */
-.an,.od,.kp.lg,.bl-h,.bl-o,.ms-over,.ms-menu,.cn-o{bottom:var(--rkh,0px)!important}.yk-play{padding-bottom:calc(env(safe-area-inset-bottom) + 22px + var(--rkh,0px))!important}
+/* reklam bandı: açıkken bütün ekran bandın üstüne sığar. transform, içerideki sabit (fixed) öğeleri de bu kutuya bağlar; tek tek yer ayırmak gerekmez. Oyun tuvali yeniden boyutlanmaz, bandın arkasına uzanır */
+html.rk #root{position:fixed;inset:0 0 var(--rkh,0px) 0;height:auto;transform:translateZ(0)}html.rk :is(.ms-cv,.cn-cv,.vg-cv,.ak-cv,.ev-m){height:calc(100% + var(--rkh,0px))!important}
 /* seçimler, oda listesi, bekleme */
 .sc{display:grid;gap:8px}.sc>b{font-size:16px;font-weight:650;opacity:.9}.sc>div{display:flex;flex-wrap:wrap;gap:8px}.sc button{flex:1 1 auto;min-width:88px;background:rgba(255,255,255,.12)!important;border-radius:18px;padding:12px 14px!important;font-size:17px;font-weight:650!important;text-align:left;transition:background .2s,transform .15s}.sc button:active{transform:scale(.95)}.sc .on{background:#fff!important;color:var(--i)!important}.sc small{display:block;font-size:13.5px;font-weight:500;opacity:.72;margin-top:3px;line-height:1.2}
 .od-hiz svg{width:27px;height:27px;fill:currentColor;stroke-width:1}.od-a{font-size:16px!important;margin-top:-4px!important;text-wrap:balance}.od-s1{display:grid;gap:12px;margin-top:8px}.od-s1 h3{font-size:21px;font-weight:750;letter-spacing:-.02em}.od-s1.kt{background:rgba(0,0,0,.2);border-radius:28px;padding:18px!important;gap:16px}.od-kur{margin-top:2px}
