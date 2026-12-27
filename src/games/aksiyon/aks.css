@@ -40,3 +40,4 @@
 @media(max-height:480px){.ev-n{top:calc(env(safe-area-inset-top) + 10px);max-width:290px;padding:6px 14px 10px}.ev-n b{font-size:16px}.ev-a{grid-template-columns:minmax(0,1fr) 300px;align-items:end;padding-top:20px}.ev-h{height:78px}.ev-i{grid-column:1/3}.ev-s{bottom:76px;font-size:17px}}
 
 .gd .laf{top:calc(env(safe-area-inset-top) + 176px)!important}@media(max-height:480px){.gd .laf{top:calc(env(safe-area-inset-top) + 84px)!important}}
+@media(max-width:360px){.ev-u{gap:5px}.ev-u .ak-p{padding:0 10px;font-size:18px}.ak .ev-can svg{width:18px;height:18px}.ev-can{padding:0 7px}.gd-k .ak-b{width:64px;height:64px}.gd-l .k{width:54px;height:54px}.gd-r{width:152px;height:170px}.gd-r .v{width:84px;height:84px}.gd-r .oz{width:66px;height:66px}}

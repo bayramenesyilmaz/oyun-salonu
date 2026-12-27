@@ -24,6 +24,8 @@ const USTA_ROUTINE = [
   { act: 'cay', room: 'mutfak', x: -4.6, dur: 5, label: 'çay molası', anim: 'drink' },
 ];
 
+// telefonda ucuz malzeme: görüntü aynı kalır, ışık hesabı hafifler
+function hafif(sc) { const C = new Map(); sc.traverse((o) => { const m = o.material; if (!m?.isMeshStandardMaterial || m.transparent) return; if (!C.has(m)) C.set(m, new THREE.MeshLambertMaterial({ color: m.color, map: m.map, emissive: m.emissive, emissiveIntensity: m.emissiveIntensity, side: m.side })); o.material = C.get(m); }); sc.traverse((o) => { if (o.isPointLight && o.distance > 5) { o.visible = false; } }); }
 export class Game {
   constructor(container, emit, opts = {}) {
     this.container = container;
@@ -108,6 +110,7 @@ export class Game {
     this.itemsTaken = new Set();
     for (const h of Object.values(this.house.hot)) if (h.item && !ep.items.includes(h.item)) h.obj.visible = false;
     this.marks = new Map();
+    if (this.low) hafif(scene);
     this.buildFx();
     for (const [id, h] of Object.entries(this.house.hot)) { const pr = Object.values(this.pranks).some((p) => p.item === id); if (!pr && !(h.item && h.obj.visible)) continue; const m = isilti(h.item ? '#ffd23f' : '#7fe9ff', 1, 0.8), q = h.obj.getWorldPosition(V()); m.position.set(q.x, q.y + 0.15, Math.max(q.z + 0.5, -1.2)); m.material.blending = THREE.NormalBlending; scene.add(m); this.ipuc.set(id, m); }
 
@@ -513,6 +516,7 @@ export class Game {
       this.emitHud();
     }
     if (doRender) {
+      if (this.low) { this.renderer.shadowMap.autoUpdate = false; if ((this.gk2 = (this.gk2 || 0) + 1) % 3 === 1) this.renderer.shadowMap.needsUpdate = true; }
       this.renderer.render(this.scene, this.camera);
     }
   }
@@ -901,7 +905,7 @@ export class Game {
     this.scene.fog.color.copy(S.bot.value);
     this.sun.position.set(24 - f * 44, 24 - f * 9, 26);
     this.sun.color.setHSL(0.11 - k * 0.05, 0.9, 0.9 - k * 0.2);
-    this.sun.intensity = 2.2 - k * 0.7; this.hemi.intensity = 2.1 - k * 0.6;
+    this.sun.intensity = 2.2 - k * 0.7; this.hemi.intensity = (2.1 - k * 0.6) * (this.low ? 1.35 : 1);
     // televizyon parazit
     const scr = this.house.props.tvScreen;
     if (scr) {
@@ -954,7 +958,7 @@ export class Game {
   resize() {
     const w = this.container.clientWidth || window.innerWidth;
     const h = this.container.clientHeight || window.innerHeight;
-    let pr = Math.min(window.devicePixelRatio || 1, this.low ? 1.6 : 2);
+    let pr = Math.min(window.devicePixelRatio || 1, this.low ? 1.45 : 2);
     if (this.testMode) pr = 0.6;
     this.renderer.setPixelRatio(pr);
     this.renderer.setSize(w, h);

@@ -21,7 +21,8 @@ export function AdSor({ ilk, onTamam }) {
 // isim yoksa önce onu sorar; oyunlara doğrudan bağlantıyla girenler için de çalışır
 export function useAd() { const [k, setK] = useState(kimim); return [k.ad, k.ad ? null : <AdSor ilk onTamam={setK} />, k, setK]; }
 // reklam bandı: menü, bekleme ve sonuç ekranlarında; oyun sürerken hiç yok
-export const useBanner = (on) => useEffect(() => { window.__ads?.banner?.(!!on); }, [on]);
+let bnr = 0; // aynı anda banner isteyen ekran sayısı: sonuncusu kapanınca banner da kapanır
+export const useBanner = (on) => useEffect(() => { if (on) bnr++; window.__ads?.banner?.(bnr > 0); return () => { if (on) { bnr--; window.__ads?.banner?.(bnr > 0); } }; }, [on]);
 export const kapak = (id) => `/icons-${id}/kapak.webp`;
 const oyun = (id) => OYUN.find((o) => o.id === id) || { t: '', c: '#13203a' };
 export function Nasil({ how, onKapat, renk }) { return <div className="pt ns" style={{ '--k': renk }} onClick={onKapat}><div onClick={(e) => e.stopPropagation()}><h2>Nasıl oynanır?</h2><ol>{how.map((x) => <li key={x}>{x}</li>)}</ol><button className="bt" onClick={onKapat}>Anladım</button></div></div>; }
