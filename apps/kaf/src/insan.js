@@ -61,7 +61,7 @@ export class Insan {
   uc(v = V()) { return this.kr ? this.kr.getWorldPosition(v) : this.K.hand_r.getWorldPosition(v); }
   oyna(ad, o = {}) { const a = this.mx.clipAction(KL[ad]); if (this.ak === a) { if (!o.bir) return a; a.reset(); a.timeScale = o.h || 1; a.setEffectiveWeight(1); a.play(); return a; } a.reset(); a.timeScale = o.h || 1; if (o.bir) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; } else a.setLoop(THREE.LoopRepeat, Infinity); a.fadeIn(o.g ?? 0.2); a.play(); this.ak?.fadeOut(o.g ?? 0.2); this.ak = a; this.ad = ad; return a; }
   // tek seferlik hareket, bitince boşta duruşa döner
-  yap(ad, h = 1, kes = 0) { this.oyna(ad, { bir: 1, h, g: 0.1 }); this.yT = KL[ad].duration / h - kes; }
+  yap(ad, h = 1, kes = 0) { this.oyna(ad, { bir: 1, h, g: 0.1 }); this.yT = Math.max(0.28, KL[ad].duration / h - kes); }
   don(ad, eks, a, w = 1) { const b = this.K[ad]; if (!b) return; b.getWorldQuaternion(q1); q2.copy(this.gQ).invert().multiply(q1); q3.setFromAxisAngle(eks, a * w); q2.premultiply(q3); b.parent.getWorldQuaternion(q1); q3.copy(this.gQ).invert().multiply(q1).invert(); b.quaternion.copy(q3.multiply(q2)); b.updateMatrixWorld(true); }
   adim(dt, o = {}) {
     this.T += dt; if (this.yT > 0) { this.yT -= dt; if (this.yT <= 0) this.oyna(this.bos || 'Idle_No_Loop', { g: 0.25 }); } this.mx.update(dt); const h = this.hiz, w = (this.ag = yaklas(this.ag, h > 0.25 && !(this.yT > 0 && o.dur) ? 1 : 0, 12, dt)), k = clamp((h - 1.8) / 4.2), H = yaklas(this.hav || 0, o.hava ? 1 : 0, 14, dt); this.hav = H; this.S.updateMatrixWorld(true); this.gQ = this.S.getWorldQuaternion(new THREE.Quaternion()); const s = Math.sin, c = Math.cos;

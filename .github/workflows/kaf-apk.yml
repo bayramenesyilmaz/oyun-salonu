@@ -68,4 +68,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release delete kaf-emu -y --cleanup-tag || true
-          gh release create kaf-emu $(ls emu*.png emu.txt emu.log 2>/dev/null) --title "Kaf emülatör denemesi" --notes "Otomatik deneme görüntüleri" --prerelease
+          gh release create kaf-emu $(ls emu*.png emu.txt emu.log emu-crash.log 2>/dev/null) --title "Kaf emülatör denemesi" --notes "Otomatik deneme görüntüleri" --prerelease
