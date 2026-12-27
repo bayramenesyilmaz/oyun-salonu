@@ -1,4 +1,5 @@
 // Masa oyunlarının ortak 3B sahnesi: ışık, kamera, doku, parçacık, uyarlamalı kalite.
+import { Kalite } from '../../engine/kalite.js';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 export { THREE };
@@ -26,13 +27,13 @@ const THEMES = {
 export class Stage {
   constructor(canvas) {
     const r = (this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.08;
-    this.cv = canvas; this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(42, 1, 0.1, 400); this.q = 1; this.ft = 16; this.fn = 0; this.look = new THREE.Vector3(); this.want = { p: new THREE.Vector3(0, 10, 10), l: new THREE.Vector3(), k: 5 }; this.parts = []; this.shake = 0;
+    this.cv = canvas; this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(42, 1, 0.1, 400); this.kl = new Kalite((q) => { if (this.key && this.kl.s > 2) this.key.castShadow = false; if (q !== this.q) this.resize(); }); this.look = new THREE.Vector3(); this.want = { p: new THREE.Vector3(0, 10, 10), l: new THREE.Vector3(), k: 5 }; this.parts = []; this.shake = 0;
     const pm = new THREE.PMREMGenerator(r); this.scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); this.ray = new THREE.Raycaster(); this.v2 = new THREE.Vector2(); this.onR = () => this.resize(); addEventListener('resize', this.onR); this.resize();
   }
   theme(name, span = 16) {
     const t = THEMES[name], s = this.scene; s.background = new THREE.Color(t.bg); s.fog = new THREE.Fog(...t.fog); s.environmentIntensity = t.env; const h = new THREE.HemisphereLight(...t.hemi), k = new THREE.DirectionalLight(t.key[0], t.key[1]); k.position.set(...t.key[2]); k.castShadow = true; k.shadow.mapSize.set(1024, 1024); Object.assign(k.shadow.camera, { left: -span, right: span, top: span, bottom: -span, near: 1, far: 90 }); k.shadow.bias = -0.0006; k.shadow.normalBias = 0.03; s.add(h, k, k.target); this.key = k; this.resize(); return k;
   }
-  resize() { const w = innerWidth, h = innerHeight; this.W = w; this.H = h; this.r.setPixelRatio(Math.min(1.75, devicePixelRatio || 1) * this.q); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.onResize?.(); }
+  resize() { const w = innerWidth, h = innerHeight; this.q = this.kl.q; this.W = w; this.H = h; this.r.setPixelRatio(Math.min(1.75, devicePixelRatio || 1) * this.q); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.onResize?.(); }
   // istenen genişlik ve yüksekliği (dünya birimi) sığdıran uzaklık
   dist(w, h) { const t = Math.tan((this.cam.fov * Math.PI) / 360); return Math.max(h / (2 * t), w / (2 * t * this.cam.aspect)); }
   aim(px, py, pz, lx, ly, lz, k = 5) { this.want.p.set(px, py, pz); this.want.l.set(lx, ly, lz); this.want.k = k; if (k === 0) { this.cam.position.copy(this.want.p); this.look.copy(this.want.l); } }
@@ -47,7 +48,7 @@ export class Stage {
   frame(dt) {
     const w = this.want, k = w.k ? 1 - Math.exp(-dt * w.k) : 1; this.cam.position.lerp(w.p, k); this.look.lerp(w.l, k); this.shake = Math.max(0, this.shake - dt * 1.6); const s = this.shake * this.shake * 0.35; this.cam.lookAt(this.look.x + (Math.random() - 0.5) * s, this.look.y + (Math.random() - 0.5) * s, this.look.z);
     this.parts = this.parts.filter((p) => { p.t -= dt; p.v.y -= p.g * dt; p.m.position.addScaledVector(p.v, dt); p.m.rotation.x += dt * 7; p.m.rotation.y += dt * 5; p.m.material.opacity = p.s ? Math.min(0.9, (p.t / p.L) * 1.3) : Math.min(1, p.t * 2); if (p.s) p.m.scale.setScalar(p.s * (1.5 - 0.9 * Math.min(1, p.t / p.L))); if (p.t <= 0) { this.scene.remove(p.m); p.m.material.dispose(); return false; } return true; });
-    this.r.render(this.scene, this.cam); if (this.inset) { const i = this.inset, R = this.r; R.setScissorTest(true); const y = this.H - i.y - i.h; R.setViewport(i.x, y, i.w, i.h); R.setScissor(i.x, y, i.w, i.h); const a = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; R.render(this.scene, i.cam); R.shadowMap.autoUpdate = a; R.setScissorTest(false); R.setViewport(0, 0, this.W, this.H); } this.ft += (dt * 1000 - this.ft) * 0.04; if (++this.fn > 120 && this.ft > 27 && this.q > 0.55) { this.q *= 0.8; this.fn = 0; if (this.q < 0.7) this.key && (this.key.castShadow = false); this.resize(); } else if (this.fn > 120) this.fn = 60;
+    this.r.render(this.scene, this.cam); if (this.inset) { const i = this.inset, R = this.r; R.setScissorTest(true); const y = this.H - i.y - i.h; R.setViewport(i.x, y, i.w, i.h); R.setScissor(i.x, y, i.w, i.h); const a = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; R.render(this.scene, i.cam); R.shadowMap.autoUpdate = a; R.setScissorTest(false); R.setViewport(0, 0, this.W, this.H); } this.kl.kare();
   }
   dispose() { removeEventListener('resize', this.onR); this.scene.traverse((o) => { o.geometry?.dispose?.(); for (const m of [].concat(o.material || [])) { m.map?.dispose?.(); m.dispose?.(); } }); this.r.dispose(); }
 }

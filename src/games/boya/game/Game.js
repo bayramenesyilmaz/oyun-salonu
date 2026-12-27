@@ -1,3 +1,4 @@
+import { Kalite } from '../../../engine/kalite.js';
 import * as THREE from 'three';
 import { MAPS } from './maps.js';
 import { bir, boya, bulutlar, cogalt, gok, isilti, yer } from '../../aksiyon/dunya.js';
@@ -144,7 +145,7 @@ export class Game {
 
     const touch = cfg.touch;
     this.r = new THREE.WebGLRenderer({ canvas, antialias: !touch, powerPreference: 'high-performance' });
-    this.r.setPixelRatio(Math.min(window.devicePixelRatio || 1, touch ? 1.6 : 2));
+    this.kl = new Kalite(() => this.resize()); this.pr = Math.min(window.devicePixelRatio || 1, touch ? 1.6 : 2);
     this.scene = new THREE.Scene();
     this.cam = new THREE.PerspectiveCamera(78, 16 / 9, 0.05, 260);
     this.cam.rotation.order = 'YXZ';
@@ -900,7 +901,7 @@ export class Game {
 
   resize() {
     const w = this.cv.clientWidth || 800, h = this.cv.clientHeight || 450;
-    this.r.setSize(w, h, false);
+    this.r.setPixelRatio(this.pr * this.kl.q); this.r.setSize(w, h, false);
     this.cam.aspect = w / h;
     this.cam.fov = w / h < 1 ? 88 : 72;
     this.cam.updateProjectionMatrix();
@@ -913,7 +914,7 @@ export class Game {
     const dt = Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
     this.step(dt);
-    this.render();
+    this.render(); this.kl.kare();
     this.hudT += dt;
     if (this.hudT > 0.1) {
       this.hudT = 0;

@@ -1,6 +1,6 @@
 // Uygulama ekranları: görevler ve dükkân, sıralama, profil, ayarlar, hakkında, tanıtım.
 import './ui.css';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { OYUN } from './liste.js';
 import { ayar, ayarla } from './ayar.js';
 import { c, DILLER } from './dil.js';
@@ -62,13 +62,15 @@ export function Profil({ bil, git, k, setK, adDegis }) {
 }
 // ---------- ayarlar
 const An = ({ t, a, v, f }) => <button className="an0" role="switch" aria-checked={!!v} onClick={() => f(v ? 0 : 1)}><span><b>{t}</b>{a && <small>{a}</small>}</span><i className={v ? 'on' : ''} /></button>;
+const Hiz = lazy(() => import('./HizTesti.jsx'));
 function Ayarlar({ bil }) {
   const [a, setA] = useState(ayar()), [e, setE] = useState(''), Y = (o) => { ayarla(o); setA({ ...ayar() }); };
   return <><Pan b={c('Ayarlar')}><div className="tm">{[['oto', 'Telefona uy'], ['acik', 'Açık'], ['koyu', 'Koyu']].map(([v, t]) => <button key={v} className={a.tema === v ? 'on' : ''} onClick={() => Y({ tema: v })}><i className={v} />{c(t)}</button>)}</div>
+    <h3 className="ab">{c('Oyun görüntüsü')}</h3><div className="tm g3">{[['oto', 'Otomatik'], ['akici', 'Akıcı'], ['guzel', 'En güzel']].map(([v, t]) => <button key={v} className={a.goruntu === v ? 'on' : ''} onClick={() => Y({ goruntu: v })}>{c(t)}</button>)}</div><p className="ab0">{c(a.goruntu === 'akici' ? 'Parlamalar hafifler, oyunlar daha hızlı akar.' : a.goruntu === 'guzel' ? 'Görüntü hep en yüksekte kalır, eski telefonlar zorlanabilir.' : 'Telefonun zorlanırsa görüntü kendiliğinden hafifler.')}</p>
     <An t={c('Titreşim')} v={a.titre} f={(v) => Y({ titre: v })} /><An t={c('Satrançta taş dövüşleri')} a={c('Kapatırsan taşlar sessizce yenir')} v={a.sahne} f={(v) => Y({ sahne: v })} /><An t={c('Okeyde taşları kendi dizsin')} v={a.otodiz} f={(v) => Y({ otodiz: v })} /><An t={c('Laf atma')} a={c('Kapatırsan kimsenin lafı görünmez')} v={a.laf} f={(v) => Y({ laf: v })} />
     {DILLER.length > 1 && <label className="ul"><span>{c('Dil')}</span><select value={a.dil} onChange={(x) => { Y({ dil: x.target.value }); location.reload(); }}>{DILLER.map(([d, t]) => <option key={d} value={d}>{t}</option>)}</select></label>}</Pan>
-    <Pan><div className="ls"><button onClick={() => paylas(bil)}>{c('Uygulamayı paylaş')}</button>{!yuklu && <button onClick={() => setE('kur')}>{c('Telefonuna kur')}</button>}<button onClick={() => setE('istek')}>{c('İstek ve öneri gönder')}</button><button onClick={() => setE('tanit')}>{c('Tanıtımı izle')}</button><button onClick={() => setE('hak')}>{c('Hakkında ve gizlilik')}</button>{!app && <button onClick={async () => { if (!(await guncelle())) bil(c('İnternete ulaşılamadı, sonra tekrar dene')); }}>{c('Güncelle')}</button>}</div><p className="alt0">© 2026 Hodri. {c('Her hakkı saklıdır.')}<br />{c('Sürüm')} {fmtBuild(BUILT_AT)} · {String(BUILD).slice(0, 7)}</p></Pan>
-    {e === 'istek' && <Istek bil={bil} onKapat={() => setE('')} />}{e === 'hak' && <Hakkinda onKapat={() => setE('')} />}{e === 'kur' && <Kur onKapat={() => setE('')} />}{e === 'tanit' && <Tanitim onKapat={() => setE('')} />}</>;
+    <Pan><div className="ls"><button onClick={() => paylas(bil)}>{c('Uygulamayı paylaş')}</button>{!yuklu && <button onClick={() => setE('kur')}>{c('Telefonuna kur')}</button>}<button onClick={() => setE('istek')}>{c('İstek ve öneri gönder')}</button><button onClick={() => setE('tanit')}>{c('Tanıtımı izle')}</button><button onClick={() => setE('hiz')}>{c('Hız testi')}</button><button onClick={() => setE('hak')}>{c('Hakkında ve gizlilik')}</button>{!app && <button onClick={async () => { if (!(await guncelle())) bil(c('İnternete ulaşılamadı, sonra tekrar dene')); }}>{c('Güncelle')}</button>}</div><p className="alt0">© 2026 Hodri. {c('Her hakkı saklıdır.')}<br />{c('Sürüm')} {fmtBuild(BUILT_AT)} · {String(BUILD).slice(0, 7)}</p></Pan>
+    {e === 'istek' && <Istek bil={bil} onKapat={() => setE('')} />}{e === 'hiz' && <Suspense fallback={null}><Hiz bil={bil} onKapat={() => { setA({ ...ayar() }); setE(''); }} /></Suspense>}{e === 'hak' && <Hakkinda onKapat={() => setE('')} />}{e === 'kur' && <Kur onKapat={() => setE('')} />}{e === 'tanit' && <Tanitim onKapat={() => setE('')} />}</>;
 }
 function Istek({ onKapat, bil }) {
   const [t, setT] = useState('istek'), [m, setM] = useState(''), [i, setI] = useState(''), [bz, setBz] = useState(0), yol = async () => { setBz(1); const { istek } = await import('./bulut.js'), ok = await istek({ t, m: m.trim(), i: i.trim() }); setBz(0); if (ok) { bil(c('Ulaştı, teşekkürler!')); onKapat(); } else bil(c('Gönderilemedi. İnternetini kontrol edip tekrar dene.')); };

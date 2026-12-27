@@ -1,3 +1,4 @@
+import { Kalite } from '../../../engine/kalite.js';
 import * as THREE from 'three';
 import { VoiceSystem } from '../../../engine/voice.js';
 import { VoiceBank } from '../../../engine/voicebank.js';
@@ -469,7 +470,7 @@ export class Game {
     requestAnimationFrame(this.loop);
     if (this.manual) return;
     const dt = Math.min(this.clock.getDelta(), 1 / 20);
-    this.frame(dt, true);
+    this.frame(dt, true); if (this.phase === 'playing') this.kl.kare();
   }
 
   stepFrames(n = 1, dt = 1 / 30, render = false) {
@@ -516,7 +517,7 @@ export class Game {
       this.emitHud();
     }
     if (doRender) {
-      if (this.low) { this.renderer.shadowMap.autoUpdate = false; if ((this.gk2 = (this.gk2 || 0) + 1) % 3 === 1) this.renderer.shadowMap.needsUpdate = true; }
+      if (this.low) { this.renderer.shadowMap.autoUpdate = false; if ((this.gk2 = (this.gk2 || 0) + 1) % (this.kl?.s > 1 ? 8 : 3) === 1) this.renderer.shadowMap.needsUpdate = true; }
       this.renderer.render(this.scene, this.camera);
     }
   }
@@ -958,7 +959,8 @@ export class Game {
   resize() {
     const w = this.container.clientWidth || window.innerWidth;
     const h = this.container.clientHeight || window.innerHeight;
-    let pr = Math.min(window.devicePixelRatio || 1, this.low ? 1.45 : 2);
+    this.kl ||= new Kalite(() => this.resize());
+    let pr = Math.min(window.devicePixelRatio || 1, this.low ? 1.45 : 2) * this.kl.q;
     if (this.testMode) pr = 0.6;
     this.renderer.setPixelRatio(pr);
     this.renderer.setSize(w, h);

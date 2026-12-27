@@ -1,5 +1,6 @@
 // Üç boyutlu oyunların ortak dünyası: gök kubbe, pamuk bulut, deniz, iz, parçacık, uyarlamalı kalite. Hepsi kodla çizilir.
 import * as THREE from 'three';
+import { Kalite } from '../../engine/kalite.js';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, TAU = Math.PI * 2;
 export const mulberry = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -41,9 +42,9 @@ export class Toz {
 }
 // çizici: telefona göre çözünürlük, yavaşlarsa kendini düşürür
 export class Cizici {
-  constructor(cv, { aa } = {}) { this.r = new THREE.WebGLRenderer({ canvas: cv, antialias: aa ?? (devicePixelRatio || 1) < 2, powerPreference: 'high-performance' }); this.q = 1; this.ms = 16; this.n = 0; this.sahne = new THREE.Scene(); this.kam = new THREE.PerspectiveCamera(70, 1, 0.5, 2400); this._r = () => this.boy(); addEventListener('resize', this._r); this.boy(); }
-  boy() { const w = innerWidth, h = innerHeight; this.r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.6) * this.q); this.r.setSize(w, h, false); this.kam.aspect = w / h; this.kam.updateProjectionMatrix(); this.onBoy?.(w, h); }
-  ciz(dt) { this.r.render(this.sahne, this.kam); this.ms += (dt * 1000 - this.ms) * 0.04; if (++this.n > 160) { this.n = 100; if (this.ms > 22 && this.q > 0.55) { this.q *= 0.82; this.n = 0; this.ms = 16; this.boy(); } } }
+  constructor(cv, { aa } = {}) { this.r = new THREE.WebGLRenderer({ canvas: cv, antialias: aa ?? (devicePixelRatio || 1) < 2, powerPreference: 'high-performance' }); this.kl = new Kalite(() => this.boy()); this.sahne = new THREE.Scene(); this.kam = new THREE.PerspectiveCamera(70, 1, 0.5, 2400); this._r = () => this.boy(); addEventListener('resize', this._r); this.boy(); }
+  boy() { const w = innerWidth, h = innerHeight; this.r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.6) * this.kl.q); this.r.setSize(w, h, false); this.kam.aspect = w / h; this.kam.updateProjectionMatrix(); this.onBoy?.(w, h); }
+  ciz(dt) { this.r.render(this.sahne, this.kam); this.kl.kare(); }
   kapat() { removeEventListener('resize', this._r); this.r.dispose(); }
 }
 export const temizle = (o) => o?.traverse?.((x) => { x.geometry?.dispose?.(); for (const m of [].concat(x.material || [])) { if (m.map && m.map !== BK) m.map.dispose(); m.dispose?.(); } });

@@ -1,6 +1,7 @@
 // Gölge Dövüş motoru: yandan görünümlü düello. Çevrimdışı (bot / iki kişi) ve online aynı kodla çalışır.
 // Online'da her oyuncu yalnızca kendi savaşçısını yönetir; rakibin durumu ağdan gelir.
 // Vuruşu saldıran hesaplar ("hit" olayı gönderir), hasarı ve savunmayı vurulan oyuncu uygular.
+import { Kalite, hafifCizim } from '../../../engine/kalite.js';
 import { CHARACTERS, BODY, CHAIN } from '../../../characters/roster.js';
 import { ARENA as ARENAS } from './arena.js';
 import { CIZIM } from './cizim.js';
@@ -140,7 +141,8 @@ export class Match {
   }
 
   resize() {
-    const dpr = Math.min(1.6, window.devicePixelRatio || 1); this.ks = null;
+    this.kl ||= new Kalite((q, h) => { hafifCizim(this.c, h); if (this._q !== q) this.resize(); });
+    const dpr = Math.min(1.6, window.devicePixelRatio || 1) * this.kl.q; this._q = this.kl.q; this.ks = null; if (this.c) hafifCizim(this.c, this.kl.hafif);
     const w = this.cv.clientWidth || 800;
     const h = this.cv.clientHeight || 450;
     this.cv.width = Math.round(w * dpr);
@@ -375,7 +377,7 @@ export class Match {
     const dt = Math.min(0.033, (t - (this._last || t)) / 1000 || 0.016);
     this._last = t;
     this.tick(dt);
-    this.draw();
+    this.draw(); this.kl.kare();
     this._raf = requestAnimationFrame((tt) => this.loop(tt));
   }
   // test için: n kare ilerlet

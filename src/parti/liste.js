@@ -4,6 +4,7 @@ const masa = () => import('../games/masa/App.jsx'), soz = () => import('../games
 export const BOLUM = [['kapis', 'Karşı karşıya'], ['masa', 'Masa başında'], ['sohbet', 'Kalabalıkken'], ['aksiyon', 'Hız ve aksiyon'], ['bulmaca', 'Bulmaca']];
 export const OYUN = [
   { id: 'kostebek', b: 'kapis', t: 'Köstebek Savaşı', a: 'Sırayla ateş et, bahçeyi patlat', c: '#4ea3d8', k: '#123a52', load: masa },
+  { id: 'renk', b: 'kapis', t: 'Renk Kapmaca', a: 'Turla, geri dön, alanı kap', c: '#ff4d57', k: '#8a1f3f', load: canli },
   { id: 'gezegen', b: 'kapis', t: 'Gezegen Kapmaca', a: 'Filonu uçur, gökyüzünü kap', c: '#5a3ad0', k: '#1a1250', load: canli },
   { id: 'okculuk', b: 'kapis', t: 'Ok Savaşı', a: 'Durmadan at, silah kazan', c: '#e2703a', k: '#3a1a35', load: canli },
   { id: 'kafa', b: 'kapis', t: 'Kafa Kafaya', a: 'Bire bir hızlı futbol', c: '#2f9e5b', k: '#0c3a2a', load: canli },
@@ -32,6 +33,7 @@ export const OYUN = [
   { id: 'golgedovus', b: 'aksiyon', t: 'Gölge Dövüş', a: 'Kombo yap, ölçeri doldur', c: '#3a2d58', k: '#1c1433', load: () => import('../games/golgedovus/App.jsx') },
   { id: 'evsahibi', b: 'aksiyon', tk: 1, t: 'Ev Sahibi', a: 'Sen cinsin, kiracıyı kaçır', c: '#c98f4a', k: '#3b2415', load: () => import('../games/evsahibi/App.jsx') },
   { id: 'isik', b: 'bulmaca', tk: 1, t: 'Işık', a: 'Aynayı çevir, kristali yak', c: '#a03ac0', k: '#1a0b3e', load: blm },
+  { id: 'kayak', b: 'aksiyon', tk: 1, t: 'Kar Rüzgârı', a: 'Zıpla, takla at, kay', c: '#c2468a', k: '#3a2a78', load: blm },
   { id: 'yildiz', b: 'aksiyon', tk: 1, t: 'Yıldız Yolu', a: 'Dokun, fırla, takımyıldızı çiz', c: '#3a4ad0', k: '#0a1240', load: blm },
   { id: 'sekme', b: 'bulmaca', tk: 1, t: 'Sekme', a: 'Mermiyi sektir, kuleye tırman', c: '#6b4fa0', k: '#1d1530', load: blm },
   { id: 'lokum', b: 'bulmaca', tk: 1, t: 'Lokum', a: 'Kaydır, üçle, patlat', c: '#e0527e', k: '#5c1230', load: blm },

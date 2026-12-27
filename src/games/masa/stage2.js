@@ -1,10 +1,11 @@
 // Yandan görünüşlü oyunların 2B sahnesi. Stage ile aynı arayüz: Match ikisini de kullanabilir. y aşağı doğru artar.
 // Hız: değişmeyen her şey (gök, dağ, toprak, masa) ayrı bir katman tuvaline bir kez çizilir ve ekran kartı onu yalnız kaydırır;
 // ana tuval saydamdır, her karede sadece hareket edenler çizilir.
+import { Kalite, hafifCizim } from '../../engine/kalite.js';
 export const lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export class Stage2 {
-  constructor(cv) { this.cv = cv; this.g = cv.getContext('2d', { alpha: true }); this.K = new Map(); this.kutu = [0, 1].map((n) => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:strict'; if (n) cv.after(d); else cv.before(d); return d; }); this.c = { x: 0, y: 0, z: 20 }; this.want = { x: 0, y: 0, z: 20, k: 4 }; this.parts = []; this.shake = 0; this.T = 0; this.q = 1; this.ft = 16; this.fn = 0; this.onR = () => this.resize(); addEventListener('resize', this.onR); this.resize(); }
-  resize() { this.W = innerWidth; this.H = innerHeight; this.D = Math.min(1.6, devicePixelRatio || 1) * this.q; this.cv.width = Math.round(this.W * this.D); this.cv.height = Math.round(this.H * this.D); this.onResize?.(); }
+  constructor(cv) { this.cv = cv; this.g = cv.getContext('2d', { alpha: true }); this.K = new Map(); this.kutu = [0, 1].map((n) => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:strict'; if (n) cv.after(d); else cv.before(d); return d; }); this.c = { x: 0, y: 0, z: 20 }; this.want = { x: 0, y: 0, z: 20, k: 4 }; this.parts = []; this.shake = 0; this.T = 0; this.kl = new Kalite((q, h) => { hafifCizim(this.g, h); if (q !== this.q) this.resize(); }); hafifCizim(this.g, this.kl.hafif); this.onR = () => this.resize(); addEventListener('resize', this.onR); this.resize(); }
+  resize() { this.W = innerWidth; this.H = innerHeight; this.q = this.kl.q; this.D = Math.min(1.6, devicePixelRatio || 1) * this.q; this.cv.width = Math.round(this.W * this.D); this.cv.height = Math.round(this.H * this.D); this.onResize?.(); }
   aim(x, y, z, k = 4) { this.want = { x, y, z, k }; if (k === 0) this.c = { x, y, z }; }
   sx(x) { return (x - this.W / 2) / this.c.z + this.c.x; } sy(y) { return (y - this.H / 2) / this.c.z + this.c.y; }
   px(x, y) { return [(x - this.c.x) * this.c.z + this.W / 2, (y - this.c.y) * this.c.z + this.H / 2]; }
@@ -25,7 +26,7 @@ export class Stage2 {
   frame(dt) {
     this.T += dt; const w = this.want, k = 1 - Math.exp(-dt * w.k), c = this.c; c.x = lerp(c.x, w.x, k); c.y = lerp(c.y, w.y, k); c.z = Math.exp(lerp(Math.log(c.z), Math.log(w.z), k)); this.shake = Math.max(0, this.shake - dt * 1.7); this.rx = Math.random() - 0.5; this.ry = Math.random() - 0.5;
     this.parts = this.parts.filter((p) => { p.t -= dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.w) p.r += p.w * dt; if (p.k === 1) { p.vx *= 0.96; p.vy *= 0.96; } return p.t > 0; });
-    this.screen(); this.g.clearRect(0, 0, this.W, this.H); this.draw?.(this.g, dt); this.yerles(); this.ft += (dt * 1000 - this.ft) * 0.04; if (++this.fn > 150 && this.ft > 21 && this.q > 0.55) { this.q *= 0.8; this.fn = 0; this.resize(); } else if (this.fn > 150) this.fn = 90;
+    this.screen(); this.g.clearRect(0, 0, this.W, this.H); this.draw?.(this.g, dt); this.yerles(); this.kl.kare();
   }
   dispose() { removeEventListener('resize', this.onR); this.kutu.forEach((d) => d.remove()); this.K.clear(); }
 }

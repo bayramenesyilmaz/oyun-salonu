@@ -1,3 +1,4 @@
+import { Kalite } from '../../../engine/kalite.js';
 import * as THREE from 'three';
 import { buildTrack, buildTrackMesh, trackTextures, trackById, HW, STEP, RAMP_N, GAP_N, RAMP_H, angDiff } from './track.js';
 import { buildTheme } from './themes.js';
@@ -71,7 +72,7 @@ export class Race {
     this.cb = cb;
     this.touch = !!cb.touch;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !this.touch, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(1);
+    this.kl = new Kalite(() => this.resize()); this.pr = 1;
     this.scene = new THREE.Scene();
     this.cam = new THREE.PerspectiveCamera(68, 1, 0.3, 1400);
     this.hemi = new THREE.HemisphereLight(0xcfe6ff, 0x9fb4d8, 1.35);
@@ -117,7 +118,7 @@ export class Race {
   }
   resize() {
     const w = this.cv.clientWidth || innerWidth, h = this.cv.clientHeight || innerHeight;
-    this.renderer.setSize(w, h, false);
+    this.renderer.setPixelRatio(this.pr * this.kl.q); this.renderer.setSize(w, h, false);
     this.cam.aspect = w / h;
     this.dik = h > w; this.baseFov = this.dik ? 76 : 62;
     this.cam.updateProjectionMatrix();
@@ -217,7 +218,7 @@ export class Race {
     this.toastT = 0;
     this.state = 'grid';
     this.mode = 'play';
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.touch ? 1.6 : 2));
+    this.pr = Math.min(window.devicePixelRatio || 1, this.touch ? 1.6 : 2);
     this.resize();
     this.gridT = 3.4;
     this.lastBeep = 4;
@@ -230,7 +231,7 @@ export class Race {
   }
   toMenu() {
     this.mode = 'menu';
-    this.renderer.setPixelRatio(1);
+    this.pr = 1;
     this.resize();
     this.state = 'menu';
     S.engine(0, false, false);
@@ -796,7 +797,7 @@ export class Race {
     if (this.mode === 'menu') this.fx.update(dt);
     this.updateCam(dt);
     this.syncMeshes(dt);
-    this.render();
+    this.render(); if (this.mode === 'play') this.kl.kare();
     this.hudT += dt;
     if (this.hudT > 0.07 && this.mode === 'play') { this.hudT = 0; this.cb.onHud?.(this.hud()); }
     this.raf = requestAnimationFrame(() => this.loop());
