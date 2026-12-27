@@ -31,6 +31,7 @@ async function firebaseBackend() {
       if (!a.currentUser) await auth.signInAnonymously(a);
       const db = m.getDatabase(app);
       const ref = (p) => m.ref(db, p);
+      let fark = 0; m.onValue(m.ref(db, '.info/serverTimeOffset'), (s) => { fark = s.val() || 0; }); // telefonların saati farklı olabilir
       return {
         uid: a.currentUser.uid,
         line: (on) => (on ? m.goOnline(db) : m.goOffline(db)),
@@ -42,6 +43,7 @@ async function firebaseBackend() {
         watch: (p, cb, er) => m.onValue(ref(p), (s) => cb(s.val()), (e) => er?.(e)),
         watchAdded: (p, cb) => m.onChildAdded(ref(p), (s) => cb(s.key, s.val())),
         onDisconnectRemove: (p) => m.onDisconnect(ref(p)).remove(),
+        saat: () => Date.now() + fark,
         top: async (p, by, n, ar) => (await m.get(m.query(ref(p), m.orderByChild(by), ...(ar ? [m.startAt(ar[0]), m.endAt(ar[1])] : []), m.limitToLast(n)))).val(),
       };
     })();
@@ -67,7 +69,15 @@ export class MemHub {
   constructor() {
     this.data = {};
     this.subs = [];
+    this.kop = {};
   }
+  // database.rules.json içindeki silme kuralı (acik): sahibi siler ya da oda artık yoksa herkes siler
+  silinir(uid, p) {
+    const m = /^acik\/(\w+)$/.exec(p);
+    return !m || this._get(p + '/h') === uid || !this._get('ops/' + m[1]);
+  }
+  // oyuncunun bağlantısı koptu: sunucuda kayıtlı silme emirleri çalışır
+  kopar(uid) { for (const p of this.kop[uid] || []) if (this.silinir(uid, p)) this._put(p, null); delete this.kop[uid]; }
   _get(p) {
     let o = this.data;
     for (const k of p.split('/').filter(Boolean)) {
@@ -115,7 +125,7 @@ export class MemHub {
         hub._put(p + '/' + k, v);
         return k;
       },
-      remove: async (p) => hub._put(p, null),
+      remove: async (p) => { if (!hub.silinir(uid, p)) throw new Error('permission_denied'); hub._put(p, null); },
       watch: (p, cb) => {
         const s = { kind: 'value', path: p, cb, active: true };
         hub.subs.push(s);
@@ -132,7 +142,8 @@ export class MemHub {
         }
         return () => (s.active = false);
       },
-      onDisconnectRemove: () => {},
+      onDisconnectRemove: async (p) => { if (!hub.silinir(uid, p)) throw new Error('permission_denied'); (hub.kop[uid] ||= new Set()).add(p); },
+      saat: () => Date.now(),
       top: async (p, by, n, ar) => Object.fromEntries(Object.entries(hub._get(p) || {}).filter(([, v]) => !ar || (v[by] >= ar[0] && v[by] <= ar[1])).sort((a, b) => (a[1][by] < b[1][by] ? 1 : -1)).slice(0, n)),
     };
   }
@@ -241,8 +252,8 @@ class Room {
   // bağlantı koparsa sunucu ne silsin
   cikinca() {
     const B = this.B;
-    if (this.isHost && !this.meta?.mg) B.onDisconnectRemove(this.base.slice(0, -1));
-    else { B.onDisconnectRemove(this.base + 'pl/' + this.uid); B.onDisconnectRemove(this.base + 'pos/' + this.uid); }
+    if (this.isHost && !this.meta?.mg) B.onDisconnectRemove(this.base.slice(0, -1))?.catch?.(() => {});
+    else for (const y of ['pl/', 'pos/']) B.onDisconnectRemove(this.base + y + this.uid)?.catch?.(() => {});
   }
   setInfo(obj) {
     const cur = this.players[this.uid] || {};
