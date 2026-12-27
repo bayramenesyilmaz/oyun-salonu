@@ -1,0 +1,71 @@
+name: "Kaf APK"
+on:
+  push:
+    branches: [kaf]
+    paths: ['apps/kaf/**', '.github/workflows/kaf-apk.yml']
+  workflow_dispatch:
+concurrency:
+  group: kaf-apk
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/kaf
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Android SDK lisansları
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - name: Android projesi
+        run: |
+          npx cap add android
+          npx cap sync android
+          bash tools/patch-android.sh
+      - name: APK derle
+        working-directory: apps/kaf/android
+        run: |
+          export ANDROID_USER_HOME="$HOME/.android"
+          mkdir -p "$ANDROID_USER_HOME" && cp ../tools/debug.keystore "$ANDROID_USER_HOME/debug.keystore"
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon -q
+          cp app/build/outputs/apk/debug/app-debug.apk ../kaf.apk
+      - name: Sürüme yükle
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete kaf-test -y --cleanup-tag || true
+          gh release create kaf-test kaf.apk --title "Kaf (deneme APK)" --notes "Telefonda dene: kaf.apk dosyasını indir ve kur." --prerelease
+      - name: Emülatör izni
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emülatörde dene
+        continue-on-error: true
+        timeout-minutes: 12
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          working-directory: apps/kaf
+          script: bash tools/emu.sh
+      - name: Deneme kayıtları
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete kaf-emu -y --cleanup-tag || true
+          gh release create kaf-emu $(ls emu*.png emu.txt emu.log 2>/dev/null) --title "Kaf emülatör denemesi" --notes "Otomatik deneme görüntüleri" --prerelease
