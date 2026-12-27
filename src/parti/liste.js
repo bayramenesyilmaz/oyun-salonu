@@ -11,6 +11,7 @@ export const OYUN = [
   { id: 'hokey', b: 'kapis', t: 'Hava Hokeyi', a: 'Yedi golü ilk atan kazanır', c: '#d6e6f0', k: '#0f2747', load: canli },
   { id: 'sumo', b: 'kapis', t: 'Sumo Topları', a: 'Rakibini suya it', c: '#37b0e6', k: '#0e3f66', load: canli },
   { id: 'yokus', b: 'kapis', t: 'Tepe Yarışı', a: 'Gaza bas, takla at', c: '#f2913d', k: '#5a2413', load: canli },
+  { id: 'tombala', b: 'masa', t: 'Tombala', a: 'Çinkoyu ilk bağıran kapar', c: '#c4202f', k: '#0b3f2d', load: () => import('../games/tombala/App.jsx') },
   { id: 'okey', b: 'masa', t: 'Okey', a: 'Istakanı diz, eli bitir', c: '#1f7a6b', k: '#0c3b34', load: masa },
   { id: 'yuzbir', b: 'masa', t: '101 Okey', a: '101 topla, elini aç', c: '#a5313f', k: '#4a121d', load: masa },
   { id: 'satranc', b: 'masa', t: 'Satranç', a: 'On iki rakip, tek şah', c: '#b17a4e', k: '#3b2217', load: masa },

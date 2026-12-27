@@ -32,8 +32,8 @@ export function Kapak({ id, s, msg, how, snd, setSnd, nasil, children }) {
   return <div className="pt kp" style={{ '--k': o.k || o.c }}><div className="kp-r"><img src={kapak(id)} alt="" /></div><div className="kp-u"><a className="yv" href={window.__home || '/'} aria-label="Oyunlara dön"><Ik n="geri" /></a><button className="yv" onClick={() => setSnd(!snd)} aria-label={snd ? 'Sesi kapat' : 'Sesi aç'}><Ik n={snd ? 'ses' : 'sus'} /></button></div>
     <div className="kp-a"><h1>{o.t}</h1><p>{s}</p>{msg && <p className="kp-h">{msg}</p>}{children}<button className="kp-n" onClick={() => (nasil ? nasil() : setH(true))}>Nasıl oynanır?</button></div>{h && <Nasil how={how} renk={o.k || o.c} onKapat={() => setH(false)} />}</div>;
 }
-const KOD = 4, temiz = (x) => x.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, KOD), BOT = ['Neriman', 'Kâzım', 'Bedia', 'Usta'];
-export const botAd = (i) => BOT[i % 4];
+const KOD = 4, temiz = (x) => x.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, KOD), BOT = ['Neriman', 'Kâzım', 'Bedia', 'Usta', 'Cavit', 'Pervin'];
+export const botAd = (i) => BOT[i % 6];
 // harita, süre, zorluk gibi seçimler: [{ k, b: başlık, L: [[değer, ad, açıklama]] }]
 export const Secenek = ({ s, v, on }) => s.map((g) => <div key={g.k} className="sc"><b>{g.b}</b><div>{g.L.map(([d, t, a]) => <button key={d} className={v[g.k] === d ? 'on' : ''} onClick={() => on({ ...v, [g.k]: d })}>{t}{a && <small>{a}</small>}</button>)}</div></div>);
 export const OdaSatir = ({ o, git, oyunlu }) => { const q = oyun(o.g); return <button className="os" onClick={() => git(o)}>{oyunlu ? <img src={kapak(o.g)} alt="" /> : <Av n={o.n} a={o.a} f={o.f} c={RENK[o.r || 0]} />}<span><b>{oyunlu ? q.t : o.n}</b><small>{oyunlu ? `${o.n}${o.o ? ' · ' + o.o : ''}` : o.o || (o.s ? 'Oyun sürüyor' : 'Seni bekliyor')}</small></span><em>{o.k}/{o.m}{o.s ? <i>sürüyor</i> : null}</em></button>; };
