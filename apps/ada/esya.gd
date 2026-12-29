@@ -220,16 +220,16 @@ static func isikliRenk() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.vertex_color_is_srgb = true; m.emission_enabled = true; m.emission = Color("5f78ff"); m.emission_energy_multiplier = .55; return m
 static func fener() -> Node3D: # deniz feneri adacığı
 	var g := Node3D.new(); var y := Yap.new(); var tm = M("tas")
-	for k in 26: var a := k * 2.399; var r := sqrt(k / 26.) * 15.; var n := dugum(load("res://pisen/kaya%d.res" % (k % 4)), g, Vector3(cos(a) * r, -1.6 + (1. - r / 15.) * 2.4, sin(a) * r)); var s := lerpf(6.4, 3.0, r / 15.); n.scale = Vector3(s, s * .55, s); n.rotation.y = k * 1.7
-	y.e(Yap.sil(9, 11.5, 3.4, 22), "a39c8c", Yap.don(Vector3(0, .6, 0)), "b8b09e", 1); y.e(Yap.sil(8.7, 9, .3, 22), "8c9a5a", Yap.don(Vector3(0, 2.35, 0)), "9aa866", 1)
+	for k in 26: var a := k * 2.399; var r := 10.6 + (k % 3) * 2.3; var n := dugum(load("res://pisen/kaya%d.res" % (k % 4)), g, Vector3(cos(a) * r, -1.5 + (k % 3) * -.5, sin(a) * r)); var s := 2.4 + (k * 7 % 5) * .55; n.scale = Vector3(s, s * .55, s); n.rotation.y = k * 1.7
+	y.e(Yap.sil(8.9, 11.5, 4.4, 26), "6f6a60", Yap.don(Vector3(0, .1, 0)), "8f8878", 3); y.e(Yap.sil(8.7, 9, .3, 22), "8c9a5a", Yap.don(Vector3(0, 2.35, 0)), "9aa866", 1)
 	var F := [Vector3(0, 2.4, 0), Vector3(0, 8, 0), Vector3(0, 15, 0), Vector3(0, 21, 0)]; y.boru(F, [3.1, 2.75, 2.35, 2.05], 20, "e6ded0", "f0e9dc", 1)
 	for k in 3: y.e(Yap.sil(2.93 - k * .42, 3.02 - k * .42, 2.3, 20), "b5442f", Yap.don(Vector3(0, 6 + k * 6., 0)), "c2523a", 1)
 	y.e(Yap.sil(2.9, 2.4, .5, 20), "7b7468", Yap.don(Vector3(0, 21.1, 0)), "8f887a", 1); for k in 14: var a := k * TAU / 14; ip(y, Vector3(cos(a) * 2.75, 21.3, sin(a) * 2.75), Vector3(cos(a) * 2.75, 22.3, sin(a) * 2.75), .03, "3d4a50"); ip(y, Vector3(cos(a) * 2.75, 22.3, sin(a) * 2.75), Vector3(cos(a + TAU / 14) * 2.75, 22.3, sin(a + TAU / 14) * 2.75), .03, "3d4a50"); if k % 2: ip(y, Vector3(cos(a) * 1.5, 21.3, sin(a) * 1.5), Vector3(cos(a) * 1.5, 24.0, sin(a) * 1.5), .05, "3d4a50")
 	y.e(Yap.sil(.1, 2.0, 1.7, 16), "8e3524", Yap.don(Vector3(0, 24.8, 0)), "a5432f", 1); y.e(Yap.kut(1.4, 2.4, .3), "5a4330", Yap.don(Vector3(0, 3.6, 3.0)), "6d533c", 1); y.e(Yap.kut(1.8, .25, .6), "8f887a", Yap.don(Vector3(0, 4.95, 3.05)), "8f887a", 1); for k in 4: y.e(Yap.kut(.6, .9, .3), "2f3b42", Yap.don(Vector3(0, 9 + k * 3.6, 2.68 - k * .22)), "3f4e56", 1)
 	y.e(Yap.kut(5, 2.6, 4), "ddd4c4", Yap.don(Vector3(-5.2, 3.7, -1)), "e8e0d2", 1); y.e(Yap.sil(.1, 3.7, 1.6, 4), "9c3f2c", Yap.don(Vector3(-5.2, 5.8, -1), Vector3(0, PI / 4, 0), Vector3(1, 1, .82)), "b04a34", 1)
 	for k in 9: kalas(y, Vector3(-1.2, .75, 11. + k * .62), Vector3(1.2, .75, 11. + k * .62), .54, .09, ["8c6e4c", "7d6243", "967855"][k % 3]); for x in [-1.1, 1.1]: for z in [11.5, 13.6, 15.8]: kutuk(y, Vector3(x, -3, z), Vector3(x, 1.3, z), .13, "5b4430", 7)
-	for k in 5: kalas(y, Vector3(-1.1, 2.2 - k * .32, 8.6 + k * .5), Vector3(1.1, 2.2 - k * .32, 8.6 + k * .5), .5, .1, "a39c8c")
-	dugum(y.ag([M("kabuk"), M("duz"), M("ahsap")]), g); var is_ := dugum(Yap.sil(1.05, 1.05, 2.2, 16), g, Vector3(0, 22.6, 0)); is_.material_override = isikli("fff0b8", 1.6); is_.name = "Isik"
+	for k in 6: y.e(Yap.kut(2.3, 1.2, .52), "8f8878", Yap.don(Vector3(0, 1.75 - k * .28, 8.75 + k * .46)), "a39c8c", 1)
+	dugum(y.ag([M("kabuk"), M("duz"), M("ahsap"), tm]), g); var is_ := dugum(Yap.sil(1.05, 1.05, 2.2, 16), g, Vector3(0, 22.6, 0)); is_.material_override = isikli("fff0b8", 1.6); is_.name = "Isik"
 	var hz := Node3D.new(); hz.name = "Huzme"; hz.position = Vector3(0, 22.6, 0); g.add_child(hz); var hm := ShaderMaterial.new(); hm.shader = load("res://s/huzme.gdshader")
 	for t in [0., PI]: for r in [3.5, 6., 10.]: var h := dugum(Yap.sil(.7, r, 190, 28), hz, Vector3(cos(t) * 95, 0, sin(t) * 95), Vector3(0, 0, PI / 2 if t < 1 else -PI / 2)); h.material_override = hm; h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return g

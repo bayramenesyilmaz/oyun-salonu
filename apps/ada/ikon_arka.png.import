@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dsoigjxsm3gao"
-path="res://.godot/imported/table_medium_broken_dungeon_texture.png-c7489025de618a5e1e46bc2669ca8ab7.ctex"
+uid="uid://cg57swtvllxrl"
+path="res://.godot/imported/ikon_arka.png-5d19827c9469d74c57c84a2bf1d33254.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "9a714bc33f4314ea4520009f20b048a8"
 }
 
 [deps]
 
-source_file="res://m/table_medium_broken_dungeon_texture.png"
-dest_files=["res://.godot/imported/table_medium_broken_dungeon_texture.png-c7489025de618a5e1e46bc2669ca8ab7.ctex"]
+source_file="res://ikon_arka.png"
+dest_files=["res://.godot/imported/ikon_arka.png-5d19827c9469d74c57c84a2bf1d33254.ctex"]
 
 [params]
 
@@ -27,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

@@ -7,7 +7,7 @@ func _ready():
 	var l := OmniLight3D.new(); l.light_color = Color("ffb45e"); l.omni_range = 9; l.light_energy = 2.3; l.position = Vector3(-1.2, 1.9, 1.); sal.add_child(l); var ml := Esya.alet("mesale"); sal.add_child(ml); ml.position = Vector3(-1.55, .95, .9); ml.scale = Vector3.ONE * 1.5
 	fen = Esya.fener(); add_child(fen); fen.position = Dunya.FENER; fen.rotation.y = -2.45; fenL.light_color = Color("ffe9a8"); fenL.light_energy = 6; fenL.omni_range = 60; fenL.position = Dunya.FENER + Vector3(0, 25, 0); add_child(fenL)
 	iz = Esya.toz(sal, Vector3(0, .0, 3.0), {"n": 34, "t": 2.6, "r": 1.1, "h": .5, "yay": 60., "b": .8, "c": "dcecf480", "s0": .5, "s1": 1.8}); iz.local_coords = false
-	yag = Esya.toz(self, Vector3.ZERO, {"n": 170, "t": .7, "r": 9., "h": 16., "yay": 3., "d": Vector3(.25, -1, .1), "b": .05, "c": "bcd4e855"}); yag.emitting = false
+	yag = Esya.toz(self, Vector3.ZERO, {"n": 260, "t": .7, "r": 8., "h": 16., "yay": 3., "d": Vector3(.25, -1, .1), "b": .16, "c": "bcd4e890"}); yag.emitting = false
 	var R := RandomNumberGenerator.new(); R.seed = 12; var a := Vector3(20, 0, 112); var b := Dunya.FENER; var d := (b - a).normalized(); var yan := Vector3(-d.z, 0, d.x); var L := a.distance_to(b)
 	for i in 46:
 		# kayalıklar: üç dar geçit ve serpiştirilmiş kayalar
@@ -32,8 +32,8 @@ func _process(dt):
 	var c: Vector2 = O.oy.yon
 	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_S): c = Vector2(int(Input.is_key_pressed(KEY_D)) - int(Input.is_key_pressed(KEY_A)), int(Input.is_key_pressed(KEY_S)) - int(Input.is_key_pressed(KEY_W)))
 	if bitti or O.ara: c = Vector2.ZERO
-	var fi := 1. - smoothstep(0., 40., t - 55) * smoothstep(0., 40., 150 - t) # fırtına ortada
-	var fir := 1. - fi; O.D.dalga(1.5 + fir * 2.6); yag.emitting = fir > .3; yag.position = cam.position + Vector3(0, 7, 0) - cam.global_transform.basis.z * 5; if fir > .5 and randf() < dt * .12: simsek()
+	var fi := 1. - smoothstep(0., 14., t - 26) * smoothstep(0., 14., 84 - t) # fırtına ortada
+	var fir := 1. - fi; O.D.gm.set_shader_parameter("ortu", .5 + fir * .42); O.D.dalga(1.5 + fir * 2.6); yag.emitting = fir > .3; yag.position = cam.position + Vector3(0, 7, 0) - cam.global_transform.basis.z * 5; if fir > .5 and randf() < dt * .12: simsek()
 	ruz = .7 + .3 * sin(t * .13) + fir * .35; var gaz := clampf(-c.y, -.4, 1); hiz = move_toward(hiz, (1.5 + maxf(gaz, 0) * 4.2 * ruz) if gaz > -.1 else .5, dt * 1.3); yon -= c.x * dt * (.55 + hiz * .05); yon += sin(t * .5) * dt * .05 * (1 + fir * 2)
 	var il := Vector3(-sin(yon), 0, -cos(yon)); sal.position += il * hiz * dt; var p := sal.position; var A := func(x, z): return O.dalgaY(x, z)
 	var yy: float = A.call(p.x, p.z); var on: float = A.call(p.x + il.x * 2.2, p.z + il.z * 2.2); var ar_: float = A.call(p.x - il.x * 2.2, p.z - il.z * 2.2); var sg: float = A.call(p.x - il.z * 1.7, p.z + il.x * 1.7); var sl: float = A.call(p.x + il.z * 1.7, p.z - il.x * 1.7); sal.position.y = lerpf(p.y, yy + .16, minf(1, dt * 6)); sal.rotation = Vector3(lerpf(sal.rotation.x, atan2(on - ar_, 4.4), dt * 4), yon, lerpf(sal.rotation.z, atan2(sg - sl, 3.4) * -1. - c.x * .08, dt * 4))
@@ -55,14 +55,16 @@ func eller(dt): # sudan çıkan hastalar
 		elT = randf_range(7, 13) / O.ayar.zor; var n := Kisi.new("Barbarian", "hasta1", .72); n.gozler(); add_child(n); var yn := 1 if randf() < .5 else -1; EL.append({"n": n, "d": 0, "t": 0., "y": yn, "z": randf_range(-1.2, 1.), "v": 0.}); n.oyna("Spellcasting", .8) if false else n.oyna("Blocking", 1.); O.se.cal("hirilti")
 	for e in EL.duplicate():
 		e.t += dt; var h: Vector3 = sal.global_transform * Vector3(e.y * (2.45 if e.d == 1 else 2.45 + maxf(0, 7. - e.t * 2.6)), -.95, e.z); var n: Kisi = e.n
-		if e.d == 2: n.position += Vector3(0, -dt * 1.6, 0) + sal.global_transform.basis.x * e.y * dt * 2; if e.t > 1.5: EL.erase(e); n.queue_free(); 
+		if e.d == 2:
+			n.position += Vector3(0, -dt * 1.6, 0) + sal.global_transform.basis.x * e.y * dt * 2
+			if e.t > 1.5: EL.erase(e); n.queue_free()
 		else:
 			n.position = h if e.t > .1 else h; n.position.y += sin(t * 2 + e.z) * .07; n.rotation.y = yon - PI / 2 * e.y + PI * 0
 			if e.d == 0 and e.t > 2.7: e.d = 1; O.ses("tahta"); O.ar.bilgi("Sala tutundu! Vur!", "s_vur", Color("ffb09a"))
 			if e.d == 1: e.v += dt; hiz = minf(hiz, 2.8); if e.v > 1.6: e.v = 0; hasarla(5)
 func simsek():
 	var c: Color = O.D.env.ambient_light_color; O.D.gm.set_shader_parameter("simsek", 1.); O.D.env.ambient_light_energy = 2.4; O.ses("gok"); await get_tree().create_timer(.09).timeout; O.D.env.ambient_light_energy = .8; await get_tree().create_timer(.07).timeout; O.D.env.ambient_light_energy = 2.; await get_tree().create_timer(.08).timeout; O.D.zaman(0); c = c
-func _exit_tree(): O.D.sm.set_shader_parameter("lamba", Vector4.ZERO)
+func _exit_tree(): O.D.gm.set_shader_parameter("ortu", .5); O.D.sm.set_shader_parameter("lamba", Vector4.ZERO)
 func sonKare(): # şafakta fener
 	O.D.sm.set_shader_parameter("lamba", Vector4.ZERO)
 	son = true; t = 0; O.D.saat = 6.15; O.D.zaman(0); yag.emitting = false; for e in EL: e.n.queue_free()

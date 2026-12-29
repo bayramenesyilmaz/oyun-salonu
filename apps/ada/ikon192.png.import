@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://7k7yhpgtq13f"
-path="res://.godot/imported/trunk_small_A_dungeon_texture.png-0322b88b1f3feee8ef844c0228a48ab6.ctex"
+uid="uid://dejcuejt1aqls"
+path="res://.godot/imported/ikon192.png-1c4ac056ec92dfa8ecb5a692abdc3c4b.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "9a714bc33f4314ea4520009f20b048a8"
 }
 
 [deps]
 
-source_file="res://m/trunk_small_A_dungeon_texture.png"
-dest_files=["res://.godot/imported/trunk_small_A_dungeon_texture.png-0322b88b1f3feee8ef844c0228a48ab6.ctex"]
+source_file="res://ikon192.png"
+dest_files=["res://.godot/imported/ikon192.png-1c4ac056ec92dfa8ecb5a692abdc3c4b.ctex"]
 
 [params]
 
@@ -27,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

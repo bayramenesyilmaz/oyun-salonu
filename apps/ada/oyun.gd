@@ -72,7 +72,7 @@ func toplanacak(): # yerdeki malzemeler; aynı tohumla hep aynı yerde
 	for q in [["kumas", -2.6, 1.], ["kumas", 3.6, 6.5], ["hurda", -4.2, 3.4], ["hurda", 3.8, -2.], ["hurda", -3.8, -4.5], ["kumas", 4.6, 1.], ["hurda", 1.8, 9.4], ["kasa", -5, 7]]: var p := enk.position + Vector3(q[1], 0, q[2]).rotated(Vector3.UP, -.62); koy(q[0], yk(p), q[1], KUC.size())
 	for q in [["hurda", 2.6, 4.2], ["bitki", -5, 2], ["hurda", -4.6, -2], ["kumas", 5, -1]]: koy(q[0], yk(Arazi.KULUBE + Vector3(q[1], 0, q[2] + 2)), q[1], KUC.size())
 func koy(ad: String, p: Vector3, a: float, no: int) -> Dictionary:
-	var m := MeshInstance3D.new(); m.mesh = Esya.yerdeki(ad); m.position = p + Vector3(0, .02, 0); m.rotation.y = a; m.visibility_range_end = 30; m.scale = Vector3.ONE * 1.12; add_child(m)
+	var m := MeshInstance3D.new(); m.mesh = Esya.yerdeki(ad); m.position = p + Vector3(0, .02, 0); m.rotation.y = a; m.visibility_range_end = 22; m.scale = Vector3.ONE * 1.12; add_child(m)
 	var q := {"ad": ad, "p": p, "n": m, "no": no, "var": true}; KUC.append(q); return q
 func baliklar():
 	for q in [[2, 81.5], [30, 78], [36, 74], [-6, 80], [14, 84], [-14, 80]]:
@@ -304,7 +304,7 @@ func enYakin():
 		var d := q - p; var y := absf(d.y); d.y = 0; var u := d.length(); if u > r or y > 3.2: return 1e9
 		return u / r - (d.normalized().dot(f) * .35 if u > .2 else .3)
 	for q in KUC:
-		if q["var"] and absf(q.p.x - p.x) < 2.2 and absf(q.p.z - p.z) < 2.2: var s: float = puan.call(q.p, 1.95) - .25; if s < eu and s < 1e8: eu = s; en = {"p": q.p, "ad": ESYA[q.ad][0] if q.ad != "kasa" else "Sandığı aç", "ik": "s_el", "is": al.bind(q), "h": .55}
+		if q["var"] and S.c.get(q.ad, 0) < 20 and absf(q.p.x - p.x) < 2.2 and absf(q.p.z - p.z) < 2.2: var s: float = puan.call(q.p, 1.95) - .06; if s < eu and s < 1e8: eu = s; en = {"p": q.p, "ad": ESYA[q.ad][0] if q.ad != "kasa" else "Sandığı aç", "ik": "s_el", "is": al.bind(q), "h": .55}
 	for q in YER:
 		if q.ks.is_valid() and not q.ks.call(): continue
 		var y: Vector3 = q.pf.call(); var s: float = puan.call(y, q.r) - .3; if s < eu and s < 1e8: eu = s; en = {"p": y, "ad": q.adf.call() if q.adf is Callable else q.adf, "ik": q.ikf.call() if q.ikf is Callable else q.ikf, "is": q.is, "h": q.h}
@@ -343,9 +343,9 @@ func acil():
 func batti():
 	ara = true; serbest = false; ses("oldu"); await ar.karart(1., 1.); D2.queue_free(); D2 = Yolculuk.new(self); add_child(D2); ara = false; serbest = true; await ar.karart(0, .8); ar.bilgi("Kayalardan uzak dur, sala tutunanlara vur", "s_yelken")
 func bitis():
-	ara = true; await ar.karart(1., 1.4); S.notlar.append("ela"); S.k["bitti"] = true; ar.konus([["Deniz", "Ela! Geldim! …Kapı açık. İçeride kimse yok."], ["Deniz", "Kapıda kırmızı bir atkı var. Ve bir defter."]], func():
+	ara = true; await ar.karart(1., 1.4); D2.sonKare(); se.muzik("umut"); await ar.karart(0., 2.); await bekle(1.5); S.notlar.append("ela"); S.k["bitti"] = true; ar.konus([["Deniz", "Ela! Geldim! …Kapı açık. İçeride kimse yok."], ["Deniz", "Kapıda kırmızı bir atkı var. Ve bir defter."]], func():
 		ar.kagit(NOT.ela[0], NOT.ela[1], func():
-			var gg: int = S.gun; ar.karart(0, 2.); se.muzik("umut"); D2.sonKare(); await bekle(5.5); if not D2: return
+			var gg: int = S.gun; await bekle(4.5); if not D2: return
 			S.g = 14; salda = false; var f := FileAccess.open("user://bitti", FileAccess.WRITE); if f: f.store_8(1)
 			ar.son([["1. BÖLÜM BİTTİ", 40, Color("ffc66b")], ["Adada %d gün dayandın." % gg, 24, Color("f4ecd9")], ["Ela yaşıyor. İlacın yarısı ellerinde, öteki yarısı şehirde.", 22, Color("f4ecd9")], ["Devamı: 2. Bölüm · Sessiz Şehir", 24, Color("6fc3d4")]])))
 # ---- döngü
@@ -369,7 +369,9 @@ func ihtiyac(dt):
 	var once := D.saat; D.saat += dt / (34. if D.gece < .5 else 25.); if once < 24 and D.saat >= 24: D.saat -= 24; yeniGun(); isaretle("gece_yari")
 	if once < 6.2 and D.saat >= 6.2 and D.saat < 7 and S.gun > 1: isaretle("gece1"); ar.bilgi("%d. gün" % S.gun, "s_gunes")
 	S.tok = maxf(0, S.tok - dt * .115 * ayar.zor); S.su = maxf(0, S.su - dt * .165 * ayar.zor); S.guc = minf(100, S.guc + dt * (5.5 if oy.hiz < .3 else (2.2 if oy.hiz < 3.4 else 0.)) * (1. if S.tok > 15 and S.su > 15 else .4))
-	if S.tok <= 0 or S.su <= 0: S.can -= dt * .8; if S.can <= 0: oldu("açlık ve susuzluk")
+	if S.tok <= 0 or S.su <= 0:
+		S.can -= dt * .8
+		if S.can <= 0: oldu("Açlık ve susuzluk")
 	elif S.tok > 45 and S.su > 45: S.can = minf(100, S.can + dt * .35)
 	for q in [["su", 24, "Susadın. Dere ya da göletten iç.", "s_su"], ["tok", 22, "Acıktın. Muz, hindistan cevizi ya da balık ye.", "s_tok"]]:
 		if S[q[0]] < q[1] and not k("u_" + q[0]): isaretle("u_" + q[0]); ar.bilgi(q[2], q[3])
@@ -424,6 +426,7 @@ func ses(ad: String): se.cal(ad)
 func adimSesi(h: float, su: bool): se.cal("su_adim" if su or h < .02 else ("adim_kum" if h < 2.2 else "adim_ot"), .5)
 func _notification(w):
 	if w == NOTIFICATION_APPLICATION_PAUSED and oynuyor: kaydet(); if not ar.panel and not ar.konusma and not ara: ar.duraklat()
-	if w == NOTIFICATION_WM_GO_BACK_REQUEST and oynuyor and not ar.konusma and not ara: if ar.panel: ar.kapat() 
-	else: pass
+	if w == NOTIFICATION_WM_GO_BACK_REQUEST and oynuyor and not ar.konusma and not ara:
+		if ar.panel: ar.kapat()
+		else: ar.duraklat()
 func koyKit(x: float, z: float): oy.isinla(enkY(Vector3(x, 0, z)) + Vector3(0, .2, 0)) # deneme

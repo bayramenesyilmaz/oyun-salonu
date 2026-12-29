@@ -1,0 +1,76 @@
+name: "Son Kıyı APK"
+on:
+  push:
+    branches: [ada]
+    paths: ['apps/ada/**', '.github/workflows/ada-apk.yml']
+  workflow_dispatch:
+concurrency:
+  group: ada-apk
+  cancel-in-progress: true
+permissions:
+  contents: write
+env:
+  GV: 4.8-stable
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/ada
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Android SDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          ls "$ANDROID_HOME/build-tools"
+      - uses: actions/cache@v4
+        id: gd
+        with:
+          path: ~/gd
+          key: godot-4.8-stable-android
+      - name: Godot indir
+        if: steps.gd.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/gd/t && cd ~/gd
+          curl -fsSL -o g.zip https://github.com/godotengine/godot/releases/download/$GV/Godot_v${GV}_linux.x86_64.zip && unzip -q g.zip && mv Godot_v${GV}_linux.x86_64 godot && rm g.zip
+          curl -fsSL -o t.tpz https://github.com/godotengine/godot/releases/download/$GV/Godot_v${GV}_export_templates.tpz && unzip -q -j t.tpz templates/android_debug.apk templates/android_release.apk templates/version.txt -d t && rm t.tpz
+      - name: APK derle
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates ~/.config/godot build && cp -r ~/gd/t ~/.local/share/godot/export_templates/4.8.stable
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\nexport/android/debug_keystore = "%s"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' "$JAVA_HOME" "$ANDROID_HOME" "$PWD/tools/debug.keystore" > ~/.config/godot/editor_settings-4.8.tres
+          ~/gd/godot --headless --import 2>&1 | tail -5
+          ~/gd/godot --headless --export-debug "Android" build/SonKiyi.apk 2>&1 | tail -25
+          ~/gd/godot --headless --export-debug "Emulator" build/emu.apk 2>&1 | tail -5
+          ls -la build; test -s build/SonKiyi.apk
+      - name: Sürüme yükle
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete ada-test -y --cleanup-tag || true
+          gh release create ada-test build/SonKiyi.apk --title "Son Kıyı (deneme APK)" --notes "Telefonda dene: SonKiyi.apk dosyasını indir ve kur." --prerelease
+      - name: Emülatör izni
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emülatörde dene
+        continue-on-error: true
+        timeout-minutes: 14
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          working-directory: apps/ada
+          script: bash tools/emu.sh
+      - name: Deneme kayıtları
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete ada-emu -y --cleanup-tag || true
+          gh release create ada-emu $(ls emu*.png emu.txt emu.log emu-crash.log 2>/dev/null) --title "Son Kıyı emülatör denemesi" --notes "Otomatik deneme görüntüleri" --prerelease

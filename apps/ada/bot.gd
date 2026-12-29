@@ -41,6 +41,10 @@ func kos():
 			"c": var r := a.split("="); O.S.c[r[0]] = int(r[1])
 			"kk": O.S.k[a] = true
 			"seyir": await seyir(float(a))
+			"agac": await agacKes()
+			"dus": dusKoy()
+			"el": await eller()
+			"sim": O.D2.t = 50.; await bek(float(a))
 			"cizim": await cizim()
 			"yap": O.yapilar()
 			"yaz": print("  g=", O.S.g, " can=", int(O.S.can), " tok=", int(O.S.tok), " su=", int(O.S.su), " saat=%.1f" % O.D.saat, " çanta=", O.S.c, " yer=", O.oy.global_position.snapped(Vector3.ONE * .1), " yakın=", O.yakin.ad if O.yakin else "-", " düşman=", O.dus.size())
@@ -65,6 +69,15 @@ func konusGec():
 		if O.ar.konusma: await dok(Vector2(640, 500))
 		await bek(.3)
 	if t >= 400: print("KONUŞMA TAKILDI")
+func agacKes():
+	var en = ""; var eu := 1e9
+	for id in O.agacId: var a = O.agacId[id]; var u: float = a.t.origin.distance_to(O.oy.global_position); if a.get("var_", true) and u < eu: eu = u; en = id
+	var o: Vector3 = O.agacId[en].t.origin; await git(o.x, o.z, 1.15); O.yuz(o); await bek(.3); print("  ağaç ", en, " yakın=", O.yakin.ad if O.yakin else "-")
+	for i in 6: await dok(O.ar.hud.yer("is")); await bek(1.3)
+	await foto("devril"); await bek(2.5)
+func eller():
+	O.D2.elT = 0; await bek(3.2); print("  eller ", O.D2.EL.size(), " ", O.D2.EL[0].n.global_position - O.D2.sal.position if O.D2.EL.size() else "", " ", O.D2.EL)
+func dusKoy(): var d := Dusman.new(O); O.add_child(d); d.global_position = O.oy.global_position + O.oy.ileri() * 6; O.dus.append(d)
 func seyir(sure: float): # salı kayaların arasından geçirir
 	var t := 0.0
 	while t < sure and O.D2 and not O.D2.bitti:

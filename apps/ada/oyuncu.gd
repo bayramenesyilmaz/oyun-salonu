@@ -22,7 +22,7 @@ func _physics_process(dt):
 	if zip > 0 and (is_on_floor() or suda): velocity.y = 7.2 if not suda else 3.; O.ses("zipla"); O.S.guc = maxf(0, O.S.guc - 2)
 	zip = 0; dus = minf(dus, velocity.y); move_and_slide()
 	if is_on_floor():
-		if dus < -13: O.hasar((-dus - 12) * 5., "Yüksekten düştün")
+		if dus < -13: O.hasar((-dus - 12) * 5., "Yüksekten düştüm")
 		if dus < -5: O.ses("inis")
 		dus = 0
 	if position.y < h - 1.5: position.y = h + .2

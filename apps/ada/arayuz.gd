@@ -115,7 +115,9 @@ func dokunKonus():
 func _process(dt):
 	if konusma:
 		kT += dt; if kYazi.visible_characters >= 0: kYazi.visible_characters = int(kT * 46); if kYazi.visible_characters >= kYazi.text.length(): kYazi.visible_characters = -1; kT = .3
-	hud.queue_redraw()
+	hc -= dt
+	if hc <= 0: hc = .03; hud.queue_redraw()
+var hc := 0.0
 func _input(e):
 	if konusma and not panel:
 		if e is InputEventScreenTouch and e.pressed or e is InputEventKey and e.pressed and not e.echo: dokunKonus()

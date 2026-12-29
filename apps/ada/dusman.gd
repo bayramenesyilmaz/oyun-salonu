@@ -17,7 +17,8 @@ func _physics_process(dt):
 		var hp: Array = O.isikta(O.oy.global_position); var kenar := false; if not hp.is_empty(): kenar = p.distance_to(hp[0]) < hp[1] + 1.8
 		if kenar: # ışığın sınırında dolanır, bazen dalar
 			y = Vector3(-h.z, 0, h.x).normalized() * (1 if int(t / 6.) % 2 else -1); hd = 1.1; bak = lerp_angle(bak, atan2(h.x, h.z), dt * 5)
-		elif u > 1.35: hd = 3.1 if u < 13 else 1.7; y = h.normalized(); if u > 13: y = y.rotated(Vector3.UP, sin(t * .7) * .5)
+		elif u > 1.35:
+			hd = 3.1 if u < 13 else 1.7; y = h.normalized().rotated(Vector3.UP, sin(t * .7) * .5 if u > 13 else 0.)
 		elif sal_ <= 0: saldir(); hd = 0
 	else: y = (ev - p) * Vector3(1, 0, 1); hd = 1.1 if y.length() > 2 else 0.; y = y.normalized()
 	if k.kilit > 0: hd = 0
@@ -30,7 +31,7 @@ func _physics_process(dt):
 	if randf() < dt * .09 and u < 22: O.se.cal3("hirilti", p)
 func saldir():
 	sal_ = 1.9; bak = atan2(O.oy.global_position.x - global_position.x, O.oy.global_position.z - global_position.z); k.yap("Unarmed_Melee_Attack_Punch_A", .85); O.se.cal3("hirilti", global_position); await get_tree().create_timer(.55, false).timeout
-	if can > 0 and not O.ar.konusma and is_instance_valid(O.oy) and global_position.distance_to(O.oy.global_position) < 1.9 and k.su.begins_with("Unarmed"): O.oy.it = (O.oy.global_position - global_position).normalized() * 6 * Vector3(1, 0, 1); O.hasar(13, "Hastalar seni buldu")
+	if can > 0 and not O.ar.konusma and is_instance_valid(O.oy) and global_position.distance_to(O.oy.global_position) < 1.9 and k.su.begins_with("Unarmed"): O.oy.it = (O.oy.global_position - global_position).normalized() * 6 * Vector3(1, 0, 1); O.hasar(13, "Hastalar beni buldu")
 func vurul(n: float, p: Vector3):
 	if can <= 0: return
 	can -= n; gor = true; it = (global_position - p).normalized() * Vector3(1, 0, 1) * 7.5; sal_ = 1.1; k.kilit = 0; O.se.cal3("inilti", global_position)
