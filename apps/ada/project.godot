@@ -16,7 +16,7 @@ window/size/viewport_width=1280
 window/size/viewport_height=590
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-window/handheld/orientation=6
+window/handheld/orientation=4
 
 [input_devices]
 pointing/emulate_touch_from_mouse=true
@@ -28,6 +28,9 @@ common/physics_ticks_per_second=60
 common/physics_interpolation=true
 
 [rendering]
+limits/opengl/max_renderable_lights=8
+limits/opengl/max_lights_per_object=4
+limits/opengl/max_renderable_elements=65536
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
