@@ -4,3 +4,4 @@ fs.cpSync('../../public/voices/evsahibi', 'public/voices/evsahibi', { recursive:
 import { OYUN } from '../../../src/parti/liste.js';
 for (const id of [...OYUN.map((o) => o.id), 'kapis']) { fs.mkdirSync(`public/icons-${id}`, { recursive: true }); const s = `../../public/icons-${id}/icon-512.png`; if (id === 'kapis' || !fs.existsSync(`../../public/icons-${id}/kapak.webp`)) fs.copyFileSync(s, `public/icons-${id}/icon-512.png`); const k = `../../public/icons-${id}/kapak.webp`; if (fs.existsSync(k)) fs.copyFileSync(k, `public/icons-${id}/kapak.webp`); }
 for (let i = 0; i < 4; i++) fs.copyFileSync(`../../public/icons-boya/h${i}.webp`, `public/icons-boya/h${i}.webp`);
+fs.cpSync('../../public/lib/ada', 'public/lib/ada', { recursive: true }); fs.cpSync('../../public/icons-mesale', 'public/icons-mesale', { recursive: true });
