@@ -122,7 +122,7 @@ var hc := 0.0; var hzL: Label; var hzN := 0; var hzE := 0.; var hzU := 0.
 func hizYaz(dt): # kare hızı, en uzun kare ve görüntü kademesi
 	var ac_: bool = O.ayar.get("hiz", 0) == 1; if hzL: hzL.visible = ac_
 	if not ac_: return
-	if not hzL: hzL = etiket("", 16, Color(1, 1, 1, .85), kalin); add_child(hzL); hzL.set_anchors_preset(Control.PRESET_CENTER_TOP); hzL.position = Vector2(-90, 6)
+	if not hzL: hzL = etiket("", 16, Color(1, 1, 1, .85), kalin); add_child(hzL); hzL.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE); hzL.offset_top = 6; hzL.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; hzL.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hzN += 1; hzE += dt; hzU = maxf(hzU, dt); if hzE >= .5: hzL.text = "%d kare  en uzun %d ms  kademe %d" % [roundi(hzN / hzE), int(hzU * 1000), O.duz]; hzN = 0; hzE = 0; hzU = 0
 func _input(e):
 	if konusma and not panel:
