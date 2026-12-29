@@ -44,6 +44,7 @@ func kos():
 			"parmak": await parmak()
 			"agac": await agacKes()
 			"dus": dusKoy()
+			"dy": print("  düşman ", O.dus.map(func(d): return [snappedf(d.can, .1), snappedf(d.global_position.distance_to(O.oy.global_position), .1)]), " can ", int(O.S.can))
 			"el": await eller()
 			"sim": O.D2.t = 50.; await bek(float(a))
 			"cizim": await cizim()

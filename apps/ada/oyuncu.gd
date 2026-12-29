@@ -5,10 +5,10 @@ func _init(o):
 	var c := CollisionShape3D.new(); var s := CapsuleShape3D.new(); s.radius = .3; s.height = 1.6; c.shape = s; c.position.y = .8; add_child(c)
 	k = Kisi.new("Rogue", "deniz"); k.yelek(); add_child(k); kafa.top_level = true; add_child(kafa); kafa.add_child(ay); ay.spring_length = uzak; ay.collision_mask = 1; ay.margin = .25; var ks := SphereShape3D.new(); ks.radius = .22; ay.shape = ks; ay.add_child(cam); ay.add_excluded_object(get_rid())
 	cam.fov = 62; cam.far = 1700; cam.near = .08; kafa.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; cam.position.x = .35
-func isinla(p: Vector3, a := 0.0): global_position = p; velocity = Vector3.ZERO; it = Vector3.ZERO; aci = a; k.rotation.y = a; reset_physics_interpolation(); kafa.global_position = p + Vector3(0, 1.45, 0)
+func isinla(p: Vector3, a := 0.0): dus = 0; hiz = 0; global_position = p; velocity = Vector3.ZERO; it = Vector3.ZERO; aci = a; k.rotation.y = a; reset_physics_interpolation(); kafa.global_position = p + Vector3(0, 1.45, 0)
 func ileri() -> Vector3: return Vector3(sin(aci), 0, cos(aci))
 func _physics_process(dt):
-	if not O.oynuyor: velocity = Vector3.ZERO; return
+	if not O.oynuyor or O.salda or O.ara: velocity = Vector3.ZERO; dus = 0; return
 	var h: float = O.D.A.y(position.x, position.z); suda = h < -.95 and position.y < -.6 and not O.salda
 	var g := yon if k.kilit <= 0 and O.serbest else Vector2.ZERO; var m := minf(g.length(), 1.); var d := Vector3(g.x, 0, g.y).rotated(Vector3.UP, bak); var hd := 0.0
 	if m > .08: hd = lerpf(1.6, 5.1 if O.S.guc > 4 else 3.0, smoothstep(.3, .95, m)); if suda: hd = minf(hd, 2.3)
