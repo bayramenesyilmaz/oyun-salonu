@@ -4,6 +4,7 @@ import { OYUN, BOLUM } from './liste.js';
 import { enCok } from './sayac.js';
 import AdSlot from './AdSlot.jsx';
 import { AdSor, Av, RENK, useAd } from './ui.jsx';
+import { ilkGelis } from './kimlik.js';
 import { app, Gorev, ios, KisiKart, Kur, Profil, Sira as Siralama, Tanitim, useKasa, yuklu as inst } from './Uygulama.jsx';
 import { Elmas } from './avatar.jsx';
 import Online from './Online.jsx';
@@ -16,7 +17,7 @@ import './ana.css';
 const sakin = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const AD = 'Hodri';
 const resim = (id) => `/icons-${id}/kapak.webp`, HEP = OYUN, bul = (id) => HEP.find((o) => o.id === id), kucuk = (s) => s.toLocaleLowerCase('tr').replace(/[çğıöşü]/g, (c) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' })[c]);
-const VITRIN = [['vagon', 1, 'Tren durmuyor, hafızan yok'], ['tombala', 1, 'Yılbaşı masası kuruldu'], ['kayak', 1, 'Zıpla, takla at, gün batımına kay'], ['renk', 1, 'Turla, geri dön, alanı kap'], ['gezegen', 1, 'Filonu uçur, gökyüzünü kap'], ['yokus', 1, 'Gaza bas, tepeyi aş, havada takla at'], ['isik', 1, 'Aynayı çevir, kristali yak'], ['okey', 0, 'Istakanı diz, okeyi yakala'], ['golgedovus', 1, 'Karanlıkta iki gölge, tek kazanan'], ['kostebek', 1, 'Bombayı çek, bırak, bahçeyi uçur'], ['bulutyaris', 1, 'Bulutların üstünde nitro serbest'], ['satranc', 0, 'On iki rakip, tek şah']];
+const VITRIN = [['halisaha', 0, 'Takımını kur, golü yaz'], ['vagon', 1, 'Tren durmuyor, hafızan yok'], ['tombala', 1, 'Yılbaşı masası kuruldu'], ['kayak', 1, 'Zıpla, takla at, gün batımına kay'], ['renk', 1, 'Turla, geri dön, alanı kap'], ['gezegen', 1, 'Filonu uçur, gökyüzünü kap'], ['yokus', 1, 'Gaza bas, tepeyi aş, havada takla at'], ['isik', 1, 'Aynayı çevir, kristali yak'], ['okey', 0, 'Istakanı diz, okeyi yakala'], ['golgedovus', 1, 'Karanlıkta iki gölge, tek kazanan'], ['kostebek', 1, 'Bombayı çek, bırak, bahçeyi uçur'], ['bulutyaris', 1, 'Bulutların üstünde nitro serbest'], ['satranc', 0, 'On iki rakip, tek şah']];
 const SOZ = ['Sıra sende', 'Rövanş var mı?', 'Kule sallanıyor', 'Gol!', 'Nitro doldu', 'Mars ettim', 'Tam isabet', 'Kutu benim', 'Bu el sayılmaz', 'Casus sensin', 'Son bir el', 'Şah mat', 'Okey bende'];
 const SUZ = [['', 'Hepsi'], ['a', 'Arkadaşınla'], ...BOLUM, ['t', 'Tek başına']];
 const Isaret = ({ n }) => <svg viewBox="0 0 24 24" aria-hidden="true">{[<path key="0" d="M6 6l12 12M18 6L6 18" />, <circle key="1" cx="12" cy="12" r="7" />, <path key="2" d="M12 5v14M5 12h14" />][n % 3]}</svg>;
@@ -47,7 +48,7 @@ function Zar({ l }) {
   return <button className={'zr' + (o ? ' at' : '')} onClick={at}><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="16" fill="#fff" />{Y.map(([x, y]) => <circle key={x + '' + y} cx={18 + x * 14} cy={18 + y * 14} r="5.4" fill={n === 1 ? '#ff5a2b' : '#13203a'} />)}</svg><span><b>{o ? o.t : 'Zar at, ne çıkarsa'}</b><small>{o ? 'Hazır ol…' : 'Kararsızsan oyunu zar seçsin'}</small></span></button>;
 }
 export default function Parti() {
-  const [ad, sor, k, setK] = useAd(), [duz, setDuz] = useState(false), [pr, setPr] = useState(null), [s, setS] = useState(''), [ara, setAra] = useState(null), [yeni, setYeni] = useState(null), [sek, setSek] = useState(() => location.hash.slice(1) || ''), [kisi, setKisi] = useState(null), [kr, setKr] = useState(0), [tan, setTan] = useState(0), v0 = useKasa(), [mes, setMes] = useState(0), [bil, setBil] = useState(''), sz = useRef(null), sk = useMemo(() => enCok().map(bul).filter(Boolean).slice(0, 8), []);
+  const [ad, , k, setK] = useAd(), [duz, setDuz] = useState(false), [pr, setPr] = useState(null), [s, setS] = useState(''), [ara, setAra] = useState(null), [yeni, setYeni] = useState(null), [sek, setSek] = useState(() => location.hash.slice(1) || ''), [kisi, setKisi] = useState(null), [kr, setKr] = useState(0), [tan, setTan] = useState(ilkGelis), v0 = useKasa(), [mes, setMes] = useState(0), [bil, setBil] = useState(''), sz = useRef(null), sk = useMemo(() => enCok().map(bul).filter(Boolean).slice(0, 8), []);
   useEffect(() => {
     document.title = AD; document.documentElement.classList.add('anasayfa'); const rn = () => { const t = document.querySelector('meta[name=theme-color]'); if (t) t.content = tema() ? '#0d1322' : '#e8ecf3'; }; rn(); const br = ayarDinle(rn), hs = () => { setSek(location.hash.slice(1)); document.querySelector('.an')?.scrollTo(0, 0); }; addEventListener('hashchange', hs); if (app) return () => { br(); removeEventListener('hashchange', hs); }; const f = (e) => { e.preventDefault(); window.__kur = e; setPr(e); }; addEventListener('beforeinstallprompt', f); const bak = () => !document.hidden && checkUpdate().then((v) => v && setYeni(v)); bak(); document.addEventListener('visibilitychange', bak); return () => { br(); removeEventListener('hashchange', hs); removeEventListener('beforeinstallprompt', f); document.removeEventListener('visibilitychange', bak); };
   }, []);
@@ -55,7 +56,7 @@ export default function Parti() {
   useEffect(() => { try { const v = sessionStorage.getItem('guncellendi'); if (v) { sessionStorage.removeItem('guncellendi'); setBil(v === 'yeni' ? 'Güncellendi, en yeni sürümdesin' : 'Zaten en yeni sürümdesin'); } } catch { /* yok say */ } }, []);
   useEffect(() => { if (!bil) return undefined; const t = setTimeout(() => setBil(''), 3600); return () => clearTimeout(t); }, [bil]);
   useEffect(() => { if (app && ad) window.__ads?.banner?.(true); }, [ad]);
-  const sec = (v) => { setAra(null); setS(v); requestAnimationFrame(() => { const e = sz.current?.parentElement, y = (sz.current?.previousElementSibling?.offsetTop || 0) + (sz.current?.previousElementSibling?.offsetHeight || 0) - (e?.querySelector('.an-b')?.offsetHeight || 0); if (e && e.scrollTop > y) e.scrollTo({ top: y }); }); }, B = (b) => HEP.filter((o) => o.b === b), L = s === 'a' ? HEP.filter((o) => !o.tk) : s === 't' ? HEP.filter((o) => o.tk) : B(s), bas = ['gezegen', 'okey', 'isik', 'lokum', 'satranc', 'yokus', 'yuzbir', 'sekme', 'kostebek', 'bilardo', 'casus', 'sumo', 'tavla'].map(bul).filter(Boolean), q = kucuk((ara || '').trim()), bulunan = ara === null ? null : q ? HEP.filter((o) => kucuk(o.t + ' ' + o.a).includes(q)) : HEP;
+  const sec = (v) => { setAra(null); setS(v); requestAnimationFrame(() => { const e = sz.current?.parentElement, y = (sz.current?.previousElementSibling?.offsetTop || 0) + (sz.current?.previousElementSibling?.offsetHeight || 0) - (e?.querySelector('.an-b')?.offsetHeight || 0); if (e && e.scrollTop > y) e.scrollTo({ top: y }); }); }, B = (b) => HEP.filter((o) => o.b === b), L = s === 'a' ? HEP.filter((o) => !o.tk) : s === 't' ? HEP.filter((o) => o.tk) : B(s), bas = ['halisaha', 'gezegen', 'okey', 'isik', 'lokum', 'satranc', 'yokus', 'yuzbir', 'sekme', 'kostebek', 'bilardo', 'casus', 'sumo', 'tavla'].map(bul).filter(Boolean), q = kucuk((ara || '').trim()), bulunan = ara === null ? null : q ? HEP.filter((o) => kucuk(o.t + ' ' + o.a).includes(q)) : HEP;
   const git = (a) => { if (a === sek) return; if (a) location.hash = a; else { history.pushState(null, '', location.pathname); setSek(''); document.querySelector('.an')?.scrollTo(0, 0); } }, haber = gunluk().acik || gorevler().some((g) => !g.al && g.v >= g.n);
   const SK = ['', 'online', 'gorev', 'sira', 'profil'];
   return <div className={'pt an' + (app ? ' ap' : '')}>
@@ -71,6 +72,6 @@ export default function Parti() {
       {(bulunan || s) && <Zar key={s} l={s ? L : HEP} />}
       {!inst && (pr || ios || /android/i.test(navigator.userAgent)) && <button className="an-e" onClick={() => setKr(1)}>{c('Telefonuna kur')}</button>}</main></>}
     {bil ? <p className="an-y" role="status">{bil}</p> : yeni && !mes && <button className="an-y" onClick={yenile}>Yeni sürüm geldi, güncelle</button>}
-    <Cagri />{sor && <AdSor ilk onTamam={(y) => { setK(y); setTan(1); }} />}{tan ? <Tanitim onKapat={() => setTan(0)} /> : null}{kr ? <Kur onKapat={() => setKr(0)} /> : null}{kisi && <KisiKart p={kisi} bil={setBil} onKapat={() => setKisi(null)} />}{duz && <AdSor onTamam={(y) => { setK(y); setDuz(false); }} />}
+    <Cagri />{tan ? <Tanitim onKapat={() => { setTan(0); setBil(`Adın ${ad}, Profil’den değişir`); }} /> : null}{kr ? <Kur onKapat={() => setKr(0)} /> : null}{kisi && <KisiKart p={kisi} bil={setBil} onKapat={() => setKisi(null)} />}{duz && <AdSor onTamam={(y) => { setK(y); setDuz(false); }} />}
   </div>;
 }

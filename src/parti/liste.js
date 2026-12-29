@@ -7,6 +7,7 @@ export const OYUN = [
   { id: 'renk', b: 'kapis', t: 'Renk Kapmaca', a: 'Turla, geri dön, alanı kap', c: '#ff4d57', k: '#8a1f3f', load: canli },
   { id: 'gezegen', b: 'kapis', t: 'Gezegen Kapmaca', a: 'Filonu uçur, gökyüzünü kap', c: '#5a3ad0', k: '#1a1250', load: canli },
   { id: 'okculuk', b: 'kapis', t: 'Ok Savaşı', a: 'Durmadan at, silah kazan', c: '#e2703a', k: '#3a1a35', load: canli },
+  { id: 'halisaha', b: 'kapis', t: 'Halı Saha', a: 'Tepeden futbol, takımını kur', c: '#3fa653', k: '#0f3d24', load: () => import('../games/canli/Halisaha.jsx') },
   { id: 'kafa', b: 'kapis', t: 'Kafa Kafaya', a: 'Bire bir hızlı futbol', c: '#2f9e5b', k: '#0c3a2a', load: canli },
   { id: 'hokey', b: 'kapis', t: 'Hava Hokeyi', a: 'Yedi golü ilk atan kazanır', c: '#d6e6f0', k: '#0f2747', load: canli },
   { id: 'sumo', b: 'kapis', t: 'Sumo Topları', a: 'Rakibini suya it', c: '#37b0e6', k: '#0e3f66', load: canli },

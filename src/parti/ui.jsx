@@ -3,7 +3,7 @@ import '@fontsource-variable/outfit';
 import './ui.css';
 import { useEffect, useRef, useState } from 'react';
 import { OYUN } from './liste.js';
-import { kimim, kimlikYaz, ulkeAd } from './kimlik.js';
+import { kimim, kimlikYaz, profilKaydet, ulkeAd } from './kimlik.js';
 import { kart } from './bulut.js';
 import { gorun, istekSil, istekYolla, odaIlan, salonDinle, tut } from './salon.js';
 import { KisiKart, useKasa } from './Uygulama.jsx';
@@ -14,13 +14,13 @@ export { Av, kimim };
 export const RENK = ['#ff5a5f', '#3d8bff', '#f5a300', '#1fae74', '#a45bff', '#ff6fb5', '#10a9b8', '#8d6e4f'];
 const D = { geri: 'M15 5l-7 7 7 7', ses: 'M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11', sus: 'M4 9.5v5h3.5L12 19V5L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5', davet: 'M12 15V4M8 7.5L12 3.5l4 4M5 12v7h14v-7', hiz: 'M13 3L5 14h6l-1 7 8-11h-6z', kisi: 'M9 11a3.500 3.500 0 100-7 3.500 3.500 0 000 7zM2.500 20c0-3.500 3-5.500 6.500-5.500s6.500 2 6.500 5.500M16 4.500a3.500 3.500 0 010 6.500M18 14.800c2.200.700 3.500 2.500 3.500 5.200', soru: 'M9 9a3 3 0 116 0c0 2-3 2.3-3 4.5M12 17.5v.01' };
 export const Ik = ({ n }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={D[n]} /></svg>;
-export function AdSor({ ilk, onTamam }) {
-  const k = kimim(), [ad, setAd] = useState(k.ad), [r, setR] = useState(k.renk), [a, setA] = useState(k.av || AVATAR[Math.floor(Math.random() * 4)].id), v = ad.trim();
-  const tamam = (e) => { e.preventDefault(); if (v) onTamam(kimlikYaz({ ad: v, renk: r, av: a })); };
-  return <form className="pt is" onSubmit={tamam}><h2>{ilk ? 'Hoş geldin! Adın ne?' : 'Adın ne olsun?'}</h2><p>Arkadaşların seni bu adla görecek.</p><input autoFocus value={ad} maxLength={12} placeholder="Adın" aria-label="Adın" autoComplete="off" autoCorrect="off" spellCheck={false} onChange={(e) => setAd(e.target.value)} />{ilk && <div className="is-a">{AVATAR.slice(0, 4).map((x) => <button key={x.id} type="button" className={a === x.id ? 'on' : ''} aria-label={x.t} onClick={() => setA(x.id)}><Av a={x.id} c={RENK[r]} /></button>)}</div>}<div className="is-r">{RENK.slice(0, 7).map((c, i) => <button key={c} type="button" aria-label={`Renk ${i + 1}`} className={r === i ? 'on' : ''} style={{ '--c': c }} onClick={() => setR(i)} />)}</div><button className="bt" disabled={!v}>{ilk ? 'Başlayalım' : 'Kaydet'}</button></form>;
+export function AdSor({ onTamam }) {
+  const k = kimim(), [ad, setAd] = useState(k.ad), [r, setR] = useState(k.renk), v = ad.trim();
+  const tamam = (e) => { e.preventDefault(); if (v) onTamam(kimlikYaz({ ad: v.slice(0, 12), renk: r })); };
+  return <form className="pt is" onSubmit={tamam}><h2>Kullanıcı adın</h2><p>Arkadaşların seni bu adla görecek.</p><input autoFocus value={ad} maxLength={12} placeholder="Kullanıcı adı" aria-label="Kullanıcı adı" autoComplete="off" autoCorrect="off" spellCheck={false} onFocus={(e) => e.target.select()} onChange={(e) => setAd(e.target.value)} /><div className="is-r">{RENK.slice(0, 7).map((c, i) => <button key={c} type="button" aria-label={`Renk ${i + 1}`} className={r === i ? 'on' : ''} style={{ '--c': c }} onClick={() => setR(i)} />)}</div><button className="bt" disabled={!v}>Kaydet</button></form>;
 }
-// isim yoksa önce onu sorar; oyunlara doğrudan bağlantıyla girenler için de çalışır
-export function useAd() { const [k, setK] = useState(kimim); return [k.ad, k.ad ? null : <AdSor ilk onTamam={setK} />, k, setK]; }
+// ad artık sorulmaz, kendiliğinden verilir; ikinci değer eski oyun ekranlarıyla uyum için boş döner
+export function useAd() { const [k, setK] = useState(kimim); useEffect(() => { profilKaydet(); }, []); return [k.ad, null, k, setK]; }
 // reklam bandı: menü, bekleme ve sonuç ekranlarında; oyun sürerken hiç yok
 let bnr = 0; // aynı anda banner isteyen ekran sayısı: sonuncusu kapanınca banner da kapanır
 export const useBanner = (on) => useEffect(() => { if (on) bnr++; window.__ads?.banner?.(bnr > 0); return () => { if (on) { bnr--; window.__ads?.banner?.(bnr > 0); } }; }, [on]);
