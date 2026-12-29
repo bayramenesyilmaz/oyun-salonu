@@ -8,7 +8,7 @@ boot_splash/bg_color=Color(0.05, 0.09, 0.13, 1)
 boot_splash/show_image=false
 config/icon="res://ikon.png"
 config/quit_on_go_back=false
-run/max_fps=60
+run/max_fps=0
 
 [display]
 
@@ -34,16 +34,20 @@ limits/opengl/max_renderable_elements=65536
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
-anti_aliasing/quality/msaa_3d=1
+anti_aliasing/quality/msaa_3d=0
 lights_and_shadows/directional_shadow/size=2048
 lights_and_shadows/directional_shadow/size.mobile=2048
-lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=2
-textures/default_filters/anisotropic_filtering_level=2
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=1
+textures/default_filters/anisotropic_filtering_level=1
 
 [shader_globals]
 ruzgar={
 "type": "float",
 "value": 1.0
+}
+bakis={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
 }
 oyuncu={
 "type": "vec3",

@@ -10,7 +10,7 @@ void fragment(){
 	float f=.02+.98*pow(1.-max(dot(n,V),0.),5.); f*=.85; float op=1.-exp(-max(d,0.)*(.62+.5*(1.-V.y)));
 	vec3 si=vec3(.12,.66,.62); vec3 or_=vec3(.02,.36,.50); vec3 de=vec3(.008,.125,.27); vec3 c=mix(si,or_,smoothstep(.2,2.6,d)); c=mix(c,de,smoothstep(2.,6.8,d)); float is=mix(1.,.30,gece); c*=is*(.8+.35*max(gunes_y.y,0.))*mix(vec3(1.),gunr,.25);
 	vec3 r=reflect(-V,n); vec3 gk=mix(ufuk.rgb,ust,smoothstep(0.,.55,abs(r.y))); c=mix(c,gk,f); float sp=pow(max(dot(r,gunes_y),0.),260.)*2.2+pow(max(dot(r,gunes_y),0.),30.)*.10; c+=gunr*sp*mix(1.,.55,gece);
-	float ky=0.; if(kiyi>.5){ float b=g1.y*.7+g2.y*.6; float s1=d*1.5+t*.42+(b-.65)*1.3; float dl1=smoothstep(.80,.99,sin(s1*3.1416)*.5+.5)*smoothstep(2.0,.15,d); float kn=smoothstep(.20+.10*sin(t*.8+b*5.),.02,d); float de2=texture(gur,p*.21+vec2(t*.02,-t*.015)).a*.6+texture(gur,p*.47-t*.02).a*.4; ky=clamp(kn+dl1*smoothstep(.34,.62,de2)*1.1,0.,1.); ky*=.35+.65*smoothstep(.28,.55,de2+kn*.5); }
+	float ky=0.; if(kiyi>.5&&d<2.2){ float b=g1.y*.7+g2.y*.6; float s1=d*1.5+t*.42+(b-.65)*1.3; float dl1=smoothstep(.80,.99,sin(s1*3.1416)*.5+.5)*smoothstep(2.0,.15,d); float kn=smoothstep(.20+.10*sin(t*.8+b*5.),.02,d); float de2=texture(gur,p*.21+vec2(t*.02,-t*.015)).a*.6+texture(gur,p*.47-t*.02).a*.4; ky=clamp(kn+dl1*smoothstep(.34,.62,de2)*1.1,0.,1.); ky*=.35+.65*smoothstep(.28,.55,de2+kn*.5); }
 	c=mix(c,vec3(.95,.98,.97)*mix(1.,.16,gece),ky*.92);
 	float lu=length(w-lamba.xyz); c+=vec3(1.,.52,.18)*lamba.w*(.10+.9*pow(max(dot(r,normalize(lamba.xyz-w)),0.),18.))/(1.+lu*lu*.05);
 	ALBEDO=vec3(0.); EMISSION=c; ROUGHNESS=1.; SPECULAR=0.; ALPHA=clamp(max(max(op,f),ky),0.,1.)*smoothstep(-.02,.05,d);

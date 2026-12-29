@@ -11,10 +11,10 @@ const NOT := {
 	"selin": ["Dr. Selin Aras'ın notları", "“Kızıl Uyku” gözden başlıyor. Üçüncü gün ışığa dayanamıyorlar, beşinci gün bizi tanımıyorlar. Ama ölmüyorlar. Uyuyorlar, gözleri açık.\n\nBu adadaki mavi çiçek ateşi düşürüyor. Yavru bir maymunda belirtiler tamamen geriledi! Tek başına yetmiyor. Eksik parça şehirde, Liman Hastanesi'nin alt katındaki soğuk odada.\n\nTelsizin aküsü bitti, fırtına zirvedeki anteni devirdi. Yardım çağıramıyorum. Yarın sandalla şehre gideceğim."],
 	"zirve": ["Zirvedeki kutunun içinden", "Bakım notu: Hava açıkken güneydoğuda deniz feneri görünür. Jeneratör elle doldurulur. Işık yanıyorsa orada biri var demektir."],
 	"ela": ["Ela'nın defteri", "Abla ya da abi fark etmez, sen hep Deniz'sin.\n\nSesini duydum! Gerçekten sendin! Seni bekleyecektik ama gece kapıyı zorladılar. Jeneratör bitince herkes sandala bindi. On dört kişiyiz, hepimiz iyiyiz.\n\nBir doktor var burada, adı Selin. İlacın yarısını bulmuş. Öteki yarısı için şehre gidiyoruz, Liman Hastanesi'ne.\n\nAtkımı kapıya bağladım. Rüzgâr nereye eserse biz oradayız.   — Ela"]}
-var D: Dunya; var oy: Oyuncu; var ar: Arayuz; var se: Ses; var S := {}; var oynuyor := false; var serbest := true; var salda := false; var ara := false; var t := 0.0; var vurus := 0.0; var ayar := {"gor": 0, "ses": 1., "hassas": 1., "zor": 1.}; var yakin = null; var YER := []; var KUC := []; var dus := []; var agacId := {}; var ates: Node3D; var atesL := OmniLight3D.new(); var atesA: Node3D; var salD: Node3D; var bar: Node3D; var bot_: Node3D; var bal := []; var yeniYapilir := false; var kt := 0.0; var gt := 0.0; var D2; var mk: Camera3D; var ipT := 0.0; var mesL := OmniLight3D.new(); var fps := 60.0; var duz := 2; var fT := 0.0; var bocek: CPUParticles3D; var kele: CPUParticles3D; var marti := []; var test := false; var enk: Node3D; var olu := false; var pilM: MeshInstance3D; var kelL := 0.0
+var D: Dunya; var oy: Oyuncu; var ar: Arayuz; var se: Ses; var S := {}; var oynuyor := false; var serbest := true; var salda := false; var ara := false; var t := 0.0; var vurus := 0.0; var ayar := {"gor": 0, "ses": 1., "hassas": 1., "zor": 1.}; var yakin = null; var YER := []; var KUC := []; var dus := []; var agacId := {}; var ates: Node3D; var atesL := OmniLight3D.new(); var atesA: Node3D; var salD: Node3D; var bar: Node3D; var bot_: Node3D; var bal := []; var yeniYapilir := false; var kt := 0.0; var gt := 0.0; var D2; var mk: Camera3D; var ipT := 0.0; var mesL := OmniLight3D.new(); var duz := 2; var bocek: CPUParticles3D; var kele: CPUParticles3D; var marti := []; var test := false; var enk: Node3D; var olu := false; var pilM: MeshInstance3D; var kelL := 0.0
 const KAMP := Vector3(6, 0, 62); const BARP := Vector3(1.2, 0, 57.4); const SALP := Vector3(21, 0, 80.4); const BOTP := Vector3(9.5, 0, 77.2)
 func _ready():
-	randomize(); D = Dunya.new(); add_child(D); se = Ses.new(self); add_child(se); ayarOku(); ar = Arayuz.new(self); add_child(ar); oy = Oyuncu.new(self); add_child(oy); mk = Camera3D.new(); mk.fov = 55; mk.far = 1700; add_child(mk); kur(); ayarla(); anaEkran()
+	randomize(); D = Dunya.new(); add_child(D); se = Ses.new(self); add_child(se); ayarOku(); ar = Arayuz.new(self); add_child(ar); oy = Oyuncu.new(self); add_child(oy); mk = Camera3D.new(); mk.fov = 55; mk.far = 1700; add_child(mk); kur(); ayarla(); ekranHizi(); await isit(); anaEkran()
 # ---- dünya eşyaları
 func yk(p: Vector3) -> Vector3: return Vector3(p.x, D.A.y(p.x, p.z), p.z)
 func kur():
@@ -50,7 +50,7 @@ func agaclar():
 			var b := StaticBody3D.new(); var c := CollisionShape3D.new(); b.collision_layer = 1 if kay else 1 | 4; b.add_child(c); D.add_child(b); b.position = tr.origin
 			if kay: var q := SphereShape3D.new(); q.radius = s * .88; c.shape = q
 			else:
-				var q := CylinderShape3D.new(); q.radius = .30 * s; q.height = 5; c.shape = q; c.position.y = 2; var id: String = ad + str(i); b.set_meta("id", id); agacId[id] = {"b": b, "t": tr, "ad": ad, "can": 4}
+				var q := CylinderShape3D.new(); q.radius = .30 * s; q.height = 5; c.shape = q; c.position.y = 2; var id: String = ad + str(i); b.set_meta("id", id); agacId[id] = {"b": b, "t": tr, "ad": ad, "no": i, "can": 4, "var_": true}
 func toplanacak(): # yerdeki malzemeler; aynı tohumla hep aynı yerde
 	var R := RandomNumberGenerator.new(); R.seed = 77; var say := {"dal": 95, "tas": 75, "yaprak": 70, "hindistan": 34, "muz": 26, "bitki": 26, "kumas": 9, "hurda": 5}
 	for ad in say:
@@ -72,7 +72,7 @@ func toplanacak(): # yerdeki malzemeler; aynı tohumla hep aynı yerde
 	for q in [["kumas", -2.6, 1.], ["kumas", 3.6, 6.5], ["hurda", -4.2, 3.4], ["hurda", 3.8, -2.], ["hurda", -3.8, -4.5], ["kumas", 4.6, 1.], ["hurda", 1.8, 9.4], ["kasa", -5, 7]]: var p := enk.position + Vector3(q[1], 0, q[2]).rotated(Vector3.UP, -.62); koy(q[0], yk(p), q[1], KUC.size())
 	for q in [["hurda", 2.6, 4.2], ["bitki", -5, 2], ["hurda", -4.6, -2], ["kumas", 5, -1]]: koy(q[0], yk(Arazi.KULUBE + Vector3(q[1], 0, q[2] + 2)), q[1], KUC.size())
 func koy(ad: String, p: Vector3, a: float, no: int) -> Dictionary:
-	var m := MeshInstance3D.new(); m.mesh = Esya.yerdeki(ad); m.position = p + Vector3(0, .02, 0); m.rotation.y = a; m.visibility_range_end = 22; m.scale = Vector3.ONE * 1.12; add_child(m)
+	var m := MeshInstance3D.new(); m.mesh = Esya.yerdeki(ad); m.position = p + Vector3(0, .02, 0); m.rotation.y = a; m.visibility_range_end = 20; m.cast_shadow = 1 if ad == "kasa" else 0; m.scale = Vector3.ONE * 1.12; add_child(m)
 	var q := {"ad": ad, "p": p, "n": m, "no": no, "var": true}; KUC.append(q); return q
 func baliklar():
 	for q in [[2, 81.5], [30, 78], [36, 74], [-6, 80], [14, 84], [-14, 80]]:
@@ -281,9 +281,8 @@ func vur():
 	for d in dus:
 		var f: Vector3 = d.global_position - oy.global_position; var m: float = 2.7 if a == "mizrak" else 1.95; if f.length() < m and f.normalized().dot(oy.ileri()) > .35: d.vurul({"mizrak": 1.6, "balta": 1.25, "mesale": .9}.get(a, .5), oy.global_position); oy.sars = .5; ses("carp")
 func agacGoster(id: String, v: bool):
-	var a = agacId[id]; var M = D.MI[id]; var tr: Transform3D = a.t; a.can = 4; a.b.process_mode = Node.PROCESS_MODE_INHERIT if v else Node.PROCESS_MODE_DISABLED; if not a.has("yerel"): a.yerel = M[0].get_instance_transform(M[1])
-	for i in [0, 2]: M[i].set_instance_transform(M[1], a.yerel if v else Transform3D(Basis().scaled(Vector3.ONE * .0001), Vector3(0, -40, 0)))
-	a.var_ = v; tr = tr
+	var a = agacId[id]; a.can = 4; if a.var_ == v: return
+	a.b.process_mode = Node.PROCESS_MODE_INHERIT if v else Node.PROCESS_MODE_DISABLED; D.agacGizle(a.ad, a.no, not v); a.var_ = v
 func kes(id: String):
 	if S.guc < 4: ipucu("Çok yoruldun, biraz dinlen"); return
 	var a = agacId[id]; S.guc -= 3.4; oy.k.yap("1H_Melee_Attack_Chop", 1.35); await bekle(.36); if not oynuyor or S.is_empty() or not a.var_: return
@@ -354,7 +353,7 @@ func dalgaY(x: float, z: float) -> float:
 func bakCevir(d: Vector2): if serbest and not ara: (D2 if salda else oy).cevir(d)
 func _unhandled_input(e): if e is InputEventMouseMotion and e.button_mask & 2 and oynuyor: bakCevir(e.relative)
 func _process(dt):
-	t += dt; D.ilerle(dt); vurus = maxf(0, vurus - dt * 2); ipT -= dt; hizOlc(dt); var c := kam(); var cp: Vector3 = c.global_position if c else Vector3.ZERO; D.su.position = Vector3(snappedf(cp.x, 1.), 0, snappedf(cp.z, 1.))
+	t += dt; D.ilerle(dt); vurus = maxf(0, vurus - dt * 2); ipT -= dt; hizOlc(dt); var c := kam(); var cp: Vector3 = c.global_position if c else Vector3.ZERO; D.su.position = Vector3(snappedf(cp.x, 1.), 0, snappedf(cp.z, 1.)); D.yakinla(c, dt)
 	for i in marti.size(): var a := t * (.13 + i * .012) + i * 1.3; var r := 34. + i * 9; marti[i].position = Vector3(20 + cos(a) * r, 19 + i * 2.1 + sin(t * .4 + i) * 2, 76 + sin(a) * r * .6); marti[i].rotation = Vector3(0, -a, .35); marti[i].scale.y = 1 + sin(t * 5 + i * 2) * 1.6 * maxf(0, sin(t * .5 + i)); marti[i].visible = D.gece < .4
 	if not oynuyor:
 		var a := sin(t * .05) * .22 - .5; mk.position = Vector3(13 + sin(a) * 17, 2.7, 80 + cos(a) * 15); mk.look_at(Vector3(4, 4.2, 58)); RenderingServer.global_shader_parameter_set("oyuncu", Vector3(4, 4, 66)); return
@@ -413,15 +412,41 @@ func ayarOku():
 	var f := FileAccess.open("user://ayar.dat", FileAccess.READ); if f: var v = f.get_var(); if v is Dictionary: ayar.merge(v, true)
 func ayarla():
 	var f := FileAccess.open("user://ayar.dat", FileAccess.WRITE); if f: f.store_var(ayar)
-	duz = ayar.gor if ayar.gor > 0 else 2; seviye(duz); AudioServer.set_bus_volume_db(0, linear_to_db(maxf(.0001, ayar.ses))); fT = 0
+	duz = ayar.gor if ayar.gor > 0 else int(ayar.get("oto", 2)); seviye(duz); AudioServer.set_bus_volume_db(0, linear_to_db(maxf(.0001, ayar.ses))); hzS.clear()
 func seviye(n: int):
-	duz = n; var v := get_viewport(); v.scaling_3d_scale = [.5, .62, .8, 1.][n]; v.msaa_3d = Viewport.MSAA_DISABLED if n < 2 else Viewport.MSAA_2X; D.ot.multimesh.visible_instance_count = [1500, 2600, 5000, 7000][n]; D.gunes.directional_shadow_max_distance = [22, 30, 44, 60][n]; D.gunes.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if n < 3 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; D.gunes.shadow_enabled = n > 0; D.env.glow_enabled = n > 1
-func hizOlc(dt): # otomatik: telefona göre görüntüyü ayarlar
-	if ayar.gor > 0 or not oynuyor or ar.panel or test: return
-	fps = lerpf(fps, 1. / maxf(dt, .001), .02); fT += dt; if fT < 5: return
-	fT = 0
-	if fps < 38 and duz > 0: seviye(duz - 1)
-	elif fps > 57 and duz < 3 and not get_meta("tavan", false): set_meta("tavan", true); seviye(duz + 1)
+	duz = n; var v := get_viewport(); var h := float(maxi(1, mini(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y))); v.scaling_3d_scale = clampf([460., 580., 720., 1000.][n] / h, .4, 1.); v.msaa_3d = Viewport.MSAA_DISABLED if n < 3 else Viewport.MSAA_2X; v.mesh_lod_threshold = [5., 3.5, 2., 1.][n]; D.ot.multimesh.visible_instance_count = [700, 1300, 2300, 3600][n]
+	D.gunes.directional_shadow_max_distance = [20, 24, 32, 50][n]; D.gunes.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if n < 3 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; D.gunes.shadow_enabled = n > 0; RenderingServer.directional_shadow_atlas_set_size([512, 1024, 1536, 2048][n], true); D.env.glow_enabled = n > 2; D.menzil(n); Engine.max_fps = 0
+# otomatik ayar: son 2,5 saniyenin karelerine bakar. Kareler sık sık gecikiyorsa bir kademe hafifler ve telefonun kademesini hatırlar.
+var hzS := PackedFloat32Array(); var hzT := 0.0; var iyi := 0; var tavan := 3
+func hizOlc(dt):
+	if ayar.gor > 0 or not oynuyor or ar.panel or ara or test: hzS.clear(); hzT = 0; return
+	hzS.append(dt); hzT += dt; if hzT < 2.5: return
+	var q := hzS.duplicate(); q.sort(); var orta := q[int(q.size() * .5)]; var kotu := q[int(q.size() * .9)]; hzS.clear(); hzT = 0
+	if orta > .0185 or kotu > .026:
+		iyi = 0; if duz > 0: tavan = duz - 1; seviye(duz - 1); ayar.oto = duz; ayarYaz()
+		elif orta > .024: Engine.max_fps = 30 # çok zayıf telefonda dengesiz hız yerine sabit 30
+	elif Engine.max_fps == 0 and duz < mini(tavan, 2): iyi += 1; if iyi > 12: iyi = 0; seviye(duz + 1); ayar.oto = duz; ayarYaz()
+func ayarYaz(): var f := FileAccess.open("user://ayar.dat", FileAccess.WRITE); if f: f.store_var(ayar)
+# 90-120 Hz ekranlarda 60 kare düzensiz aralıklarla gösterilir ve takılıyormuş gibi görünür; ekrandan 60 Hz istenir
+func ekranHizi():
+	if not OS.has_feature("android") or not Engine.has_singleton("AndroidRuntime"): return
+	var rt = Engine.get_singleton("AndroidRuntime"); var akt = rt.getActivity(); if not akt: return
+	akt.runOnUiThread(rt.createRunnableFromGodotCallable(func():
+		var w = akt.getWindow(); var lp = w.getAttributes(); var f = lp.getClass().getField("preferredRefreshRate"); f.setFloat(lp, 60.); w.setAttributes(lp); print("ekran hızı istendi ", f.getFloat(w.getAttributes()), " şimdi ", DisplayServer.screen_get_refresh_rate())))
+# ilk karşılaşmada donmasın diye bütün malzemeler perde kapalıyken bir kez çizilir
+var isindi := false; var tut_ := []
+func isit():
+	isindi = true; ar.perde.color.a = 1; mk.position = Vector3(13, 2.7, 80); mk.look_at(Vector3(4, 4.2, 58)); D.yakinla(mk, 1.); var g := Node3D.new(); add_child(g); g.global_transform = mk.global_transform; var n := 0
+	for q in [["Rogue", "hasta0"], ["Barbarian", "hasta1"], ["Mage", "hasta2"], ["Rogue", "deniz"]]: var k := Kisi.new(q[0], q[1]); k.gozler(); k.yelek(); g.add_child(k); k.position = Vector3(-3 + n * 2, -1, -7); n += 1; tut_.append(load("res://m/%s.glb" % q[0])); tut_.append(load("res://m/%s.png" % q[1]))
+	n = 0
+	for ad in ["dal", "tas", "yaprak", "hindistan", "muz", "bitki", "kumas", "hurda", "kasa", "kagit", "pil", "odun"]: Esya.dugum(Esya.yerdeki(ad), g, Vector3(-4 + n * .7, -1.6, -6)); n += 1
+	for ad in ["balta", "mizrak", "mesale"]: var m := Esya.alet(ad); g.add_child(m); m.position = Vector3(-1 + n * .1, .5, -5); n += 1
+	for q in [Esya.atesYeri(), Esya.barinak(), Esya.sal(5)]: g.add_child(q); q.position = Vector3(0, -1.5, -12)
+	Esya.alev(g, Vector3(0, 0, -6)); Esya.toz(g, Vector3(0, 0, -5), {"n": 4, "t": 1., "b": .2}); var r := atesL.omni_range
+	for is_ in 2:
+		atesL.visible = is_ == 0; atesL.position = mk.position + Vector3(0, 0, -8); atesL.omni_range = 40; atesL.light_energy = 1; mesL.visible = atesL.visible; mesL.position = atesL.position
+		for i in 3: await get_tree().process_frame
+	atesL.omni_range = r; atesL.visible = false; mesL.visible = false; g.queue_free()
 func ses(ad: String): se.cal(ad)
 func adimSesi(h: float, su: bool): se.cal("su_adim" if su or h < .02 else ("adim_kum" if h < 2.2 else "adim_ot"), .5)
 func _notification(w):

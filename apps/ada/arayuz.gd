@@ -76,6 +76,7 @@ func gunluk():
 func ayarlar(ana := false):
 	var v := ac("Ayarlar", 720, false); var A = O.ayar
 	v.add_child(secim("Görüntü", [["Otomatik", 0], ["Hızlı", 1], ["Dengeli", 2], ["En iyi", 3]], A.gor, func(x): A.gor = x; O.ayarla(); ayarlar(ana)))
+	v.add_child(secim("Hız göstergesi", [["Kapalı", 0], ["Açık", 1]], A.get("hiz", 0), func(x): A.hiz = x; O.ayarla(); ayarlar(ana)))
 	v.add_child(secim("Ses", [["Kapalı", 0.], ["Kısık", .45], ["Açık", 1.]], A.ses, func(x): A.ses = x; O.ayarla(); ayarlar(ana)))
 	v.add_child(secim("Kamera hızı", [["Yavaş", .65], ["Orta", 1.], ["Hızlı", 1.5]], A.hassas, func(x): A.hassas = x; O.ayarla(); ayarlar(ana)))
 	v.add_child(secim("Zorluk", [["Hikâye", .6], ["Normal", 1.], ["Zor", 1.45]], A.zor, func(x): A.zor = x; O.ayarla(); ayarlar(ana)))
@@ -115,9 +116,14 @@ func dokunKonus():
 func _process(dt):
 	if konusma:
 		kT += dt; if kYazi.visible_characters >= 0: kYazi.visible_characters = int(kT * 46); if kYazi.visible_characters >= kYazi.text.length(): kYazi.visible_characters = -1; kT = .3
-	hc -= dt
+	hc -= dt; hizYaz(dt)
 	if hc <= 0: hc = .03; hud.queue_redraw()
-var hc := 0.0
+var hc := 0.0; var hzL: Label; var hzN := 0; var hzE := 0.; var hzU := 0.
+func hizYaz(dt): # kare hızı, en uzun kare ve görüntü kademesi
+	var ac_: bool = O.ayar.get("hiz", 0) == 1; if hzL: hzL.visible = ac_
+	if not ac_: return
+	if not hzL: hzL = etiket("", 16, Color(1, 1, 1, .85), kalin); add_child(hzL); hzL.set_anchors_preset(Control.PRESET_CENTER_TOP); hzL.position = Vector2(-90, 6)
+	hzN += 1; hzE += dt; hzU = maxf(hzU, dt); if hzE >= .5: hzL.text = "%d kare  en uzun %d ms  kademe %d" % [roundi(hzN / hzE), int(hzU * 1000), O.duz]; hzN = 0; hzE = 0; hzU = 0
 func _input(e):
 	if konusma and not panel:
 		if e is InputEventScreenTouch and e.pressed or e is InputEventKey and e.pressed and not e.echo: dokunKonus()

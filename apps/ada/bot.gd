@@ -48,6 +48,8 @@ func kos():
 			"el": await eller()
 			"sim": O.D2.t = 50.; await bek(float(a))
 			"cizim": await cizim()
+			"olc": await olc(a)
+			"kos": await kosuOlc(a)
 			"yap": O.yapilar()
 			"yaz": print("  g=", O.S.g, " can=", int(O.S.can), " tok=", int(O.S.tok), " su=", int(O.S.su), " saat=%.1f" % O.D.saat, " çanta=", O.S.c, " yer=", O.oy.global_position.snapped(Vector3.ONE * .1), " yakın=", O.yakin.ad if O.yakin else "-", " düşman=", O.dus.size())
 			"x": var e := Expression.new(); e.parse(a, ["O"]); e.execute([O], self)
@@ -107,3 +109,32 @@ func parmak(): # iki parmak birden: yürü, bak, zıpla
 	O.test = false; var p0 := O.oy.global_position; var b0 := O.oy.bak; await par(0, Vector2(140, 460), true); await par(0, Vector2(140, 380), Vector2(0, -80)); await bek(1.); print("  yürüdü ", snappedf(p0.distance_to(O.oy.global_position), .1), " m"); await par(1, Vector2(800, 250), true)
 	for i in 10: await par(1, Vector2(800 + i * 12, 250), Vector2(12, 0))
 	print("  baktı ", snappedf(O.oy.bak - b0, .01)); await par(1, Vector2(920, 250), false); await par(1, O.ar.hud.yer("zipla"), true); await bek(.25); print("  zıpladı ", O.oy.velocity.y != 0, " yön hâlâ ", O.oy.yon); await par(1, O.ar.hud.yer("zipla"), false); await par(0, Vector2(140, 380), false); await bek(.3); print("  durdu ", O.oy.yon, " hız ", O.oy.hiz); O.test = true
+
+# ---- hız ölçümü: her parça kapatılıp kare süresi karşılaştırılır
+func sure(n := 6) -> Array:
+	for i in 3: await RenderingServer.frame_post_draw
+	var t0 := Time.get_ticks_usec()
+	for i in n: await RenderingServer.frame_post_draw
+	return [(Time.get_ticks_usec() - t0) / 1000. / n, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)]
+func olc(ad: String):
+	RenderingServer.render_loop_enabled = true; var v := get_viewport(); var D = O.D; var h: Array = await sure(); print("== ", ad, " hepsi %.0f ms çizim %d üçgen %d" % h)
+	var mm: Array = D.find_children("*", "MultiMeshInstance3D", true, false).filter(func(m): return m != D.ot)
+	var ar_ := D.get_children().filter(func(m): return m is MeshInstance3D and m != D.su)
+	var L := {"deniz": [func(): D.su.visible = false, func(): D.su.visible = true], "çim": [func(): D.ot.visible = false, func(): D.ot.visible = true], "bitki": [func(): for m in mm: m.visible = false, func(): for m in mm: m.visible = true], "arazi": [func(): for m in ar_: m.visible = false, func(): for m in ar_: m.visible = true], "gölge": [func(): D.gunes.shadow_enabled = false, func(): D.gunes.shadow_enabled = true], "parlama": [func(): D.env.glow_enabled = false, func(): D.env.glow_enabled = true], "kenar(msaa)": [func(): v.msaa_3d = 0, func(): pass], "gök": [func(): D.env.background_mode = Environment.BG_COLOR, func(): D.env.background_mode = Environment.BG_SKY], "arayüz": [func(): O.ar.visible = false, func(): O.ar.visible = true], "eşya": [func(): for q in O.KUC: q.n.visible = false, func(): for q in O.KUC: q.n.visible = q["var"]]}
+	for k in L: L[k][0].call(); var r: Array = await sure(); L[k][1].call(); print("   %s: kazanç %.0f ms  çizim -%d  üçgen -%d" % [k, h[0] - r[0], h[1] - r[1], h[2] - r[2]])
+	RenderingServer.render_loop_enabled = false
+func kosuOlc(a: String): # yürürken takılan kareler; çok küçük çözünürlükte ekran kartı yükü elenir
+	if a.begins_with("0"): a = a.substr(1)
+	RenderingServer.render_loop_enabled = true; var v := get_viewport(); v.scaling_3d_scale = .1; for i in 10: await get_tree().process_frame
+	var L := []; var q := a.split_floats(","); var i := 0; var son := Time.get_ticks_usec(); var p0 := []; var ps := 0.; var fz := 0.
+	while i < q.size():
+		var h := Vector3(q[i], 0, q[i + 1]); i += 2; var t := 0.
+		while t < 1.6:
+			var d: Vector3 = h - O.oy.global_position; d.y = 0; if d.length() < 1.5: break
+			O.oy.global_position = O.yk(O.oy.global_position + d.normalized() * .5) + Vector3(0, .1, 0); O.oy.bak = lerp_angle(O.oy.bak, atan2(-d.x, -d.z), .05); O.S.guc = 100; O.S.can = 100; await get_tree().process_frame
+			var s := Time.get_ticks_usec(); var ms := (s - son) / 1000.; son = s; ps += Performance.get_monitor(Performance.TIME_PROCESS); fz += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS); L.append(ms); p0.append(O.oy.global_position); t += 1. / 60
+			if O.ar.konusma: await konusGec(); son = Time.get_ticks_usec()
+	print("   betik %.2f ms  fizik %.2f ms" % [ps / L.size() * 1000, fz / L.size() * 1000])
+	O.oy.yon = Vector2.ZERO; var S := L.duplicate(); S.sort(); print("kare ", S.size(), " orta %.1f ms  %%95 %.1f  %%99 %.1f  en uzun %s" % [S[S.size() / 2], S[int(S.size() * .95)], S[int(S.size() * .99)], S.slice(-8).map(func(x): return int(x))])
+	for j in L.size(): if L[j] > S[S.size() / 2] * 2.5: print("   takılma %d ms kare %d yer %s" % [L[j], j, p0[j].snapped(Vector3.ONE)])
+	RenderingServer.render_loop_enabled = false

@@ -43,7 +43,8 @@ jobs:
           mkdir -p ~/.local/share/godot/export_templates ~/.config/godot build && cp -r ~/gd/t ~/.local/share/godot/export_templates/4.8.stable
           printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\nexport/android/debug_keystore = "%s"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' "$JAVA_HOME" "$ANDROID_HOME" "$PWD/tools/debug.keystore" > ~/.config/godot/editor_settings-4.8.tres
           ~/gd/godot --headless --import 2>&1 | tail -5
-          ~/gd/godot --headless --export-debug "Android" build/SonKiyi.apk 2>&1 | tail -25
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$PWD/tools/debug.keystore" GODOT_ANDROID_KEYSTORE_RELEASE_USER=androiddebugkey GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android
+          ~/gd/godot --headless --export-release "Android" build/SonKiyi.apk 2>&1 | tail -25
           ~/gd/godot --headless --export-debug "Emulator" build/emu.apk 2>&1 | tail -5
           ls -la build; test -s build/SonKiyi.apk
       - name: Sürüme yükle
