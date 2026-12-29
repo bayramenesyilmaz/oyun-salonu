@@ -41,6 +41,7 @@ func kos():
 			"c": var r := a.split("="); O.S.c[r[0]] = int(r[1])
 			"kk": O.S.k[a] = true
 			"seyir": await seyir(float(a))
+			"parmak": await parmak()
 			"agac": await agacKes()
 			"dus": dusKoy()
 			"el": await eller()
@@ -96,3 +97,12 @@ func cizim():
 	RenderingServer.render_loop_enabled = true; await say("hepsi"); O.ar.visible = false; await say("arayüz yok"); for q in O.KUC: q.n.visible = false
 	await say("yerdekiler yok"); O.D.gunes.shadow_enabled = false; await say("gölge yok"); for m in O.D.find_children("*", "MultiMeshInstance3D", true, false): m.visible = false
 	await say("bitki yok"); RenderingServer.render_loop_enabled = false
+func par(i: int, p: Vector2, b): # b: true basış, false kalkış, Vector2 sürükleme
+	var x := get_viewport().get_screen_transform(); var e
+	if b is bool: e = InputEventScreenTouch.new(); e.pressed = b
+	else: e = InputEventScreenDrag.new(); e.relative = b
+	e.index = i; e.position = x * p; Input.parse_input_event(e); await get_tree().process_frame
+func parmak(): # iki parmak birden: yürü, bak, zıpla
+	O.test = false; var p0 := O.oy.global_position; var b0 := O.oy.bak; await par(0, Vector2(140, 460), true); await par(0, Vector2(140, 380), Vector2(0, -80)); await bek(1.); print("  yürüdü ", snappedf(p0.distance_to(O.oy.global_position), .1), " m"); await par(1, Vector2(800, 250), true)
+	for i in 10: await par(1, Vector2(800 + i * 12, 250), Vector2(12, 0))
+	print("  baktı ", snappedf(O.oy.bak - b0, .01)); await par(1, Vector2(920, 250), false); await par(1, O.ar.hud.yer("zipla"), true); await bek(.25); print("  zıpladı ", O.oy.velocity.y != 0, " yön hâlâ ", O.oy.yon); await par(1, O.ar.hud.yer("zipla"), false); await par(0, Vector2(140, 380), false); await bek(.3); print("  durdu ", O.oy.yon, " hız ", O.oy.hiz); O.test = true

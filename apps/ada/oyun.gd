@@ -24,7 +24,7 @@ func kur():
 	var dk := Esya.dugum(Esya.yerdeki("kasa"), self, enkY(Vector3(4.3, 0, 1.4))); dk.scale = Vector3.ONE * 1.2; Esya.dugum(Esya.yerdeki("kagit"), dk, Vector3(0, .43, 0)); pilM = Esya.dugum(Esya.yerdeki("pil"), self, enkY(Vector3(.7, 0, 2.2)) + Vector3(0, .05, 0)); pilM.scale = Vector3.ONE * 1.5
 	var ku := Esya.kulube(); add_child(ku); ku.position = yk(Arazi.KULUBE); ku.rotation.y = -.35; var di := Esya.direk(); add_child(di); di.position = yk(Arazi.ZIRVE)
 	agaclar(); toplanacak(); baliklar(); gokyuzu()
-	atesL.light_color = Color("ff9a45"); atesL.omni_range = 13; atesL.omni_attenuation = 1.1; atesL.shadow_enabled = false; atesL.visible = false; add_child(atesL); mesL.light_color = Color("ffa550"); mesL.omni_range = 9.5; mesL.visible = false; add_child(mesL)
+	atesL.light_color = Color("ff9a45"); atesL.omni_range = 13; atesL.omni_attenuation = 1.1; atesL.shadow_enabled = false; atesL.visible = false; add_child(atesL); mesL.light_color = Color("ff9440"); mesL.omni_range = 11; mesL.visible = false; add_child(mesL)
 	var gx := ku.global_transform; var pl := func(v: Vector3): return gx * v
 	yer(func(): return bot_.position, 3.3, "Sandalı ara", "s_el", sandal, func(): return not k("sandal"))
 	yer(func(): return Vector3(-16, 7.1, 4), 9.6, "Su iç", "s_ic", suIc, func(): return true, func(): return Vector3(-16, 0, 4), .5)

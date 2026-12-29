@@ -73,4 +73,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release delete ada-emu -y --cleanup-tag || true
-          gh release create ada-emu $(ls emu*.png emu.txt emu.log emu-crash.log 2>/dev/null) --title "Son Kıyı emülatör denemesi" --notes "Otomatik deneme görüntüleri" --prerelease
+          gh release create ada-emu $(find . -maxdepth 1 -name 'emu*' -type f -size +0) --title "Son Kıyı emülatör denemesi" --notes "Otomatik deneme görüntüleri" --prerelease
