@@ -28,7 +28,7 @@ common/physics_ticks_per_second=60
 common/physics_interpolation=true
 
 [rendering]
-limits/opengl/max_renderable_lights=8
+limits/opengl/max_renderable_lights=6
 limits/opengl/max_lights_per_object=4
 limits/opengl/max_renderable_elements=65536
 renderer/rendering_method="gl_compatibility"

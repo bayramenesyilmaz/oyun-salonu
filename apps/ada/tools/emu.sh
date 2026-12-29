@@ -1,6 +1,6 @@
 #!/bin/bash
 # Emülatörde kur, gerçek dokunuşlarla dene
-adb shell wm size 1280x2560; adb shell wm density 420
+adb shell wm size 720x1560; adb shell wm density 280
 adb install -r build/emu.apk; adb logcat -c; adb shell settings put system screen_off_timeout 1800000
 adb shell monkey -p com.bayram.sonkiyi -c android.intent.category.LAUNCHER 1; sleep 45
 S=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); A=${S%x*}; B=${S#*x}; if [ $A -gt $B ]; then W=$A; H=$B; else W=$B; H=$A; fi
