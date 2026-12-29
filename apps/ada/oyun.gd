@@ -414,7 +414,7 @@ func ayarla():
 	var f := FileAccess.open("user://ayar.dat", FileAccess.WRITE); if f: f.store_var(ayar)
 	duz = ayar.gor if ayar.gor > 0 else int(ayar.get("oto", 2)); seviye(duz); AudioServer.set_bus_volume_db(0, linear_to_db(maxf(.0001, ayar.ses))); hzS.clear()
 func seviye(n: int):
-	duz = n; var v := get_viewport(); var h := float(maxi(1, mini(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y))); v.scaling_3d_scale = clampf([460., 580., 720., 1000.][n] / h, .4, 1.); v.msaa_3d = Viewport.MSAA_DISABLED if n < 3 else Viewport.MSAA_2X; v.mesh_lod_threshold = [5., 3.5, 2., 1.][n]; D.ot.multimesh.visible_instance_count = [700, 1300, 2300, 3600][n]
+	duz = n; var v := get_viewport(); var h := float(maxi(1, mini(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y))); v.scaling_3d_scale = clampf([460., 580., 720., 1000.][n] / h, .4, .98); v.msaa_3d = Viewport.MSAA_DISABLED if n < 3 else Viewport.MSAA_2X; v.mesh_lod_threshold = [5., 3.5, 2., 1.][n]; D.ot.multimesh.visible_instance_count = [700, 1300, 2300, 3600][n]
 	D.gunes.directional_shadow_max_distance = [20, 24, 32, 50][n]; D.gunes.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if n < 3 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; D.gunes.shadow_enabled = n > 0; RenderingServer.directional_shadow_atlas_set_size([512, 1024, 1536, 2048][n], true); D.env.glow_enabled = n > 2; D.menzil(n); Engine.max_fps = 0
 # otomatik ayar: son 2,5 saniyenin karelerine bakar. Kareler sık sık gecikiyorsa bir kademe hafifler ve telefonun kademesini hatırlar.
 var hzS := PackedFloat32Array(); var hzT := 0.0; var iyi := 0; var tavan := 3
