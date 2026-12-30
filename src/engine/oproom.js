@@ -4,6 +4,7 @@
 // Mantık Room sınıfında; ağ kısmı "backend" ile değişir (Firebase ya da test için bellek içi).
 import { FIREBASE_CONFIG } from './firebaseConfig.js';
 import { OnlineError, explain } from './online.js';
+import { Hat, varMi } from './dogrudan.js';
 
 export { OnlineError, explain };
 const CODE_CHARS = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
@@ -166,6 +167,9 @@ class Room {
     this.kayip = {};
     this.sonPos = {};
     this.ham = {};
+    this.hat = {};
+    this.sira = {};
+    this.gec = {};
   }
   on(ev, fn) {
     this.h[ev] = fn;
@@ -210,17 +214,19 @@ class Room {
         for (const u of Object.keys(this.players)) {
           if (u === this.uid || this.watched.has(u)) continue;
           this.watched.add(u);
-          this.unsubs.push(B.watch(this.base + 'pos/' + u, (p) => { if (p) this.sonPos[u] = p; else delete this.sonPos[u]; this.emit('pos', u, p); }));
+          this.unsubs.push(B.watch(this.base + 'pos/' + u, (p) => this.konum(u, p)));
           const seen = new Set();
           this.unsubs.push(
             B.watchAdded(this.base + 'ev/' + u, (k, e) => {
               if (seen.has(k) || !e) return;
               seen.add(k);
+              if (e.k === 'rtc') { if (e.h === this.uid) this.tanis(u, e); return; }
               this.emit('ev', u, e);
             }),
           );
         }
         this.emit('players', this.players);
+        this.hatlar();
       }),
       B.watch(this.base + 'meta', (v) => {
         const had = !!this.meta;
@@ -264,8 +270,37 @@ class Room {
     this.meta = { ...this.meta, ...obj };
     return this.B.update(this.base + 'meta', obj).catch(() => {});
   }
+  // ---- doğrudan bağlantı: hızlı oyunlar maç başında açar, ötekiler hiç kullanmaz
+  hizlan() { if (!this.hz && !this.closed) { this.hz = 1; this.hatlar(); } }
+  hatlar() {
+    if (!this.hz || this.closed || !varMi()) return;
+    for (const u of Object.keys(this.hat)) if (!this.players[u]) { this.hat[u].kapat(); delete this.hat[u]; }
+    for (const u of Object.keys(this.players)) if (u !== this.uid && this.players[u].w && !this.hat[u]) {
+      this.hat[u] = new Hat({ kur: this.uid < u, yolla: (m) => this.sendEv({ k: 'rtc', h: u, ...m }), al: (m) => this.konum(u, m) });
+      const b = this.bekle?.[u]; if (b) { delete this.bekle[u]; this.hat[u].sinyal(b); }
+    }
+  }
+  tanis(u, e) { if (this.hat[u]) this.hat[u].sinyal(e); else (this.bekle ||= {})[u] = e; }
+  // herkesle doğrudan bağlı mıyız (oyunlar o zaman daha sık gönderir)
+  get dogrudan() { const L = Object.keys(this.players).filter((u) => u !== this.uid); return !!this.hz && L.length > 0 && L.every((u) => this.hat[u]?.acik); }
+  // karşı tarafın verisi bize kaç saniyede geliyor (tek yön)
+  gecikme(u = Object.keys(this.players).find((x) => x !== this.uid)) { const h = this.hat[u]; return h?.acik && h.rtt ? h.rtt / 2000 : this.gec[u]; }
+  // iki yoldan da gelebilir: eski kalan atılır
+  konum(u, p) {
+    if (this.closed) return;
+    if (p?.q) { if (p.q <= (this.sira[u] || 0)) return; this.sira[u] = p.q; if (p.z) { const g = Math.min(1.5, Math.max(0.005, (this.B.saat() - p.z) / 1000)); this.gec[u] = this.gec[u] ? this.gec[u] * 0.85 + g * 0.15 : g; } }
+    if (p) this.sonPos[u] = p; else delete this.sonPos[u];
+    this.emit('pos', u, p);
+  }
+  yaz(o) { this.yt = Date.now(); clearTimeout(this.yz); this.yz = 0; this.B.set(this.base + 'pos/' + this.uid, o).catch(() => {}); }
   sendPos(o) {
-    if (!this.closed) this.B.set(this.base + 'pos/' + this.uid, o).catch(() => {});
+    if (this.closed) return;
+    if (!this.hz) { this.B.set(this.base + 'pos/' + this.uid, o).catch(() => {}); return; }
+    const p = { ...o, q: (this.qn = Math.max((this.qn || 0) + 1, Date.now())), z: Math.round(this.B.saat()) }, L = Object.keys(this.players).filter((u) => u !== this.uid);
+    let hep = L.length > 0; for (const u of L) if (!this.hat[u]?.gonder(p)) hep = false;
+    if (!hep) { this.yaz(p); return; }
+    // yedek: son hâl saniyede bir veritabanına da yazılır
+    this.yp = p; const k = 1000 - (Date.now() - (this.yt || 0)); if (k <= 0) this.yaz(p); else this.yz ||= setTimeout(() => { this.yz = 0; if (!this.closed) this.yaz(this.yp); }, k);
   }
   sendWorld(o) {
     if (!this.closed) this.B.set(this.base + 'world', o).catch(() => {});
@@ -278,6 +313,8 @@ class Room {
   leave() {
     if (this.closed) return;
     this.closed = true;
+    clearTimeout(this.yz);
+    for (const u of Object.keys(this.hat)) this.hat[u].kapat();
     lineDown(this.B);
     this.unsubs.forEach((u) => {
       try {
@@ -303,7 +340,10 @@ class Room {
 // sıralama gibi odasız işler için kısa süreli bağlantı
 export const baglan = async () => { const B = await withTimeout(firebaseBackend()); lineUp(B); return B; }, birak = (B) => lineDown(B);
 
+// doğrudan bağlanabilen telefon bunu odada belli eder; eski sürümle karşılaşınca denenmez
+const bilgi = (i) => (varMi() ? { ...i, w: 1 } : i);
 export async function createRoom(info, meta = {}, backend) {
+  info = bilgi(info);
   const B = backend || (await withTimeout(firebaseBackend()));
   lineUp(B);
   try {
@@ -345,6 +385,7 @@ export async function peekRoom(codeIn, backend) {
 }
 
 export async function joinRoom(codeIn, info, backend) {
+  info = bilgi(info);
   const code = String(codeIn || '').trim().toUpperCase();
   if (!/^[A-Z0-9]{4,6}$/.test(code)) throw new OnlineError('kod', 'Oda kodu 4 harf/rakamdan oluşur.');
   const B = backend || (await withTimeout(firebaseBackend()));
