@@ -1,9 +1,9 @@
 // Halı Saha: tepeden görünen top oyununun fiziği ve bilgisayar oyuncuları. Ekrandan ve ağdan bağımsızdır, tek başına denenir.
 // Takım 0 sağdaki (+x) kaleye, takım 1 soldaki kaleye vurur. Ölçüler metre, süre saniye.
-export const DT = 1 / 120, R = 1.05, B = 0.62, DER = 2.7, DIS = 2.1, PR = 0.3, GOL = 7, UZ = 0.34;
-export const BOY = { 1: { X: 15, Y: 8.6, G: 2.9 }, 2: { X: 19, Y: 10.8, G: 4 }, 3: { X: 22.5, Y: 12, G: 4.1 } };
+export const DT = 1 / 120, R = 1.05, B = 0.62, DER = 2.7, DIS = 2.1, PR = 0.3, GOL = 7, UZ = 0.38, HM = 13, TM = 36; // HM ve TM: oyuncu ve top hız sınırı
+export const BOY = { 1: { X: 17.5, Y: 10.2, G: 3 }, 2: { X: 22, Y: 12.8, G: 4.1 }, 3: { X: 26, Y: 14.2, G: 4.3 } };
 // zemin: iv ivme, sur oyuncu sürtünmesi, top topun yavaşlaması
-export const ZEMIN = [{ iv: 31, sur: 3.7, top: 0.62 }, { iv: 27, sur: 3.7, top: 0.95 }, { iv: 12.5, sur: 1.35, top: 0.3 }, { iv: 32, sur: 3.7, top: 0.46 }];
+export const ZEMIN = [{ iv: 46, sur: 4, top: 0.56 }, { iv: 40, sur: 4, top: 0.85 }, { iv: 18, sur: 1.45, top: 0.28 }, { iv: 47, sur: 4, top: 0.42 }];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const bos = () => ({ x: 0, y: 0, v: 0, n: 0 });
 export function kur(n, { sure = 180, zemin = 0, basla = 0 } = {}) {
@@ -15,7 +15,7 @@ export function diz(S, k) { S.bas = k; S.bt = 0; S.top = { x: 0, y: 0, vx: 0, vy
 const sert = (p, v, k) => { p.vx += v[0] * k; p.vy += v[1] * k; };
 // top bir oyuncudan çıktı: son dokunan ve ondan önceki saklanır (golü kimin attığı için)
 const dok = (T, i) => { if (T.son !== i) { T.on = T.son; T.son = i; } };
-export function vurus(S, p, guc) { const T = S.top; let dx = T.x - p.x, dy = T.y - p.y; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d; const h = (15.5 + 8 * guc) * p.s; T.vx = T.vx * 0.45 + dx * h + p.vx * 0.35; T.vy = T.vy * 0.45 + dy * h + p.vy * 0.35; dok(T, p.i); T.sv = p.i; T.st = 2.5; p.vz = 1; p.ch = 0; S.bas = -1; S.ev.push({ t: 'vur', i: p.i, x: T.x, y: T.y, g: guc }); }
+export function vurus(S, p, guc) { const T = S.top; let dx = T.x - p.x, dy = T.y - p.y; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d; const h = (19 + 10 * guc) * p.s; T.vx = T.vx * 0.45 + dx * h + p.vx * 0.35; T.vy = T.vy * 0.45 + dy * h + p.vy * 0.35; dok(T, p.i); T.sv = p.i; T.st = 2.5; p.vz = 1; p.ch = 0; S.bas = -1; S.ev.push({ t: 'vur', i: p.i, x: T.x, y: T.y, g: guc }); }
 // G: oyuncu girişleri {x,y,v,n}. o.uzak(i): bu oyuncunun vuruşunu kendi telefonu bildirir. o.golsuz: golü yalnız hakem sayar.
 export function adim(S, G, o = {}) {
   if (S.bit) return; if (S.dur > 0) { S.dur -= DT; for (const p of S.p) { p.gn = G[p.i].n; p.vz = Math.max(0, p.vz - DT * 4); } return; }
@@ -24,7 +24,7 @@ export function adim(S, G, o = {}) {
   for (const p of S.p) {
     const q = G[p.i], m = Math.hypot(q.x, q.y), u = m > 1 ? 1 / m : 1; p.vz = Math.max(0, p.vz - DT * 4);
     if (q.v) p.ch = Math.min(1, p.ch + DT / 0.75); // basılı tutmak şutu güçlendirir ama yavaşlatır
-    const a = Z.iv * p.h * (q.v ? 0.76 : 1); p.vx += q.x * u * a * DT; p.vy += q.y * u * a * DT; const f = Math.exp(-Z.sur * DT); p.vx *= f; p.vy *= f; p.x += p.vx * DT; p.y += p.vy * DT;
+    const a = Z.iv * p.h * (q.v ? 0.76 : 1); p.vx += q.x * u * a * DT; p.vy += q.y * u * a * DT; const f = Math.exp(-Z.sur * DT); p.vx *= f; p.vy *= f; { const V = Math.hypot(p.vx, p.vy); if (V > HM) { p.vx *= HM / V; p.vy *= HM / V; } } p.x += p.vx * DT; p.y += p.vy * DT;
     p.x = clamp(p.x, -S.X - DIS, S.X + DIS); p.y = clamp(p.y, -S.Y - DIS + 0.4, S.Y + DIS - 0.4);
     if (S.bas >= 0) { const s = p.k ? 1 : -1; if (p.x * s < R * 0.4 && !(p.k === S.bas && Math.hypot(p.x, p.y) < 3)) { p.x = s * R * 0.4; if (p.vx * s < 0) p.vx = 0; } if (p.k !== S.bas) { const d = Math.hypot(p.x, p.y), L = 3 + R; if (d < L) { const c = d || 1; p.x = (p.x / c) * L; p.y = (p.y / c) * L; } } }
   }
@@ -42,7 +42,7 @@ export function adim(S, G, o = {}) {
   if (ic || (Math.abs(T.x) > S.X - B && Math.abs(T.y) < S.G - 0.05)) { const L = S.X + DER - B, s = Math.sign(T.x); if (Math.abs(T.x) > S.X) { const h = S.G - B; if (Math.abs(T.y) > h) { T.y = Math.sign(T.y) * h; T.vy *= -0.3; } } if (Math.abs(T.x) > L) { T.x = s * L; T.vx *= -0.2; T.vy *= 0.5; } }
   else { if (Math.abs(T.x) > S.X - B) { duv(Math.abs(T.vx)); T.x = Math.sign(T.x) * (S.X - B); if (T.vx * T.x > 0) T.vx *= -0.74; } }
   if (Math.abs(T.y) > S.Y - B) { duv(Math.abs(T.vy)); T.y = Math.sign(T.y) * (S.Y - B); if (T.vy * T.y > 0) T.vy *= -0.74; }
-  const V = Math.hypot(T.vx, T.vy); if (V > 34) { T.vx *= 34 / V; T.vy *= 34 / V; }
+  const V = Math.hypot(T.vx, T.vy); if (V > TM) { T.vx *= TM / V; T.vy *= TM / V; }
   if (!o.golsuz && Math.abs(T.x) > S.X + B * 0.9) { const w = T.x > 0 ? 0 : 1; S.sc = [...S.sc]; S.sc[w]++; let a = T.son, kendi = 0; if (a >= 0 && a % 2 !== w) { if (T.st > 0 && T.sv % 2 === w) a = T.sv; else if (T.on >= 0 && T.on % 2 === w) a = T.on; else kendi = 1; } if (a >= 0 && !kendi) S.p[a].gs++; S.sg = { w, i: a, kendi }; S.ev.push({ t: 'gol', w, i: a, kendi, x: T.x, y: T.y }); if (S.altin || S.sc[w] >= GOL) { S.bit = w + 1; S.ev.push({ t: 'bitti' }); } else { S.golT = 1.5; S.dur = 0; } S.tut = { x: T.x, y: T.y }; }
 }
 // bilgisayar: topa en yakın takım arkadaşı oynar, öteki boşa çıkar ya da kaleye döner. z: 0 kolay, 1 usta

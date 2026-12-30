@@ -8,7 +8,7 @@ import { CIZIM } from './cizim.js';
 import { Sfx } from './sfx.js';
 import { Bot } from './bot.js';
 
-export const W = 800;
+export const W = 800, SOL = -170, SAG = 970;
 export const H = 450;
 export const GROUND = 372;
 const ROUND_TIME = 60;
@@ -455,8 +455,8 @@ export class Match {
       if (Math.abs(d) < min) {
         const push = (min - Math.abs(d)) / 2;
         const s = d >= 0 ? 1 : -1;
-        if (a.local) a.x = clamp(a.x - s * push, 40, 760);
-        if (b.local) b.x = clamp(b.x + s * push, 40, 760);
+        if (a.local) a.x = clamp(a.x - s * push, SOL, SAG);
+        if (b.local) b.x = clamp(b.x + s * push, SOL, SAG);
       }
     }
     this.updateProj(dt);
@@ -663,10 +663,10 @@ export class Match {
       const old = f.x;
       if (Math.abs(dx) <= mv.reach && o.y < 120) {
         this.hitOn(f, o, mv, { dmg: mv.dmg });
-        f.x = clamp(o.x + dir * 80, 50, 750);
+        f.x = clamp(o.x + dir * 80, SOL + 10, SAG - 10);
         f.face = -dir;
       } else {
-        f.x = clamp(f.x + f.face * 360, 50, 750);
+        f.x = clamp(f.x + f.face * 360, SOL + 10, SAG - 10);
       }
       this.fx.push({ t: 'cut', x1: old, x2: f.x, y: GROUND - 70, life: 0.35, max: 0.35 });
       if (this.net) this.net.sendEvent({ k: 'fx', t: 'cut', x1: r1(old), x2: r1(f.x) });
@@ -681,7 +681,7 @@ export class Match {
       }
     } else if (mv.fx === 'rain') {
       f.rainQ = [];
-      for (let i = 0; i < 9; i++) f.rainQ.push({ t: 0.1 + i * 0.09, x: clamp(o.x + (i % 2 ? 1 : -1) * rnd(0, 150), 40, 760) });
+      for (let i = 0; i < 9; i++) f.rainQ.push({ t: 0.1 + i * 0.09, x: clamp(o.x + (i % 2 ? 1 : -1) * rnd(0, 150), SOL, SAG) });
       f.rainQ.push({ t: 0.3, x: o.x });
     } else if (mv.fx === 'whirl') {
       this.shake = 5;
@@ -786,7 +786,7 @@ export class Match {
       }
       if (p.y < -20) p.life = 0;
     }
-    this.proj = this.proj.filter((p) => p.life > 0 && p.x > -120 && p.x < W + 120);
+    this.proj = this.proj.filter((p) => p.life > 0 && p.x > SOL - 160 && p.x < SAG + 160);
   }
 
   // ——— vuruş ———
@@ -932,7 +932,7 @@ export class Match {
     }
     f.x += f.vx * dt;
     if (f.st === 'hurt' || f.st === 'down' || f.st === 'ko') f.vx *= 1 - Math.min(1, 5 * dt);
-    f.x = clamp(f.x, 40, 760);
+    f.x = clamp(f.x, SOL, SAG);
   }
 
   // ——— efektler ———

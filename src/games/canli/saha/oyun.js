@@ -25,7 +25,7 @@ export default class {
   cev(x, y) { const a = this.a, c = Math.cos(a), s = Math.sin(a); return [x * c - y * s, x * s + y * c]; }
   kamera(k) {
     const s = this.st, S = this.S; const dik = s.H > s.W * 1.05; if (dik !== this.dik || this.a === undefined) { this.dik = dik; this.im = null; } this.a = this.aci(); const L = S.X + DER + 0.5;
-    if (dik) { const z = Math.min(s.W / (2 * (S.Y + 1.35)), 26), [, ty] = this.cev(S.top.x, S.top.y), me = S.p[this.ben], [, py] = this.cev(me.x, me.y), u = -L + (s.H / 2 - 76) / z, a = L - (s.H / 2 - Math.min(210, s.H * 0.25)) / z, y = u > a ? (u + a) / 2 : clamp(ty * 0.68 + py * 0.32, u, a); s.aim(0, y, z, k); }
+    if (dik) { const z = Math.min(s.W / (2 * (S.Y + 1.2)), 24), [, ty] = this.cev(S.top.x, S.top.y), me = S.p[this.ben], [, py] = this.cev(me.x, me.y), u = -L + (s.H / 2 - 76) / z, a = L - (s.H / 2 - Math.min(210, s.H * 0.25)) / z, y = u > a ? (u + a) / 2 : clamp(ty * 0.68 + py * 0.32, u, a); s.aim(0, y, z, k); }
     else { const z = Math.min(s.W / (2 * L), (s.H - 66) / (2 * (S.Y + 0.55))); s.aim(0, -29 / z, z, k); }
   }
   // ---- ağ
@@ -33,7 +33,7 @@ export default class {
     const S = this.S, i = this.P.findIndex((p) => p.id === u); if (i < 0) return;
     if (d.i) { // oyuncudan hakeme
       if (!this.hakem || d.m !== this.mac) return; const p = S.p[i], q = this.G[i]; [q.x, q.y, q.v] = d.i; this.uz[i] = performance.now(); if (S.dur <= 0 && !this.gt) { const e = Math.hypot(p.x - d.p[0], p.y - d.p[1]), w = e > 4 ? 1 : 0.55; p.x = lerp(p.x, d.p[0] + d.p[2] * 0.04, w); p.y = lerp(p.y, d.p[1] + d.p[3] * 0.04, w); p.vx = lerp(p.vx, d.p[2], 0.7); p.vy = lerp(p.vy, d.p[3], 0.7); }
-      if (this.vkS[i] === undefined) this.vkS[i] = d.v; else if (d.v > this.vkS[i]) { this.vkS[i] = d.v; const T = S.top, b = d.b; if (b && S.dur <= 0 && !this.gt && Math.hypot(T.x - b[0], T.y - b[1]) < 5) { T.x = clamp(b[0], -S.X + B, S.X - B); T.y = clamp(b[1], -S.Y + B, S.Y - B); const V = Math.hypot(b[2], b[3]), h = V > 32 ? 32 / V : 1; T.vx = b[2] * h; T.vy = b[3] * h; if (T.son !== i) { T.on = T.son; T.son = i; } T.sv = i; T.st = 2.5; S.bas = -1; S.ev.push({ t: 'vur', i, x: T.x, y: T.y, g: 0.3 }); } }
+      if (this.vkS[i] === undefined) this.vkS[i] = d.v; else if (d.v > this.vkS[i]) { this.vkS[i] = d.v; const T = S.top, b = d.b; if (b && S.dur <= 0 && !this.gt && Math.hypot(T.x - b[0], T.y - b[1]) < 5) { T.x = clamp(b[0], -S.X + B, S.X - B); T.y = clamp(b[1], -S.Y + B, S.Y - B); const V = Math.hypot(b[2], b[3]), h = V > 36 ? 36 / V : 1; T.vx = b[2] * h; T.vy = b[3] * h; if (T.son !== i) { T.on = T.son; T.son = i; } T.sv = i; T.st = 2.5; S.bas = -1; S.ev.push({ t: 'vur', i, x: T.x, y: T.y, g: 0.3 }); } }
       return;
     }
     if (this.hakem || !d.p || d.k <= this.sn || d.m < this.mac) return; this.sn = d.k; if (d.m > this.mac) { this.mac = d.m; this.sifir(); this.o.over(null); this.hud({ say: this.mac + 1 }); }
@@ -44,7 +44,7 @@ export default class {
     if (gol) { S2.sc = d.sc; this.golFx(d.sg); } this.gt = d.gt; if (d.bt && !S2.bit) { S2.bit = d.bt; this.son(); }
   }
   yolla(z) {
-    const n = this.net; if (!n || n.closed || (!z && performance.now() - this.gs < 52)) return; this.gs = performance.now(); const S = this.S, T = S.top; let d;
+    const n = this.net; if (!n || n.closed || (!z && performance.now() - this.gs < (n.dogrudan ? 32 : 52))) return; this.gs = performance.now(); const S = this.S, T = S.top; let d;
     if (this.hakem) d = { m: this.mac, k: ++this.sn, T: [r2(T.x), r2(T.y), r2(T.vx), r2(T.vy), T.son], p: S.p.map((p, i) => { const q = this.G[i]; return [r2(p.x), r2(p.y), r2(p.vx), r2(p.vy), r2(q.x), r2(q.y), q.v, p.gs, p.vk || 0]; }), sc: S.sc, sg: S.sg || 0, t: r2(S.t), du: r2(Math.max(0, S.dur)), gt: r2(this.gt), bs: S.bas, al: S.altin, bt: S.bit };
     else { const p = S.p[this.ben], q = this.G[this.ben]; d = { m: this.mac, i: [r2(q.x), r2(q.y), q.v], p: [r2(p.x), r2(p.y), r2(p.vx), r2(p.vy)], v: this.vk, b: this.vb || 0 }; }
     n.sendPos({ a: JSON.stringify(d), x: 0, y: 0 });

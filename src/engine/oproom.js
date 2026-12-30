@@ -221,7 +221,7 @@ class Room {
               if (seen.has(k) || !e) return;
               seen.add(k);
               if (e.k === 'rtc') { if (e.h === this.uid) this.tanis(u, e); return; }
-              this.emit('ev', u, e);
+              this.olay(u, e);
             }),
           );
         }
@@ -236,7 +236,7 @@ class Room {
         else if (v) this.emit('meta', v);
       }),
     );
-    if (!this.isHost) this.unsubs.push(B.watch(this.base + 'world', (v) => v && this.emit('world', v)));
+    if (!this.isHost) this.unsubs.push(B.watch(this.base + 'world', (v) => v && this.dunya(v)));
   }
   // bekleme süresi dolan kayıpları düşür
   yokla() {
@@ -275,8 +275,10 @@ class Room {
   hatlar() {
     if (!this.hz || this.closed || !varMi()) return;
     for (const u of Object.keys(this.hat)) if (!this.players[u]) { this.hat[u].kapat(); delete this.hat[u]; }
-    for (const u of Object.keys(this.players)) if (u !== this.uid && this.players[u].w && !this.hat[u]) {
-      this.hat[u] = new Hat({ kur: this.uid < u, yolla: (m) => this.sendEv({ k: 'rtc', h: u, ...m }), al: (m) => this.konum(u, m) });
+    // kodlu odada herkesle; açık odada yalnız iki taraf da ayarlardan izin verdiyse (telefonlar birbirinin adresini görür)
+    const ben = this.players[this.uid]?.w, uy = (w) => w && (this.meta?.gz || (w > 1 && ben > 1));
+    for (const u of Object.keys(this.players)) if (u !== this.uid && uy(this.players[u].w) && !this.hat[u]) {
+      this.hat[u] = new Hat({ kur: this.uid < u, yolla: (m) => this.evYaz({ k: 'rtc', h: u, ...m }), al: (m) => this.gelen(u, m) });
       const b = this.bekle?.[u]; if (b) { delete this.bekle[u]; this.hat[u].sinyal(b); }
     }
   }
@@ -285,10 +287,16 @@ class Room {
   get dogrudan() { const L = Object.keys(this.players).filter((u) => u !== this.uid); return !!this.hz && L.length > 0 && L.every((u) => this.hat[u]?.acik); }
   // karşı tarafın verisi bize kaç saniyede geliyor (tek yön)
   gecikme(u = Object.keys(this.players).find((x) => x !== this.uid)) { const h = this.hat[u]; return h?.acik && h.rtt ? h.rtt / 2000 : this.gec[u]; }
+  // doğrudan hattan gelen: konum, dünya görüntüsü ya da olay
+  gelen(u, m) { if (this.closed) return; if (m._e) this.olay(u, m._e); else if (m._w) this.dunya(m._w); else this.konum(u, m); }
+  olay(u, e) { if (e._i) { const G = (this.evg ||= new Set()); if (G.has(e._i)) return; G.add(e._i); } this.emit('ev', u, e); }
+  dunya(w) { if (this.isHost) return; if (w._q) { if (w._q <= (this.dq || 0)) return; this.dq = w._q; } this.emit('world', w); }
   // iki yoldan da gelebilir: eski kalan atılır
   konum(u, p) {
     if (this.closed) return;
-    if (p?.q) { if (p.q <= (this.sira[u] || 0)) return; this.sira[u] = p.q; if (p.z) { const g = Math.min(1.5, Math.max(0.005, (this.B.saat() - p.z) / 1000)); this.gec[u] = this.gec[u] ? this.gec[u] * 0.85 + g * 0.15 : g; } }
+    if (Array.isArray(p)) { if (this.hat[u]?.acik) return; } // dizi gönderen oyunda yedek kayıt sıra taşımaz
+    let ek = p; if (p?._d) { ek = p; p = p._d; }
+    if (ek?.q) { if (ek.q <= (this.sira[u] || 0)) return; this.sira[u] = ek.q; if (ek.z) { const g = Math.min(1.5, Math.max(0.005, (this.B.saat() - ek.z) / 1000)); this.gec[u] = this.gec[u] ? this.gec[u] * 0.85 + g * 0.15 : g; } }
     if (p) this.sonPos[u] = p; else delete this.sonPos[u];
     this.emit('pos', u, p);
   }
@@ -297,15 +305,26 @@ class Room {
     if (this.closed) return;
     if (!this.hz) { this.B.set(this.base + 'pos/' + this.uid, o).catch(() => {}); return; }
     const p = { ...o, q: (this.qn = Math.max((this.qn || 0) + 1, Date.now())), z: Math.round(this.B.saat()) }, L = Object.keys(this.players).filter((u) => u !== this.uid);
-    let hep = L.length > 0; for (const u of L) if (!this.hat[u]?.gonder(p)) hep = false;
-    if (!hep) { this.yaz(p); return; }
+    const D = Array.isArray(o), g = D ? { _d: o, q: p.q, z: p.z } : p, v = D ? o : p;
+    let hep = L.length > 0; for (const u of L) if (!this.hat[u]?.gonder(g)) hep = false;
+    if (!hep) { this.yaz(v); return; }
     // yedek: son hâl saniyede bir veritabanına da yazılır
-    this.yp = p; const k = 1000 - (Date.now() - (this.yt || 0)); if (k <= 0) this.yaz(p); else this.yz ||= setTimeout(() => { this.yz = 0; if (!this.closed) this.yaz(this.yp); }, k);
+    this.yp = v; const k = 1000 - (Date.now() - (this.yt || 0)); if (k <= 0) this.yaz(v); else this.yz ||= setTimeout(() => { this.yz = 0; if (!this.closed) this.yaz(this.yp); }, k);
   }
   sendWorld(o) {
-    if (!this.closed) this.B.set(this.base + 'world', o).catch(() => {});
+    if (this.closed) return;
+    if (this.hz) {
+      o = { ...o, _q: (this.wq = Math.max((this.wq || 0) + 1, Date.now())) };
+      const L = Object.keys(this.players).filter((u) => u !== this.uid);
+      let hep = L.length > 0; for (const u of L) if (!this.hat[u]?.gonder({ _w: o })) hep = false;
+      if (hep && Date.now() - (this.wt || 0) < 1000) return;
+      this.wt = Date.now();
+    }
+    this.B.set(this.base + 'world', o).catch(() => {});
   }
-  sendEv(o) {
+  // olaylar iki yoldan birden gider: hızlısı hemen işlenir, öteki kayıp olursa diye durur
+  sendEv(o) { if (this.closed) return; if (this.hz) { o = { ...o, _i: Math.random().toString(36).slice(2, 10) }; for (const u of Object.keys(this.hat)) this.hat[u].gonder({ _e: o }); } this.evYaz(o); }
+  evYaz(o) {
     if (this.closed) return;
     const k = this.B.push(this.base + 'ev/' + this.uid, o);
     setTimeout(() => this.B.remove(this.base + 'ev/' + this.uid + '/' + k).catch(() => {}), 6000);
@@ -341,7 +360,7 @@ class Room {
 export const baglan = async () => { const B = await withTimeout(firebaseBackend()); lineUp(B); return B; }, birak = (B) => lineDown(B);
 
 // doğrudan bağlanabilen telefon bunu odada belli eder; eski sürümle karşılaşınca denenmez
-const bilgi = (i) => (varMi() ? { ...i, w: 1 } : i);
+const bilgi = (i) => (varMi() ? { ...i, w: i.w || 1 } : { ...i, w: 0 });
 export async function createRoom(info, meta = {}, backend) {
   info = bilgi(info);
   const B = backend || (await withTimeout(firebaseBackend()));

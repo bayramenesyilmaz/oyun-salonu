@@ -10,6 +10,7 @@ import { Elmas } from './avatar.jsx';
 import Online from './Online.jsx';
 import Cagri from './Cagri.jsx';
 import { gorevler, gunluk } from './kasa.js';
+import Bayram from './bayram.jsx';
 import { tema, ayarDinle } from './ayar.js';
 import { c } from './dil.js';
 import { checkUpdate, guncelle } from '../update.js';
@@ -62,7 +63,7 @@ export default function Parti() {
   return <div className={'pt an' + (app ? ' ap' : '')}>
     <div className="an-b"><header className="an-u"><h1><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M208 396h236M326 278v236" strokeWidth="97" /><circle cx="702" cy="396" r="112" /><path d="M232 628Q512 916 806 596" strokeWidth="104" /></svg>{AD}</h1><div>{!app && <button className={'an-g' + (yeni ? ' yn' : '') + (mes ? ' dn' : '')} onClick={yenile} disabled={mes === 1}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 11-2.6-5.9M20 3.5V8h-4.5" /></svg><span>{mes === 1 ? 'Yükleniyor' : 'Güncelle'}</span></button>}<button className="an-el" key={v0.e} onClick={() => git('gorev')} aria-label={c('Elmasın')}><Elmas n={v0.e} /></button>{ad && <button className="an-ad" onClick={() => git('profil')} aria-label={c('Profilin')}><Av n={ad} a={k.av} f={k.cr} c={RENK[k.renk]} /><span>{ad}</span></button>}</div></header>
     <nav className="an-t" style={{ '--i': Math.max(0, SK.indexOf(sek)) }} aria-label={c('Bölümler')}><s aria-hidden="true" />{['Oyunlar', 'Online', 'Görevler', 'Sıralama', 'Profil'].map((t, i) => <button key={t} className={sek === SK[i] ? 'on' : ''} aria-current={sek === SK[i] ? 'page' : undefined} onClick={() => git(SK[i])}><span><Sek n={i} />{i === 2 && haber ? <u /> : null}</span>{c(t)}</button>)}</nav></div>
-    {sek === 'online' ? <Online kisiAc={setKisi} /> : sek === 'gorev' ? <Gorev bil={setBil} /> : sek === 'sira' ? <Siralama bil={setBil} kisiAc={setKisi} /> : sek === 'profil' ? <Profil bil={setBil} git={git} k={k} setK={setK} adDegis={() => setDuz(true)} /> : <><Vitrin />
+    {sek === 'online' ? <Online kisiAc={setKisi} /> : sek === 'gorev' ? <Gorev bil={setBil} /> : sek === 'sira' ? <Siralama bil={setBil} kisiAc={setKisi} /> : sek === 'profil' ? <Profil bil={setBil} git={git} k={k} setK={setK} adDegis={() => setDuz(true)} /> : <><Bayram bil={setBil} /><Vitrin />
     <div className="by" aria-hidden="true"><div>{[0, 1].map((x) => <p key={x}>{SOZ.map((t, i) => <span key={t}>{t}<Isaret n={i} /></span>)}</p>)}</div></div>
     <nav className="sz" ref={sz} aria-label="Oyunları süz">{ara === null ? <><div>{SUZ.map(([v, t]) => <button key={v} className={s === v ? 'on' : ''} onClick={() => sec(v)}>{t}</button>)}</div><button className="sz-a" onClick={() => setAra('')} aria-label="Oyun ara"><svg viewBox="0 0 24 24"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM16.2 16.2L21 21" /></svg></button></> : <label><input autoFocus value={ara} placeholder="Hangi oyun?" aria-label="Oyun ara" onChange={(e) => setAra(e.target.value)} /><button onClick={() => setAra(null)}>Kapat</button></label>}</nav>
     <main>{bulunan ? (bulunan.length ? <div className="iz">{bulunan.map((o) => <Kart key={o.id} o={o} />)}</div> : <p className="yk0">Böyle bir oyunumuz yok. Zar atmaya ne dersin?</p>) : s ? <div className="iz">{L.map((o) => <Kart key={o.id} o={o} />)}</div> : <>

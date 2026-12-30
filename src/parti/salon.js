@@ -25,6 +25,8 @@ let ne = '', oda = '';
 // herkese görünen durum: hangi oyunda, bekleyen odası var mı
 export async function gorun(o) { if (o) { ne = o.g ?? ne; oda = o.c ?? oda; } if (!S) return; const q = await S.catch(() => null); if (!q) return; const p = 'cevrim/' + q.B.uid; if (!ayar().cevrim) { q.B.remove(p).catch(() => {}); return; } const { b, t, ...k } = await kart0(); void b; void t; q.B.onDisconnectRemove(p)?.catch?.(() => {}); q.B.set(p, { ...k, g: ne, c: oda, z: saat() }).catch(() => {}); }
 export async function istekYolla(kime, g, c) { const q = await S; const { b, t, ...k } = await kart0(); void b; void t; await q.B.set(`davet/${kime}/${q.B.uid}`, { n: k.n, r: k.r, a: k.a, f: k.f, g, c, z: saat() }); }
+// arkadaş eklenince karşıya küçük bir haber gider
+export async function dostHaber(kime) { if (!S) return; const q = await S, k = await kart0(); await q.B.set(`davet/${kime}/${q.B.uid}`, { n: k.n, r: k.r, a: k.a, f: k.f, g: 'dost', z: saat() }).catch(() => {}); }
 export async function istekSil(id, red) { don.istek = null; yay(); if (!S) return; const q = await S; q.B.remove(`davet/${q.B.uid}/${id}`).catch(() => {}); if (red) { const k = await kart0(); q.B.set(`davet/${id}/${q.B.uid}`, { n: k.n, r: k.r, a: k.a, f: k.f, red: 1, z: saat() }).catch(() => {}); } }
 // açık odayı listeye yaz / güncelle / kaldır
 export async function odaIlan(kod, o) { const q = await S?.catch(() => null); if (!q) return; if (!o) { if (benimki === kod) { benimki = null; sonIlan = null; } q.B.remove('acik/' + kod).catch(() => {}); return; } benimki = kod; sonIlan = { kod, o }; return yazIlan(q); }
