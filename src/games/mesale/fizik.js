@@ -33,12 +33,14 @@ export function adim(D, p, g) {
   if (p.kor > 0) p.kor -= dt; if (p.atB > 0) p.atB -= dt; if (p.hk > 0) p.hk -= dt; if (p.bz > 0) p.bz -= dt; if (p.sur > 0) p.sur -= dt;
   const zb = g.zip && !p.gz, ab = g.atil && !p.ga; p.gz = g.zip; p.ga = g.atil; if (zb) p.zb = 0.13; else if (p.zb > 0) p.zb -= dt;
   // halat: iki uç arasında kayar
+  // maymun barı: ellerle ilerler, durursan parmakların yorulur
+  if (p.zip?.may) { const L = p.zip, gz = Math.max(-0.4, g.z); p.zu = Math.max(0, p.zu + (4.7 * p.hizk * gz * dt) / L.L); p.tt = (p.tt ?? 0) + dt * (gz > 0.3 ? 0.55 : 1.5); p.sal = (p.sal || 0) + dt * gz * 7; p.x = ara(L.a[0], L.b[0], p.zu); p.y = L.a[1] - BOY - 0.34 + Math.abs(Math.sin(p.sal)) * 0.07; p.z = ara(L.a[2], L.b[2], p.zu); p.yon = 0; p.vx = 0; p.vz = 4.7 * gz; p.vy = 0; p.yer = 0; if (p.zu >= 1 || p.zb > 0 && p.zu > 0.05 || p.tt > 4.2) { const b = p.zu >= 0.86; p.zip = null; p.zk = 0.6; p.vz = b ? 7 : 3; p.vy = b ? 4 : p.zb > 0 ? 3 : 0; p.zb = 0; p.tt = 0; } return; }
   if (p.zip) { const L = p.zip; p.zu += (11.5 * p.hizk * dt) / L.L; p.x = ara(L.a[0], L.b[0], p.zu); p.y = ara(L.a[1], L.b[1], p.zu) - BOY - 0.25; p.z = ara(L.a[2], L.b[2], p.zu); p.yon = Math.atan2(L.b[0] - L.a[0], L.b[2] - L.a[2]); if (p.zu >= 1 || (p.zb > 0 && p.zu > 0.15)) { p.zip = null; p.zk = 0.5; p.vx = 0; p.vz = 9; p.vy = p.zb > 0 ? 5 : 2; p.zb = 0; } p.yer = 0; return; }
   if (p.zk > 0) p.zk -= dt;
   // duvarın üstüne çıkış
   if (p.tir > 0) { p.tir -= dt; const k = 1 - p.tir / 0.26; p.y = ara(p.ty0, p.ty, Math.min(1, k * 1.25)); if (k > 0.45) { p.x += p.tx * 3.4 * dt; p.z += p.tz * 3.4 * dt; } if (p.tir <= 0) { p.y = Math.max(p.y, p.ty); p.vy = 0; p.vx = p.tx * 4; p.vz = p.tz * 4; p.yer = 1; } return; }
   let gx = g.x, gz = g.z; const m = Math.hypot(gx, gz); if (m > 1) { gx /= m; gz /= m; } const sers = p.ser > 0; if (sers) { p.ser -= dt; gx = gz = 0; if (p.ser <= 0) p.kor = Math.max(p.kor, 0.6); }
-  const kay = p.yer && p.kat?.kay, hz = HIZ * p.hizk * (p.hk > 0 ? 1.38 : 1) * (p.yat ? (p.at > 0 ? 1 : 0.62) : 1) * (p.kat?.cam && p.yer ? 0.55 : 1) * (p.yuk || 1);
+  const kay = p.yer && p.kat?.kay, hz = HIZ * p.hizk * (p.hk > 0 ? 1.38 : 1) * (p.yat ? (p.at > 0 ? 1 : 0.62) : 1) * (p.kat?.cam && p.yer ? 0.55 : 1) * (p.kat?.yav && p.yer ? p.kat.yav : 1) * (p.yuk || 1);
   if (p.at > 0) p.at -= dt; else if (!sers) { const iv = (p.yer ? (p.bz > 0 || p.kat?.buz ? 9 : 62) : 24) * dt, hx = gx * hz, hzz = gz * hz, dx = hx - p.vx, dz = hzz - p.vz, d = Math.hypot(dx, dz), s = kay ? iv * 0.35 : iv; if (!kay || Math.abs(gx) > 0.1) { if (kay) p.vx += kis(dx, -s, s); else if (d > s) { p.vx += (dx / d) * s; p.vz += (dz / d) * s; } else { p.vx = hx; p.vz = hzz; } } } else if (p.yer) { const f = Math.exp(-3 * dt); p.vx *= f; p.vz *= f; }
   if (kay) { p.vz = Math.min(15 * p.hizk, p.vz + 16 * dt); }
   if (m > 0.15 && !sers && p.at <= 0) { const h = Math.atan2(gx, gz); let d = h - p.yon; d = Math.atan2(Math.sin(d), Math.cos(d)); p.yon += d * Math.min(1, dt * 16); }
@@ -66,7 +68,7 @@ export function adim(D, p, g) {
     const it2 = -(gx * wx + gz * wz); if (it2 > 0.35 && !sers && !b.vur && !b.alcak) { if (b.ag && p.y < ust - 0.1) { p.agda = 1; p.vy = Math.max(p.vy, 4.1 * (0.85 + 0.15 * p.guck)); } const fr = ust - p.y; if (fr > 0.3 && fr < (b.ag ? 0.75 : 1.32) && (!once || b.ag) && p.vy < 6 && !b.duz) { p.tir = 0.26; p.ty0 = p.y; p.ty = ust + 0.01; p.tx = -wx; p.tz = -wz; p.vx = p.vz = 0; p.vy = 0; ev.push('tirman'); p.yat = 0; return; } }
   }
   p.yat = yt; if (yt) p.tavan = 1; if (!once && p.yer) { ev.push('kon'); p.zt = 0; } if (p.at > 0 && p.agda) p.at = 0;
-  if (!p.yer && !(p.zk > 0) && p.vy < 7) for (const L of D.zip) { const dz = p.z - L.a[2]; if (dz > -0.8 && dz < 1.6 && Math.abs(p.x - L.a[0]) < 0.9 && Math.abs(p.y + BOY - L.a[1]) < 1) { p.zip = L; p.zu = 0; p.vy = 0; p.at = 0; ev.push('zip'); break; } }
+  if (!p.yer && !(p.zk > 0) && p.vy < 7) for (const L of D.zip) { const dz = p.z - L.a[2]; if (dz > -0.8 && dz < 1.6 && Math.abs(p.x - L.a[0]) < 0.9 && Math.abs(p.y + BOY - L.a[1]) < 1) { p.zip = L; p.zu = kis(dz / (L.b[2] - L.a[2]), 0, 1); p.tt = 0; p.vy = 0; p.at = 0; ev.push('zip'); break; } }
   while (p.nk < D.nokta.length - 1 && p.z > D.nokta[p.nk + 1][2] && p.yer) { p.nk++; ev.push('nokta'); }
   if (p.y < D.su - 0.7) { ev.push('su'); if (D.dususSon) { p.olu = 1; p.olT = D.t; } else p.dis = 0.9; }
 }
