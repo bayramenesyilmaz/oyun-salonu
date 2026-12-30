@@ -76,3 +76,10 @@
 @media(orientation:portrait){.ms-dg.cok{gap:5px;padding:0 6px}.ms-dg.cok button{padding:0 10px;font-size:14px;height:42px}}
 /* okey ve 101: duyurular taşların üstünü örtmesin, bilgi satırının yerinde küçük etiket olarak çıksın */
 .ms.sd .ms-toast{left:50%;right:auto;width:max-content;max-width:92vw;translate:-50% 0;top:calc(var(--st) + 74px);font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.2;background:#ffd23f;color:#2a1c00;text-shadow:none;border-radius:18px;padding:8px 16px 9px;z-index:4}@media(orientation:landscape){.ms.sd .ms-toast{top:calc(var(--st) + 14px);left:calc(env(safe-area-inset-left) + 66px);translate:none;max-width:36vw;font-size:15px}}
+
+.ms-son{width:100%;max-width:440px;flex:none}.ms-son canvas{display:block;width:100%;height:clamp(150px,29vh,250px)}.ms-son p{font-size:18px;line-height:1.25;color:#ffe3a8;margin-top:4px;text-wrap:balance}.ms-over:has(.ms-son){background:rgba(10,14,28,.94);gap:10px;padding-top:calc(var(--st) + 14px)}.ms-over:has(.ms-son) h2{font-size:min(9.500vw,40px)}
+@media(orientation:landscape) and (max-height:520px){.ms-son canvas{height:150px}}
+
+@media(orientation:portrait){.ms.o-kose .ms-ps:has(.ms-p:nth-child(5)){display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ms.o-kose .ms-ps:has(.ms-p:nth-child(5)) .ms-p{padding:5px 12px;display:flex;align-items:center;justify-content:space-between;gap:6px;border-radius:18px}.ms.o-kose .ms-ps:has(.ms-p:nth-child(5)) .ms-p b{font-size:18px}}
+@media(orientation:landscape){.ms.o-kose .ms-ps:has(.ms-p:nth-child(5)){gap:3px!important}.ms.o-kose .ms-ps:has(.ms-p:nth-child(5)) .ms-p{padding:3px 12px!important}}
+.ms.o-kose .ms-toast{font-size:23px!important;letter-spacing:-.01em;background:rgba(10,20,30,.82);border-radius:18px;padding:9px 18px;width:max-content;max-width:86vw;margin-inline:auto;text-shadow:none}

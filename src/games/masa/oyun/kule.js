@@ -1,7 +1,7 @@
 // Denge Kulesi: 54 gerçek fizikli blok. Dokun → blok parlar, ekseni boyunca çek → en üste koy. Fiziği sırası gelenin telefonu hesaplar.
 import { THREE, canvasTex, clamp, wood } from '../stage.js';
 import { FX } from '../sfx.js';
-import { yuvar } from './tavla.js';
+import { yuvar } from '../stage.js';
 const L = 3, Bw = 0.985, Bh = 0.6, ROW = 18, DT = 1 / 120;
 const hash = (n) => { const q = Math.sin(n * 127.1 + 311.7) * 43758.5453; return q - Math.floor(q); };
 // her sırada ya orta blok gevşektir, ya bir kenar, ya iki kenar (o zaman bütün yük ortadadır)

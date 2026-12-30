@@ -3,7 +3,7 @@ import { THREE, canvasTex, clamp, COLORS, wood } from '../stage.js';
 import { FX } from '../sfx.js';
 import { rankBy, gauss } from '../match.js';
 import { stepDiscs } from './discs.js';
-import { yuvar } from './tavla.js';
+import { yuvar } from '../stage.js';
 const R0 = 4.9, r = 0.4, RS = 0.56, LINE = 9.6, AX = 7.4, AZ = 11.6, KR = 0.86, KU = [[1.9, 4.2], [-2.1, -1.2], [1.4, -6.8]], UC = [[0, -4.6], [4.35, 2.9], [-4.35, 2.9]];
 const ZE = { toprak: 6.2, kum: 10.5, tas: 3.9, hali: 8 }, PAL = [['#2fa8ff', '#0b3f9a'], ['#ff5a7a', '#8a0f35'], ['#ffcf3a', '#c26a00'], ['#4fe08a', '#0b7a4a'], ['#c08aff', '#4a1f9a'], ['#ff9a4a', '#a83210']];
 const ucIc = (x, z, p = 0) => { for (let i = 0; i < 3; i++) { const [ax, az] = UC[i], [bx, bz] = UC[(i + 1) % 3], l = Math.hypot(bx - ax, bz - az), c = ((bx - ax) * (z - az) - (bz - az) * (x - ax)) / l; if (c < -p) return false; } return true; };

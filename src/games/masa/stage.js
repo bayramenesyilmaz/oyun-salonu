@@ -3,7 +3,7 @@ import { Kalite } from '../../engine/kalite.js';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 export { THREE };
-export const COLORS = ['#ff5a5f', '#3d9bff', '#ffc22e', '#3ecf7a'];
+export const COLORS = ['#ff5a5f', '#3d9bff', '#ffc22e', '#3ecf7a', '#b06bff', '#ff8f3d'];
 export const lerp = (a, b, k) => a + (b - a) * k;
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export function canvasTex(w, h, draw, rep) {
@@ -54,3 +54,5 @@ export class Stage {
   }
   dispose() { removeEventListener('resize', this.onR); this.scene.traverse((o) => { o.geometry?.dispose?.(); for (const m of [].concat(o.material || [])) { m.map?.dispose?.(); m.dispose?.(); } }); this.r.dispose(); }
 }
+// kenarı yumuşatılmış kutu
+export function yuvar(w, h, d, r = 0.09) { const s = new THREE.Shape(), a = w / 2 - r, b = h / 2 - r; s.absarc(a, b, r, 0, Math.PI / 2); s.absarc(-a, b, r, Math.PI / 2, Math.PI); s.absarc(-a, -b, r, Math.PI, Math.PI * 1.5); s.absarc(a, -b, r, Math.PI * 1.5, Math.PI * 2); const g = new THREE.ExtrudeGeometry(s, { depth: d - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: r * 0.98, bevelOffset: -r * 0.98, bevelSegments: 3, curveSegments: 5 }); g.translate(0, 0, -(d - 2 * r) / 2); const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv, m = Math.max(w, d, h); for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (Math.abs(n.getY(i)) > 0.6) uv.setXY(i, d > w ? z / m : x / m, d > w ? x / m : z / m); else uv.setXY(i, (Math.abs(n.getX(i)) > 0.6 ? z : x) / m, y / m); } return g; }
