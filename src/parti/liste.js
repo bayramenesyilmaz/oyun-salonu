@@ -29,6 +29,7 @@ export const OYUN = [
   { id: 'ciz', b: 'sohbet', t: 'Çiz Bakalım', a: 'Çiz, ötekiler bilsin', c: '#2f8cff', k: '#12407f', load: soz },
   { id: 'casus', b: 'sohbet', t: 'Casus Kim?', a: 'Biri yeri bilmiyor, bul onu', c: '#4a3c74', k: '#221a3b', load: soz },
   { id: 'isim', b: 'sohbet', t: 'İsim Şehir', a: 'Harf geldi, hızlı yaz', c: '#12a16b', k: '#075039', load: soz },
+  { id: 'hat', b: 'aksiyon', t: 'Karanlık Hat', a: 'Tuzak kur, keşfet, karargâhı düşür', c: '#35b6ff', k: '#050910', load: () => import('../games/hat/App.jsx') },
   { id: 'viraj', b: 'aksiyon', t: 'Son Viraj', a: 'Kay, nitroyu patlat, geç', c: '#ff4a1f', k: '#0d1016', load: () => import('../games/viraj/App.jsx') },
   { id: 'mesale', b: 'aksiyon', t: 'Meşale', a: 'Ada parkuru, kamp ve konsey', c: '#f3a24a', k: '#4a2415', load: () => import('../games/mesale/App.jsx') },
   { id: 'bulutyaris', b: 'aksiyon', t: 'Bulut Üstü Yarış', a: 'Rampadan uç, roketi yolla', c: '#8fc3ea', k: '#1c2f63', load: () => import('../games/bulutyaris/App.jsx') },
