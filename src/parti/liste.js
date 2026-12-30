@@ -15,6 +15,7 @@ export const OYUN = [
   { id: 'tombala', b: 'masa', t: 'Tombala', a: 'Çinkoyu ilk bağıran kapar', c: '#c4202f', k: '#0b3f2d', load: () => import('../games/tombala/App.jsx') },
   { id: 'okey', b: 'masa', t: 'Okey', a: 'Istakanı diz, eli bitir', c: '#1f7a6b', k: '#0c3b34', load: masa },
   { id: 'yuzbir', b: 'masa', t: '101 Okey', a: '101 topla, elini aç', c: '#a5313f', k: '#4a121d', load: masa },
+  { id: 'ferman', b: 'masa', t: 'Ferman', a: 'Emrini yaz, mührü bas', c: '#1f8fae', k: '#082c44', load: () => import('../games/ferman/App.jsx') },
   { id: 'satranc', b: 'masa', t: 'Satranç', a: 'On iki rakip, tek şah', c: '#b17a4e', k: '#3b2217', load: masa },
   { id: 'xox', b: 'masa', t: 'XOX', a: 'Büyüyen tahta, dört boy', c: '#7a55ec', k: '#2f1a78', load: masa },
   { id: 'sos', b: 'masa', t: 'SOS', a: 'S mi, O mu?', c: '#17a99d', k: '#07514e', load: masa },
