@@ -1,6 +1,6 @@
 import { kayit } from '../aksiyon/kabuk.jsx';
 import { MODEL } from './araba.js';
-const K = kayit('oyuncak'), v0 = { y: {}, m: 0, r: 0, snd: 1, kum: 'kay', z: 0.45, oda: { n: 3, z: 0.45 } };
+const K = kayit('oyuncak'), v0 = { y: {}, m: 0, r: 0, snd: 1, kum: 'kay', yar: 1, z: 0.45, oda: { n: 3, z: 0.45 } };
 export const RENK = ['#e2392f', '#2f7fd0', '#ffc21a', '#2f9a58', '#f4f1ea', '#ff7a1f', '#8e5bd0', '#ff6fa5', '#23272e', '#1fb5c9'], ZOR = [[0.1, 'Kolay'], [0.45, 'Orta'], [0.95, 'Zor']];
 export const oku = () => ({ ...structuredClone(v0), ...(K.oku() || {}) }), yaz = (v) => K.yaz(v), yildiz = (v) => Object.values(v.y).reduce((a, b) => a + b, 0), tip = (v) => ({ m: v.m, r: RENK[v.r] });
 export const pistY = (v, i) => ZOR.reduce((a, [z]) => a + (v.y[i + '-' + z] || 0), 0);

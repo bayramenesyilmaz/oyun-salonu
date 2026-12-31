@@ -279,10 +279,12 @@ class Room {
     const ben = this.players[this.uid]?.w, uy = (w) => w && (this.meta?.gz || (w > 1 && ben > 1));
     for (const u of Object.keys(this.players)) if (u !== this.uid && uy(this.players[u].w) && !this.hat[u]) {
       this.hat[u] = new Hat({ kur: this.uid < u, yolla: (m) => this.evYaz({ k: 'rtc', h: u, ...m }), al: (m) => this.gelen(u, m) });
-      const b = this.bekle?.[u]; if (b) { delete this.bekle[u]; this.hat[u].sinyal(b); }
+      const b = this.bekle?.[u]; if (b) { delete this.bekle[u]; for (const e of b) this.hat[u].sinyal(e); }
     }
   }
-  tanis(u, e) { if (this.hat[u]) this.hat[u].sinyal(e); else (this.bekle ||= {})[u] = e; }
+  tanis(u, e) { if (this.hat[u]) this.hat[u].sinyal(e); else if (e.y === 'c') ((this.bekle ||= {})[u] ||= []).push(e); else (this.bekle ||= {})[u] = [e]; }
+  // doğrudan bağlı değilsek sebebi: bağlantı göstergesi bunu söyler
+  neden() { const L = Object.keys(this.players).filter((u) => u !== this.uid); if (!L.length || this.dogrudan) return ''; if (!varMi()) return 'yok'; if (L.some((u) => !this.players[u].w)) return 'eski'; if (L.some((u) => !this.hat[u])) return 'acik'; return L.some((u) => !this.hat[u].acik && this.hat[u].n > 1) ? 'olmadi' : 'dene'; }
   // herkesle doğrudan bağlı mıyız (oyunlar o zaman daha sık gönderir)
   get dogrudan() { const L = Object.keys(this.players).filter((u) => u !== this.uid); return !!this.hz && L.length > 0 && L.every((u) => this.hat[u]?.acik); }
   // karşı tarafın verisi bize kaç saniyede geliyor (tek yön)
