@@ -46,6 +46,7 @@ export const OYUN = [
   { id: 'park', b: 'aksiyon', t: 'Park Ustası', a: 'Milim milim yanaş, yeri kap', c: '#0f5cc4', k: '#0f5cc4', load: () => import('../games/park/App.jsx') },
   { id: 'mesale', b: 'aksiyon', t: 'Meşale', a: 'Ada parkuru, kamp ve konsey', c: '#f3a24a', k: '#4a2415', load: () => import('../games/mesale/App.jsx') },
   { id: 'bulutyaris', b: 'aksiyon', t: 'Bulut Üstü Yarış', a: 'Rampadan uç, roketi yolla', c: '#8fc3ea', k: '#1c2f63', load: () => import('../games/bulutyaris/App.jsx') },
+  { id: 'ates', b: 'aksiyon', t: 'Son Ateş', a: 'Sekiz kişi, son kalan kazanır', c: '#ff8a3c', k: '#26305c', load: () => import('../games/ates/App.jsx') },
   { id: 'bomba', b: 'aksiyon', t: 'Bomba Sende', a: 'Değ, bombayı geçir, kaç', c: '#ff7a2c', k: '#23264a', load: () => import('../games/bomba/App.jsx') },
   { id: 'temas', b: 'aksiyon', t: 'Sıcak Temas', a: 'Dörde dört hızlı çatışma', c: '#ff6a3c', k: '#14181b', load: () => import('../games/temas/App.jsx') },
   { id: 'boya', b: 'aksiyon', t: 'Boya Savaşı', a: 'İkiye iki paintball', c: '#a5dca8', k: '#14392c', load: () => import('../games/boya/App.jsx') },

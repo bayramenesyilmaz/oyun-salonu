@@ -37,7 +37,7 @@ export function Kapak({ id, s, msg, how, snd, setSnd, nasil, children }) {
     <div className="kp-a"><h1>{o.t}</h1><p>{s}</p>{msg && <p className="kp-h">{msg}</p>}{children}<button className="kp-n" onClick={() => (nasil ? nasil() : setH(true))}>Nasıl oynanır?</button></div>{h && <Nasil how={how} renk={o.k || o.c} onKapat={() => setH(false)} />}</div>;
 }
 // sürekli hareketli oyunlar: telefonlar doğrudan bağlanır
-const HIZLI = new Set(['hokey', 'kafa', 'sumo', 'renk', 'gezegen', 'okculuk', 'yokus', 'halisaha', 'viraj', 'mesale', 'bulutyaris', 'golgedovus', 'kanat', 'boya', 'hat', 'park', 'oyuncak', 'zirve', 'mutfak', 'temas', 'bomba']);
+const HIZLI = new Set(['hokey', 'kafa', 'sumo', 'renk', 'gezegen', 'okculuk', 'yokus', 'halisaha', 'viraj', 'mesale', 'bulutyaris', 'golgedovus', 'kanat', 'boya', 'hat', 'park', 'oyuncak', 'zirve', 'mutfak', 'temas', 'bomba', 'ates']);
 const KOD = 4, temiz = (x) => x.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, KOD), BOT = ['Neriman', 'Kâzım', 'Bedia', 'Usta', 'Cavit', 'Pervin'];
 export const botAd = (i) => BOT[i % 6];
 // harita, süre, zorluk gibi seçimler: [{ k, b: başlık, L: [[değer, ad, açıklama]] }]
