@@ -37,6 +37,7 @@ export const OYUN = [
   { id: 'isim', b: 'sohbet', t: 'İsim Şehir', a: 'Harf geldi, hızlı yaz', c: '#12a16b', k: '#075039', load: soz },
   { id: 'hat', b: 'aksiyon', t: 'Karanlık Hat', a: 'Tuzak kur, keşfet, karargâhı düşür', c: '#35b6ff', k: '#050910', load: () => import('../games/hat/App.jsx') },
   { id: 'viraj', b: 'aksiyon', t: 'Son Viraj', a: 'Kay, nitroyu patlat, geç', c: '#ff4a1f', k: '#0d1016', load: () => import('../games/viraj/App.jsx') },
+  { id: 'oyuncak', b: 'aksiyon', t: 'Oyuncak Kupası', a: 'Dev evde minik araba yarışı', c: '#0e9c8e', k: '#0e9c8e', load: () => import('../games/oyuncak/App.jsx') },
   { id: 'park', b: 'aksiyon', t: 'Park Ustası', a: 'Milim milim yanaş, yeri kap', c: '#0f5cc4', k: '#0f5cc4', load: () => import('../games/park/App.jsx') },
   { id: 'mesale', b: 'aksiyon', t: 'Meşale', a: 'Ada parkuru, kamp ve konsey', c: '#f3a24a', k: '#4a2415', load: () => import('../games/mesale/App.jsx') },
   { id: 'bulutyaris', b: 'aksiyon', t: 'Bulut Üstü Yarış', a: 'Rampadan uç, roketi yolla', c: '#8fc3ea', k: '#1c2f63', load: () => import('../games/bulutyaris/App.jsx') },

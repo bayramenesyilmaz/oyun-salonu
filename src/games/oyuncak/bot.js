@@ -1,0 +1,9 @@
+// Bilgisayar sürücüsü: ilerideki noktaya bakar, viraja göre yavaşlar, takılınca geri çıkar.
+import { AD, ZEM, kis, sar } from './dunya.js';
+import { YC } from './fizik.js';
+export const botKur = (i, us, R) => ({ us, R, sr: (R() * 2 - 1) * 0.6, sT: 1 + R() * 3, tk: 0, ger: 0, g: { y: 0, gaz: 1, fren: 0 }, sT2: 2 + R() * 3 });
+export function botla(P, c, b, L, dt) {
+  const g = b.g, v = Math.max(3, c.hiz), n = P.N; b.sT -= dt; if (b.sT < 0) { b.sT = 1.5 + b.R() * 3; b.sr = (b.R() * 2 - 1) * 0.7; } if (b.ger > 0) { b.ger -= dt; g.gaz = 0; g.fren = 1; g.y = b.gy; return g; }
+  const w = Math.max(0.4, P.w[c.j] - 1.2), il = 2.2 + v * 0.3, at = (u) => (c.j + Math.round(u / AD)) % n, k1 = P.k[at(il * 1.3)]; let hd = kis(k1 * 5, -0.75, 0.75) * w + b.sr * w * (1 - Math.min(1, Math.abs(k1) * 6)); for (const o of L) { if (o === c || o.bit) continue; let f = o.s - c.s; if (f < -P.boy / 2) f += P.boy; if (f > 0.4 && f < 4 && Math.abs(o.d - c.d) < 0.8 && o.hiz < c.hiz + 0.6) hd = kis(o.d + (o.d > 0 ? -1.15 : 1.15), -w - 0.4, w + 0.4); }
+  const i = at(il), s = Math.sin(P.th[i]), cs = Math.cos(P.th[i]), a = Math.atan2(P.x[i] + cs * hd - c.x, P.z[i] - s * hd - c.z), fk = sar(a - c.yaw); g.y = kis(-fk * 2.6, -1, 1); const mu = (ZEM[c.zem] || ZEM.parke)[0] * (1.12 + c.st.tutus * 0.022); let vm = 99; for (let q = 1; q < 16; q++) { const u = q * 0.9, kk = Math.abs(P.k[at(u)]); if (kk < 0.03) continue; const vk = Math.sqrt((mu * YC * (0.62 + b.us * 0.24)) / kk); vm = Math.min(vm, Math.sqrt(vk * vk + 2 * 17 * Math.max(0, u - 0.8))); } if (Math.abs(fk) > 1) vm = Math.min(vm, 6); g.fren = v > vm + 0.9 ? 1 : 0; g.gaz = v > vm ? 0.2 : 1;
+  if (c.hiz < 1.1 && c.tem > 2) { b.tk += dt; if (b.tk > 0.7) { b.tk = 0; b.ger = 0.75; b.gy = -Math.sign(fk || 1) * -1; } } else b.tk = Math.max(0, b.tk - dt * 2); return g; }
