@@ -9,6 +9,8 @@ export const OYUN = [
   { id: 'okculuk', b: 'kapis', t: 'Ok Savaşı', a: 'Durmadan at, silah kazan', c: '#e2703a', k: '#3a1a35', load: canli },
   { id: 'halisaha', b: 'kapis', t: 'Halı Saha', a: 'Tepeden futbol, takımını kur', c: '#3fa653', k: '#0f3d24', load: () => import('../games/canli/Halisaha.jsx') },
   { id: 'kafa', b: 'kapis', t: 'Kafa Kafaya', a: 'Bire bir hızlı futbol', c: '#2f9e5b', k: '#0c3a2a', load: canli },
+  { id: 'pinpon', b: 'kapis', t: 'Masa Tenisi', a: 'Savur, köşeye vur, on bire koş', c: '#1f74c4', k: '#1b2348', load: canli },
+  { id: 'langirt', b: 'kapis', t: 'Langırt', a: 'Çubukları kaydır, beş golü ilk sen at', c: '#37ab61', k: '#2b2140', load: canli },
   { id: 'hokey', b: 'kapis', t: 'Hava Hokeyi', a: 'Yedi golü ilk atan kazanır', c: '#d6e6f0', k: '#0f2747', load: canli },
   { id: 'sumo', b: 'kapis', t: 'Sumo Topları', a: 'Rakibini suya it', c: '#37b0e6', k: '#0e3f66', load: canli },
   { id: 'yokus', b: 'kapis', t: 'Tepe Yarışı', a: 'Gaza bas, takla at', c: '#f2913d', k: '#5a2413', load: canli },
