@@ -29,6 +29,7 @@ export const OYUN = [
   { id: 'misket', b: 'masa', t: 'Misket', a: 'Üç oyun, dört mekân', c: '#c48a4c', k: '#432a16', load: masa },
   { id: 'golf', b: 'masa', t: 'Mini Golf', a: '12 komik parkur', c: '#6cbf6a', k: '#14432b', load: masa },
   { id: 'dart', b: 'masa', t: 'Son Dart', a: '301’den sıfıra', c: '#b5333b', k: '#3a1018', load: masa },
+  { id: 'bil', b: 'sohbet', t: 'Son Cevap', a: 'On soruluk bilgi yarışı', c: '#0d5563', k: '#0d5563', load: () => import('../games/bil/App.jsx') },
   { id: 'yasak', b: 'sohbet', t: 'Yasak Kelime', a: 'Anlat ama söyleme', c: '#ffd21f', k: '#8a1626', load: () => import('../games/yasak/App.jsx') },
   { id: 'ikimiz', b: 'sohbet', t: 'İkimiz', a: 'Birbirinizi ne kadar tanıyorsunuz?', c: '#ff5a86', k: '#5c1c63', load: () => import('../games/ikimiz/App.jsx') },
   { id: 'kose', b: 'sohbet', t: 'Köşeyi Dön', a: 'Dükkânı kap, kirayı topla', c: '#3f9a68', k: '#123f30', load: masa },

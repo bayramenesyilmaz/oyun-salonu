@@ -3,7 +3,7 @@ name: "Hodri APK"
 on:
   push:
     branches: [main, kapis, nisan]
-    paths: ['apps/kapis/**', 'src/parti/**', 'src/engine/oproom.js', 'src/engine/kalite.js', 'src/games/masa/**', 'src/games/yasak/**', 'src/games/soz/**', 'src/games/canli/**', 'src/games/bulmaca/**', 'src/games/aksiyon/**', 'src/games/bulutyaris/**', 'src/games/boya/**', 'src/games/kanat/**', 'src/games/golgedovus/**', 'src/games/evsahibi/**', 'src/games/tombala/**', 'src/games/vagon/**', 'src/games/mesale/**', 'public/lib/ada/**', 'src/games/viraj/**', 'src/games/ferman/**', 'src/games/hat/**', 'src/games/ikimiz/**', 'src/games/park/**', 'src/games/oyuncak/**', 'src/games/zirve/**', 'src/games/mutfak/**', 'public/lib/viraj/**', 'src/characters/**', '.github/workflows/kapis-apk.yml']
+    paths: ['apps/kapis/**', 'src/parti/**', 'src/engine/oproom.js', 'src/engine/kalite.js', 'src/games/masa/**', 'src/games/yasak/**', 'src/games/soz/**', 'src/games/canli/**', 'src/games/bulmaca/**', 'src/games/aksiyon/**', 'src/games/bulutyaris/**', 'src/games/boya/**', 'src/games/kanat/**', 'src/games/golgedovus/**', 'src/games/evsahibi/**', 'src/games/tombala/**', 'src/games/vagon/**', 'src/games/mesale/**', 'public/lib/ada/**', 'src/games/viraj/**', 'src/games/ferman/**', 'src/games/hat/**', 'src/games/ikimiz/**', 'src/games/park/**', 'src/games/oyuncak/**', 'src/games/zirve/**', 'src/games/mutfak/**', 'src/games/bil/**', 'public/lib/viraj/**', 'src/characters/**', '.github/workflows/kapis-apk.yml']
   workflow_dispatch:
 
 # yeni gönderim gelince eskisi durur, sürüm yüklemeleri çakışmaz
