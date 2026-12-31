@@ -317,7 +317,8 @@ class Room {
     if (this.closed) return;
     if (Array.isArray(p)) { if (this.hat[u]?.acik) return; } // dizi gönderen oyunda yedek kayıt sıra taşımaz
     let ek = p; if (p?._d) { ek = p; p = p._d; }
-    if (ek?.q) { if (ek.q <= (this.sira[u] || 0)) return; this.sira[u] = ek.q; if (ek.z) { const g = Math.min(1.5, Math.max(0.005, (this.B.saat() - ek.z) / 1000)); this.gec[u] = this.gec[u] ? this.gec[u] * 0.85 + g * 0.15 : g; } }
+    if (ek?.q) { if (ek.q <= (this.sira[u] || 0)) return; this.sira[u] = ek.q; if (ek.z) { const g = Math.min(1.5, Math.max(0.005, (this.B.saat() - ek.z) / 1000)); this.yas = g; // bu paketin yaşı: geç kalan paket ona göre ilerletilir
+      this.gec[u] = this.gec[u] ? this.gec[u] * 0.85 + g * 0.15 : g; } }
     if (p) this.sonPos[u] = p; else delete this.sonPos[u];
     this.emit('pos', u, p);
   }
