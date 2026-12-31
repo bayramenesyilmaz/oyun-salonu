@@ -44,6 +44,7 @@ export const OYUN = [
   { id: 'park', b: 'aksiyon', t: 'Park Ustası', a: 'Milim milim yanaş, yeri kap', c: '#0f5cc4', k: '#0f5cc4', load: () => import('../games/park/App.jsx') },
   { id: 'mesale', b: 'aksiyon', t: 'Meşale', a: 'Ada parkuru, kamp ve konsey', c: '#f3a24a', k: '#4a2415', load: () => import('../games/mesale/App.jsx') },
   { id: 'bulutyaris', b: 'aksiyon', t: 'Bulut Üstü Yarış', a: 'Rampadan uç, roketi yolla', c: '#8fc3ea', k: '#1c2f63', load: () => import('../games/bulutyaris/App.jsx') },
+  { id: 'temas', b: 'aksiyon', t: 'Sıcak Temas', a: 'Dörde dört hızlı çatışma', c: '#ff6a3c', k: '#14181b', load: () => import('../games/temas/App.jsx') },
   { id: 'boya', b: 'aksiyon', t: 'Boya Savaşı', a: 'İkiye iki paintball', c: '#a5dca8', k: '#14392c', load: () => import('../games/boya/App.jsx') },
   { id: 'kanat', b: 'aksiyon', tk: 1, t: 'Kanat Yarışı', a: 'Halkadan geç, rüzgârı yakala', c: '#4aa8e6', k: '#123a66', load: () => import('../games/kanat/App.jsx') },
   { id: 'golgedovus', b: 'aksiyon', t: 'Gölge Dövüş', a: 'Kombo yap, ölçeri doldur', c: '#3a2d58', k: '#1c1433', load: () => import('../games/golgedovus/App.jsx') },

@@ -1,0 +1,66 @@
+// Üç çatışma alanı. Kutular iki tarafa da adil olsun diye 180 derece döndürülerek ikinci yarıya kopyalanır. Yol bulma da burada.
+const HX = 23, HZ = 32, L = 0.8;
+// tür: k konteyner, b beton, s kum torbası, w duvar, c sandık, v varil, p platform, m basamak, t çatı, x görünmez
+const K = (t, x, z, w, d, h, y = 0, r = 0) => ({ t, x, z, w, d, h, y, r });
+// kapılı pencereli yapı. yan: { k: kuzey(z+), g: güney, d: doğu(x+), b: batı } → 'kapi' | 'cam' | 'duz' | 'acik'
+function ev(x, z, w, d, yan, cati = 1, H = 3.1) {
+  const o = [], q = 0.36, duv = (yat, a, b, sab, tip) => { const uz = b - a, or = (a + b) / 2, ek = (u0, u1, y0, y1) => { if (u1 - u0 < 0.05) return; const c = (u0 + u1) / 2; o.push(yat ? K('w', c, sab, u1 - u0, q, y1 - y0, y0) : K('w', sab, c, q, u1 - u0, y1 - y0, y0)); }; if (tip === 'acik') return; if (tip === 'duz') { ek(a, b, 0, H); return; } const g = tip === 'kapi' ? 0.95 : 1.15, L2 = tip === 'cam' && uz > 6.5 ? [or - uz * 0.24, or + uz * 0.24] : [or]; let s = a; for (const c of L2) { ek(s, c - g, 0, H); if (tip === 'cam') ek(c - g, c + g, 0, 1.05); ek(c - g, c + g, 2.25, H); s = c + g; } ek(s, b, 0, H); };
+  duv(1, x - w / 2, x + w / 2, z + d / 2 - q / 2, yan.k); duv(1, x - w / 2, x + w / 2, z - d / 2 + q / 2, yan.g); duv(0, z - d / 2 + q, z + d / 2 - q, x + w / 2 - q / 2, yan.d); duv(0, z - d / 2 + q, z + d / 2 - q, x - w / 2 + q / 2, yan.b); if (cati) o.push(K('t', x, z, w + 0.5, d + 0.5, 0.28, H)); return o;
+}
+const merdiven = (x, z, w, d, h, yon) => { const n = Math.ceil(h / 0.45) - 1, o = []; for (let i = 0; i < n; i++) { const y = 0.45 * (i + 1), u = (i + 0.5) * 0.85 - n * 0.85; o.push(yon === 'x+' ? K('m', x + u, z, 0.87, d, y) : yon === 'x-' ? K('m', x - u, z, 0.87, d, y) : yon === 'z+' ? K('m', x, z + u, w, 0.87, y) : K('m', x, z - u, w, 0.87, y)); } return o; };
+const cev = (q) => ({ ...q, x: -q.x, z: -q.z, r: q.r }), kur = (o) => ({ ...o, B: [...o.orta, ...o.yari, ...o.yari.map(cev)], hx: HX, hz: HZ, dg: [0, 1].map((t) => [[-15, -29], [-8, -29.5], [-2, -28.5], [4, -29.5], [10, -29], [17, -28.5]].map(([x, z]) => (t ? [-x, -z] : [x, z]))) });
+export const HARITA = [
+  kur({ id: 'col', ad: 'Çöl Karakolu', a: 'Yıkık evler, tozlu meydan', tema: 'col', bolge: [[-15, 6], [0, 0], [15, -6]], arac: [{ m: 'tank', x: 0, z: 0, a: 1.35, w: 6.4, d: 3.6, h: 1.55, ust: [2.4, 2.4, 2.5] }],
+    orta: [K('s', -5.6, 2.9, 3.2, 0.9, 1.05), K('s', 5.6, -2.9, 3.2, 0.9, 1.05)],
+    yari: [...ev(-12, -11.5, 10, 8, { k: 'kapi', g: 'kapi', d: 'cam', b: 'cam' }), K('w', -12, -11.5, 0.36, 3, 3.1), K('c', -15.4, -9.2, 1.3, 1.3, 1.3, 0, 0.1), K('c', -8.6, -13.8, 1.1, 1.1, 1.1),
+      K('p', 15, -10, 6.4, 6, 1.8), ...merdiven(11.8, -10, 0, 3, 1.8, 'x+'), K('s', 15, -7.4, 6, 0.7, 0.95, 1.8), K('c', 17, -12, 1.2, 1.2, 1.2, 1.8),
+      K('k', 5, -17.5, 6.1, 2.45, 2.6, 0, 1), K('k', 5.8, -17.5, 6.1, 2.45, 2.6, 2.6, 2), K('b', 0.5, -10.6, 4.6, 0.5, 1.15), K('b', 6.5, -9, 0.5, 3.4, 1.15), K('s', -2.6, -6.4, 0.9, 3.2, 1.05), K('v', 3.4, -5.6, 1.3, 1.3, 1.1),
+      K('c', -4, -15.4, 1.5, 1.5, 1.5), K('c', -4.2, -17, 1.2, 1.2, 1.2), K('w', -20, -3.4, 5, 0.4, 2.6), K('s', -18.4, -19.6, 3.6, 0.9, 1.05), K('w', 20.6, -19, 4.8, 0.4, 2.6), K('v', 12, -20.6, 1.3, 1.3, 1.1),
+      K('b', -9, -23.4, 6, 0.5, 1.9), K('b', 3, -23.8, 7, 0.5, 1.9), K('b', 14.5, -24, 5, 0.5, 1.9), K('s', 9.6, -2.8, 0.9, 3, 1.05), K('c', 20.4, -2.6, 1.4, 1.4, 1.4)] }),
+  kur({ id: 'liman', ad: 'Gece Limanı', a: 'Konteyner sokakları, projektörler', tema: 'liman', bolge: [[-16, -4], [0, 0], [16, 4]], arac: [],
+    orta: [K('p', 0, 0, 5.4, 5.4, 1.35), ...merdiven(0, -2.7, 3, 0, 1.35, 'z+'), ...merdiven(0, 2.7, 3, 0, 1.35, 'z-'), K('b', -2.5, 0, 0.35, 5, 0.95, 1.35), K('b', 2.5, 0, 0.35, 5, 0.95, 1.35)],
+    yari: [K('k', -7.2, -5, 2.45, 6.1, 2.6, 0, 0), K('k', -7.2, -5, 2.45, 6.1, 2.6, 2.6, 1), K('k', 8, -6.2, 6.1, 2.45, 2.6, 0, 2), K('k', -12.4, -12, 6.1, 2.45, 2.6, 0, 3), K('k', -13.2, -12.2, 6.1, 2.45, 2.6, 2.6, 2), K('k', 3.2, -12.4, 2.45, 6.1, 2.6, 0, 1), K('k', -3.6, -16.4, 6.1, 2.45, 2.6, 0, 0),
+      K('k', 16.4, -13.2, 2.45, 6.1, 2.6, 0, 3), K('k', 16.4, -13.2, 2.45, 6.1, 2.6, 2.6, 0), K('k', 9.8, -17.6, 6.1, 2.45, 2.6, 0, 1), K('k', -19.6, -6.4, 2.45, 6.1, 2.6, 0, 2), K('c', -3, -7.8, 1.4, 1.4, 1.4), K('c', -1.5, -8.1, 1.2, 1.2, 1.2), K('c', -3, -7.8, 1, 1, 1, 1.4), K('v', 6.4, -11.4, 1.3, 1.3, 1.1),
+      K('b', 13, -3, 0.5, 4.4, 1.15), K('b', -10.6, -8.6, 3.4, 0.5, 1.15), K('b', 20.4, -4, 4, 0.5, 1.15), K('c', -17.4, -17.6, 1.5, 1.5, 1.5), K('v', -8.4, -18, 1.3, 1.3, 1.1), K('b', 6.2, -2.2, 3, 0.5, 1.15),
+      K('b', -11, -23.6, 7, 0.5, 1.9), K('b', 1, -23.2, 6, 0.5, 1.9), K('b', 13, -23.8, 6, 0.5, 1.9)] }),
+  kur({ id: 'kar', ad: 'Kar Üssü', a: 'Sığınaklar, sis ve çam', tema: 'kar', bolge: [[-15, 0], [0, 0], [15, 0]], arac: [{ m: 'kesif', x: 11.5, z: -19.5, a: 0.5, w: 4.6, d: 4.2, h: 2, es: 1 }],
+    orta: [...ev(0, 0, 9, 7, { k: 'kapi', g: 'kapi', d: 'acik', b: 'acik' }), K('s', 0, 0, 2.6, 1, 1.1)],
+    yari: [...ev(-14, -13, 8, 6.4, { k: 'cam', g: 'kapi', d: 'kapi', b: 'duz' }), K('c', -16.6, -14.4, 1.3, 1.3, 1.3), K('p', 16.5, -7.4, 5, 7, 1.35), ...merdiven(16.5, -10.9, 3, 0, 1.35, 'z+'), K('s', 14.3, -7.4, 0.7, 6.6, 0.95, 1.35), K('s', 16.6, -4.2, 4.8, 0.7, 0.95, 1.35),
+      K('s', -8.4, -5.4, 4, 0.9, 1.05), K('s', 7.6, -7, 4.4, 0.9, 1.05), K('b', 1.6, -9.6, 5, 0.5, 1.15), K('b', -5.6, -10.6, 0.5, 4, 1.15), K('k', 3, -16.6, 6.1, 2.45, 2.6, 0, 2), K('c', -4.2, -17.4, 1.5, 1.5, 1.5), K('c', -5.8, -17.6, 1.2, 1.2, 1.2), K('v', 8.8, -11.6, 1.3, 1.3, 1.1),
+      K('b', -19.4, -5.6, 5, 0.5, 1.4), K('s', 11.4, -1.8, 0.9, 3, 1.05), K('b', -10, -23.4, 7, 0.5, 1.9), K('b', 2, -23.8, 6, 0.5, 1.9), K('b', 14, -24.4, 5, 0.5, 1.9)] }),
+];
+for (const h of HARITA) { for (const a of h.arac) { const ek = (x, z) => { h.B.push(K('x', x, z, a.w, a.d, a.h)); if (a.ust) h.B.push(K('x', x, z, a.ust[0], a.ust[1], a.ust[2])); }; ek(a.x, a.z); if (a.es) { ek(-a.x, -a.z); } } h.arac = h.arac.flatMap((a) => (a.es ? [a, { ...a, x: -a.x, z: -a.z, a: a.a + Math.PI }] : [a])); }
+// ---- çarpışma dünyası
+export class Alan {
+  constructor(h) {
+    this.h = h; const S = (x, z, w, d) => ({ t: 'b', x, z, w, d, h: 9, y: 0 }); this.B = [...h.B, S(0, -HZ - 0.5, HX * 2 + 2, 1), S(0, HZ + 0.5, HX * 2 + 2, 1), S(-HX - 0.5, 0, 1, HZ * 2 + 2), S(HX + 0.5, 0, 1, HZ * 2 + 2)].map((q) => ({ x0: q.x - q.w / 2, x1: q.x + q.w / 2, z0: q.z - q.d / 2, z1: q.z + q.d / 2, y0: q.y, y1: q.y + q.h, t: q.t }));
+    this.iz = new Map(); this.B.forEach((b) => { for (let i = Math.floor((b.x0 - 0.6) / 4); i <= Math.floor((b.x1 + 0.6) / 4); i++) for (let j = Math.floor((b.z0 - 0.6) / 4); j <= Math.floor((b.z1 + 0.6) / 4); j++) { const k = i * 100 + j; if (!this.iz.has(k)) this.iz.set(k, []); this.iz.get(k).push(b); } }); this.bos = []; this.ag();
+  }
+  yak(x, z) { return this.iz.get(Math.floor(x / 4) * 100 + Math.floor(z / 4)) || this.bos; }
+  dolu(x, y, z, r, boy) { for (const b of this.yak(x, z)) if (x + r > b.x0 && x - r < b.x1 && z + r > b.z0 && z - r < b.z1 && y + 0.02 < b.y1 && y + boy > b.y0) return b; return null; }
+  yerY(x, z, y, r = 0.34) { let m = 0; for (const b of this.yak(x, z)) if (x + r > b.x0 && x - r < b.x1 && z + r > b.z0 && z - r < b.z1 && b.y1 <= y + 0.56 && b.y1 > m) m = b.y1; return m; }
+  // p: { x,y,z,vx,vy,vz,yer } · yürüyen gövde: kutulara sürtünür, yarım metreye kadar basamağı kendi çıkar
+  yuru(p, dt, boy = 1.75) {
+    const R = 0.34, dene = (nx, nz) => { const b = this.dolu(nx, p.y, nz, R, boy); if (!b) { p.x = nx; p.z = nz; return true; } if (p.yer && b.y1 - p.y <= 0.56 && !this.dolu(nx, b.y1, nz, R, boy)) { p.x = nx; p.z = nz; p.y = b.y1; return true; } return false; };
+    if (p.vx && !dene(p.x + p.vx * dt, p.z)) p.vx = 0; if (p.vz && !dene(p.x, p.z + p.vz * dt)) p.vz = 0; p.vy -= 21 * dt; let ny = p.y + p.vy * dt; const y = this.yerY(p.x, p.z, p.y);
+    if (p.vy > 0) { const b = this.dolu(p.x, ny, p.z, R * 0.8, boy); if (b && b.y0 > p.y + 1) { p.vy = 0; ny = p.y; } } if (ny <= y) { if (p.vy < -7) p.dus = -p.vy; ny = y; p.vy = 0; p.yer = 1; } else if (p.yer && p.vy <= 0 && ny - y < 0.5 && ny >= y) { ny = y; p.vy = 0; } else p.yer = 0; p.y = ny;
+  }
+  // ışın: en yakın kutu yüzü { t, n }
+  isin(o, d, T = 120) { let en = T, n = null; if (d[1] < -1e-6) { const t = -o[1] / d[1]; if (t < en) { en = t; n = [0, 1, 0]; } } for (const b of this.B) { let a = 0, c = en, ax = -1, s = 0, k = 1; const lo = [b.x0, b.y0, b.z0], hi = [b.x1, b.y1, b.z1]; for (let i = 0; i < 3 && k; i++) { if (Math.abs(d[i]) < 1e-9) { if (o[i] < lo[i] || o[i] > hi[i]) k = 0; continue; } let t1 = (lo[i] - o[i]) / d[i], t2 = (hi[i] - o[i]) / d[i], q = -1; if (t1 > t2) { [t1, t2] = [t2, t1]; q = 1; } if (t1 > a) { a = t1; ax = i; s = q; } if (t2 < c) c = t2; if (a > c) k = 0; } if (k && ax >= 0 && a < en) { en = a; n = [0, 0, 0]; n[ax] = s; } } return { t: en, n }; }
+  gorur(ax, ay, az, bx, by, bz) { const dx = bx - ax, dy = by - ay, dz = bz - az, D = Math.hypot(dx, dy, dz) || 1; return this.isin([ax, ay, az], [dx / D, dy / D, dz / D], D).t >= D - 0.05; }
+  // ---- yol ağı: 0,8 metrelik kareler, her karenin basılabilir yüksekliği
+  ag() {
+    const W = (this.W = Math.floor((HX * 2) / L)), H = (this.H = Math.floor((HZ * 2) / L)), y = (this.yk = new Float32Array(W * H)), kp = (this.kp = new Uint8Array(W * H)); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const [x, z] = this.nk(j * W + i), k = j * W + i; let m = 0; for (const b of this.yak(x, z)) if (x + 0.38 > b.x0 && x - 0.38 < b.x1 && z + 0.38 > b.z0 && z - 0.38 < b.z1 && b.y0 < m + 1.75 && b.y1 > m) { if (b.y0 > 1.7) continue; m = Math.max(m, b.y1); } y[k] = m; if (m > 1.9 || this.dolu(x, m, z, 0.38, 1.7)) kp[k] = 1; }
+    // doğum yerinden ulaşılamayan kareler kapalı sayılır
+    const g = new Uint8Array(W * H), [sx, sz] = this.h.dg[0][2], s = this.kn(sx, sz), Q = [s]; g[s] = 1; while (Q.length) { const c = Q.pop(); for (const n of this.kom(c)) if (!g[n]) { g[n] = 1; Q.push(n); } } this.ul = g; for (let k = 0; k < W * H; k++) if (!g[k]) kp[k] = 1; const F = (this.F = { g: new Float64Array(W * H), o: new Int32Array(W * H), d: new Int32Array(W * H) }); this.dn = 1; void F;
+  }
+  kn(x, z) { const i = Math.max(0, Math.min(this.W - 1, Math.floor((x + HX) / L))), j = Math.max(0, Math.min(this.H - 1, Math.floor((z + HZ) / L))); return j * this.W + i; }
+  nk(k) { return [((k % this.W) + 0.5) * L - HX, (Math.floor(k / this.W) + 0.5) * L - HZ]; }
+  kom(k) { const W = this.W, i = k % W, j = (k / W) | 0, o = [], A = (a, b) => { if (a < 0 || b < 0 || a >= W || b >= this.H) return 0; const n = b * W + a, f = this.yk[n] - this.yk[k]; return !this.kp[n] && f <= 0.5 && f > -2; }, s = A(i + 1, j), b = A(i - 1, j), y = A(i, j + 1), u = A(i, j - 1); if (s) o.push(k + 1); if (b) o.push(k - 1); if (y) o.push(k + W); if (u) o.push(k - W); if (s && y && A(i + 1, j + 1)) o.push(k + W + 1); if (b && y && A(i - 1, j + 1)) o.push(k + W - 1); if (s && u && A(i + 1, j - 1)) o.push(k - W + 1); if (b && u && A(i - 1, j - 1)) o.push(k - W - 1); return o; }
+  acik(x, z) { let k = this.kn(x, z); if (!this.kp[k]) return k; for (let r = 1; r < 6; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue; const n = this.kn(x + i * L, z + j * L); if (!this.kp[n]) return n; } return k; }
+  yol(x0, z0, x1, z1, tohum = 0) {
+    const a = this.acik(x0, z0), b = this.acik(x1, z1), W = this.W, { g, o, d } = this.F, dn = ++this.dn, Q = [], bi = b % W, bj = (b / W) | 0, h = (k) => { const x = Math.abs((k % W) - bi), y = Math.abs(((k / W) | 0) - bj); return (Math.max(x, y) + 0.41 * Math.min(x, y)) * 1.35; }, it = (k, f) => { let i = Q.length; Q.push([f, k]); while (i) { const p = (i - 1) >> 1; if (Q[p][0] <= f) break; Q[i] = Q[p]; i = p; } Q[i] = [f, k]; }, al = () => { const t = Q[0], s = Q.pop(); if (Q.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= Q.length) break; if (c + 1 < Q.length && Q[c + 1][0] < Q[c][0]) c++; if (Q[c][0] >= s[0]) break; Q[i] = Q[c]; i = c; } Q[i] = s; } return t[1]; }, gur = (k) => { const q = Math.sin((((k % W) / 7) | 0) * 12.9 + ((((k / W) | 0) / 7) | 0) * 78.2 + tohum * 3.7) * 43758.5; return (q - Math.floor(q)) * 1.5; };
+    g[a] = 0; d[a] = dn; o[a] = -1; it(a, h(a)); let n = 0; while (Q.length && n++ < 9000) { const c = al(); if (c === b) break; for (const k of this.kom(c)) { const u = g[c] + (Math.abs(k - c) === 1 || Math.abs(k - c) === W ? 1 : 1.41) * (1 + (tohum ? gur(k) : 0)); if (d[k] !== dn || u < g[k]) { g[k] = u; d[k] = dn; o[k] = c; it(k, u + h(k)); } } } if (d[b] !== dn) return []; const Y = []; for (let k = b; k >= 0; k = o[k]) Y.push(k); Y.reverse();
+    const S = [], duz = (p, q) => { const [x, z] = this.nk(p), [u, w] = this.nk(q), D = Math.hypot(u - x, w - z), m = Math.ceil(D / 0.4); let e = this.yk[p]; for (let i = 1; i <= m; i++) { const t = i / m; for (const s of [-0.38, 0.38]) { const k = this.kn(x + (u - x) * t + ((w - z) / D) * s, z + (w - z) * t - ((u - x) / D) * s); if (this.kp[k] || Math.abs(this.yk[k] - e) > 0.05) return 0; } } return 1; }; let i = 0; while (i < Y.length - 1) { let j = Math.min(Y.length - 1, i + 22); while (j > i + 1 && !duz(Y[i], Y[j])) j--; S.push(this.nk(Y[j])); i = j; } return S;
+  }
+}
