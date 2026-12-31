@@ -21,10 +21,11 @@ export class OnlineError extends Error {
 export function explain(e) {
   if (e instanceof OnlineError) return e.message;
   const s = String((e && (e.code || e.message)) || e);
-  if (/operation-not-allowed|admin-restricted/i.test(s)) return 'Firebase’de anonim giriş kapalı. Authentication › Sign-in method › Anonymous seçeneğini aç.';
-  if (/permission[_-]denied/i.test(s)) return 'Veritabanı kuralları yüklenmemiş ya da bu işleme izin vermiyor. Realtime Database › Rules sekmesine kuralları yapıştırıp Yayınla’ya bas.';
-  if (/network|offline|unavailable|timeout|zaman/i.test(s)) return 'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.';
-  return 'Online bağlantı hatası: ' + s;
+  if (/operation-not-allowed|admin-restricted/i.test(s)) return 'Online oyun şu an kapalı. Botla oynayabilirsin.';
+  if (/permission[_-]denied/i.test(s)) return 'Bu odaya girilemiyor. Arkadaşından yeni davet iste.';
+  if (/quota|too-many/i.test(s)) return 'Şu an çok kalabalık. Birkaç dakika sonra tekrar dene, bu sırada botla oynayabilirsin.';
+  if (/network|offline|unavailable|timeout|zaman/i.test(s)) return navigator.onLine === false ? 'İnternetin kapalı görünüyor. Bağlanınca tekrar dene.' : 'Sunucuya ulaşılamadı. Biraz sonra tekrar dene, bu sırada botla oynayabilirsin.';
+  return 'Bağlantı kurulamadı. Biraz sonra tekrar dene.';
 }
 
 let fbPromise = null;

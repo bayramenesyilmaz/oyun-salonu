@@ -10,7 +10,7 @@ export { OnlineError, explain };
 const CODE_CHARS = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
 const genCode = () => Array.from({ length: 4 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
 export const MAX_PLAYERS = 4;
-const SABIR = 7000;
+const SABIR = 14000, BOS = 20 * 6e4; // kopan oyuncu bu kadar beklenir · kurucusu bu kadar uzakta kalan oda kapanmış sayılır
 
 const withTimeout = (p, ms = 15000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('zaman aşımı')), ms))]);
 
@@ -27,9 +27,10 @@ async function firebaseBackend() {
   if (!fbPromise) {
     fbPromise = (async () => {
       const [{ initializeApp }, auth, m] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/database')]);
-      const app = initializeApp(FIREBASE_CONFIG, 'ops');
-      const a = auth.getAuth(app);
-      if (!a.currentUser) await auth.signInAnonymously(a);
+      // geliştirme testinde yerel sunucuya bağlanılır: gerçek kopma ve gecikme denenir
+      const yerel = import.meta.env.DEV && window.__rtdb, app = initializeApp(yerel ? { ...FIREBASE_CONFIG, databaseURL: yerel } : FIREBASE_CONFIG, 'ops');
+      const a = yerel ? { currentUser: { uid: window.__uid } } : auth.getAuth(app);
+      if (!yerel) { await a.authStateReady?.(); if (!a.currentUser) await auth.signInAnonymously(a); }
       const db = m.getDatabase(app);
       const ref = (p) => m.ref(db, p);
       let fark = 0; m.onValue(m.ref(db, '.info/serverTimeOffset'), (s) => { fark = s.val() || 0; }); // telefonların saati farklı olabilir
@@ -44,6 +45,9 @@ async function firebaseBackend() {
         watch: (p, cb, er) => m.onValue(ref(p), (s) => cb(s.val()), (e) => er?.(e)),
         watchAdded: (p, cb) => m.onChildAdded(ref(p), (s) => cb(s.key, s.val())),
         onDisconnectRemove: (p) => m.onDisconnect(ref(p)).remove(),
+        onDisconnectSaat: (p) => m.onDisconnect(ref(p)).set(m.serverTimestamp()),
+        onDisconnectIptal: (p) => m.onDisconnect(ref(p)).cancel(),
+        bagli: (cb) => m.onValue(m.ref(db, '.info/connected'), (s) => cb(!!s.val())),
         saat: () => Date.now() + fark,
         top: async (p, by, n, ar) => (await m.get(m.query(ref(p), m.orderByChild(by), ...(ar ? [m.startAt(ar[0]), m.endAt(ar[1])] : []), m.limitToLast(n)))).val(),
       };
@@ -78,7 +82,7 @@ export class MemHub {
     return !m || this._get(p + '/h') === uid || !this._get('ops/' + m[1]);
   }
   // oyuncunun bağlantısı koptu: sunucuda kayıtlı silme emirleri çalışır
-  kopar(uid) { for (const p of this.kop[uid] || []) if (this.silinir(uid, p)) this._put(p, null); delete this.kop[uid]; }
+  kopar(uid) { for (const p of this.kopZ?.[uid] || []) this._put(p, Date.now()); delete this.kopZ?.[uid]; for (const p of this.kop[uid] || []) if (this.silinir(uid, p)) this._put(p, null); delete this.kop[uid]; }
   _get(p) {
     let o = this.data;
     for (const k of p.split('/').filter(Boolean)) {
@@ -144,11 +148,16 @@ export class MemHub {
         return () => (s.active = false);
       },
       onDisconnectRemove: async (p) => { if (!hub.silinir(uid, p)) throw new Error('permission_denied'); (hub.kop[uid] ||= new Set()).add(p); },
+      onDisconnectSaat: async (p) => { ((hub.kopZ ||= {})[uid] ||= new Set()).add(p); },
+      onDisconnectIptal: async (p) => { for (const k of [hub.kop, hub.kopZ ||= {}]) for (const y of [...(k[uid] || [])]) if (y.startsWith(p)) k[uid].delete(y); },
       saat: () => Date.now(),
       top: async (p, by, n, ar) => Object.fromEntries(Object.entries(hub._get(p) || {}).filter(([, v]) => !ar || (v[by] >= ar[0] && v[by] <= ar[1])).sort((a, b) => (a[1][by] < b[1][by] ? 1 : -1)).slice(0, n)),
     };
   }
 }
+
+// maç sırasında kopan bağlantıyı söyleyen küçük bant: oyunlar kendisi göstermiyorsa çıkar
+let bantEl = null; const bant = (y) => { if (typeof document === 'undefined' || (!y && !bantEl)) return; if (!y) { bantEl.remove(); bantEl = null; return; } if (!bantEl) { bantEl = document.createElement('div'); bantEl.className = 'kopuk'; bantEl.setAttribute('role', 'status'); document.body.append(bantEl); } bantEl.textContent = y; };
 
 // ---------- oda mantığı ----------
 class Room {
@@ -182,6 +191,7 @@ class Room {
   }
   start() {
     const B = this.B;
+    if (B.bagli) this.unsubs.push(B.bagli((v) => { clearTimeout(this.kpz); if (v) { this.kopuk = 0; this.bantla(); } else this.kpz = setTimeout(() => { this.kopuk = 1; this.bantla(); }, 1500); }));
     this.unsubs.push(
       B.watch(this.base + 'pl', (v) => {
         if (this.closed) return;
@@ -195,6 +205,8 @@ class Room {
             B.set(this.base + 'pl/' + this.uid, ben).catch(() => {});
             this.cikinca();
           }
+        } else if (gelen[this.uid]?.uz) { // beklerken başka uygulamaya geçmiştim, döndüm
+          const { uz, ...ben } = gelen[this.uid]; void uz; gelen[this.uid] = ben; B.set(this.base + 'pl/' + this.uid, ben).catch(() => {}); this.cikinca();
         }
         if (gelen[this.uid]) this.vardim = true;
         // oyun sürerken kaybolan oyuncu birkaç saniye beklenir (tünel, uygulama değiştirme)
@@ -204,11 +216,11 @@ class Room {
           if (Date.now() - this.kayip[u] < SABIR) {
             gelen[u] = once[u];
             clearTimeout(this.kz);
-            this.kz = setTimeout(() => this.yokla(), SABIR + 50);
-            this.emit('koptu', u, once[u]);
+            this.kz = setTimeout(() => this.yokla(), 1500);
+            if (!this.hat[u]?.acik) this.emit('koptu', u, once[u]); this.bantla();
           } else delete this.kayip[u];
         }
-        this.players = gelen;
+        this.players = gelen; this.bantla();
         this.ham = v || {};
         this.kurucuBak();
         for (const u of Object.keys(this.players)) {
@@ -241,33 +253,40 @@ class Room {
   // bekleme süresi dolan kayıpları düşür
   yokla() {
     if (this.closed) return;
-    let d = 0;
+    let d = 0; clearTimeout(this.kz);
     for (const u of Object.keys(this.kayip)) {
+      if (this.hat[u]?.acik) this.kayip[u] = Date.now(); // sunucu görmüyor ama telefonlar doğrudan bağlı: oyun sürer
       if (this.ham[u] && !this.ham[u].gitti) { delete this.kayip[u]; continue; }
       if (Date.now() - this.kayip[u] >= SABIR) { delete this.kayip[u]; delete this.players[u]; d = 1; }
     }
+    this.bantla(); if (Object.keys(this.kayip).length) this.kz = setTimeout(() => this.yokla(), 1500);
     if (d) { this.kurucuBak(); this.emit('players', this.players); }
   }
+  bantla() { const L = Object.keys(this.kayip).filter((u) => !this.hat[u]?.acik), o = this.closed || this.dogrudan || this.meta?.st !== 'play'; bant(o ? '' : this.kopuk ? 'Bağlantın koptu, yeniden bağlanıyor…' : L.length && !this.h.koptu ? `${this.players[L[0]]?.n || 'Arkadaşın'} koptu, bekleniyor…` : ''); }
   // kurucu çıktıysa (yalnız devredilebilen odalarda) kalanların ilki kurucu olur
   kurucuBak() {
     const m = this.meta, L = Object.keys(this.players).sort();
-    if (!m?.mg || !L.length || !this.players[this.uid]) return;
+    if (!L.length || !this.players[this.uid]) return;
+    // kurucu oyunun ortasında gitti ve dönmedi
+    if (!m?.mg) { if (m?.st === 'play' && !this.isHost && this.vardim && !this.players[m.host] && !this.closed) this.emit('closed'); return; }
     if (this.players[m.host]) { this.isHost = m.host === this.uid; return; }
     if (L[0] === this.uid && !this.isHost) { this.isHost = true; this.setMeta({ host: this.uid }); this.emit('kurucu'); }
   }
   // bağlantı koparsa sunucu ne silsin
   cikinca() {
-    const B = this.B;
-    if (this.isHost && !this.meta?.mg) B.onDisconnectRemove(this.base.slice(0, -1))?.catch?.(() => {});
-    else for (const y of ['pl/', 'pos/']) B.onDisconnectRemove(this.base + y + this.uid)?.catch?.(() => {});
+    // oyun başlamadan: kurucu bağlantıyı yollamak için uygulamadan çıkabilir, oda silinmez, yalnız "uzakta" yazılır
+    const B = this.B, ben = this.base + 'pl/' + this.uid, yok = () => {};
+    if (this.isHost && this.meta?.st !== 'play') { B.onDisconnectSaat(ben + '/uz')?.catch?.(yok); return; }
+    B.onDisconnectIptal(ben)?.catch?.(yok);
+    for (const y of ['pl/', 'pos/']) B.onDisconnectRemove(this.base + y + this.uid)?.catch?.(() => {});
   }
   setInfo(obj) {
-    const cur = this.players[this.uid] || {};
+    const { uz, ...cur } = this.players[this.uid] || {}; void uz;
     this.players[this.uid] = { ...cur, ...obj };
     return this.B.set(this.base + 'pl/' + this.uid, this.players[this.uid]).catch(() => {});
   }
   setMeta(obj) {
-    this.meta = { ...this.meta, ...obj };
+    const once = this.meta?.st; this.meta = { ...this.meta, ...obj }; if (obj.st === 'play' && once !== 'play') this.cikinca();
     return this.B.update(this.base + 'meta', obj).catch(() => {});
   }
   // ---- doğrudan bağlantı: hızlı oyunlar maç başında açar, ötekiler hiç kullanmaz
@@ -333,8 +352,8 @@ class Room {
   }
   leave() {
     if (this.closed) return;
-    this.closed = true;
-    clearTimeout(this.yz);
+    this.closed = true; if (this.isHost && notOku()?.c === this.code) notYaz(null);
+    clearTimeout(this.yz); clearTimeout(this.kz); clearTimeout(this.kpz); this.bantla();
     for (const u of Object.keys(this.hat)) this.hat[u].kapat();
     lineDown(this.B);
     this.unsubs.forEach((u) => {
@@ -374,17 +393,30 @@ export async function createRoom(info, meta = {}, backend) {
     throw e;
   }
 }
+// bu telefonun açık bıraktığı oda: sayfa yenilenirse aynı kodla sürer, yenisi açılınca eskisi silinir
+const NOT = 'hodri-oda', notOku = () => { try { return JSON.parse(localStorage.getItem(NOT)) || null; } catch { return null; } }, notYaz = (o) => { try { if (o) { localStorage.setItem(NOT, JSON.stringify(o)); sessionStorage.setItem(NOT, o.c); } else localStorage.removeItem(NOT); } catch { /* yok */ } };
+async function eskiOda(B, info, meta) {
+  const n = notOku(); if (!n || n.u !== B.uid) return null; notYaz(null);
+  const yol = `ops/${n.c}`, m = await withTimeout(B.get(yol + '/meta')).catch(() => null); if (!m || m.host !== B.uid) return null;
+  if (m.st !== 'lobby' || m.game !== meta.game || Date.now() - n.z > BOS) { B.remove(yol).catch(() => {}); return null; }
+  const pl = (await withTimeout(B.get(yol + '/pl'))) || {}; let bu = 0; try { bu = sessionStorage.getItem(NOT) === n.c; } catch { /* yok */ } if (pl[B.uid] && !pl[B.uid].uz && !bu) return null; // başka sekmede açık
+  return { c: n.c, m };
+}
 async function openRoom(B, info, meta) {
+  const e = await eskiOda(B, info, meta);
+  if (e) {
+    const room = new Room(B, e.c, true); room.meta = { ...e.m, ...meta }; await withTimeout(B.set(`ops/${e.c}/pl/${B.uid}`, info)); room.cikinca(); room.players[B.uid] = info; room.start(); notYaz({ c: e.c, u: B.uid, z: Date.now() }); return room;
+  }
   for (let i = 0; i < 6; i++) {
     const code = genCode();
     if (await withTimeout(B.get(`ops/${code}/meta`))) continue; // eskiden kalmış boş oda da olsa başka kod dene
     await withTimeout(B.set(`ops/${code}/meta`, { host: B.uid, st: 'lobby', v: 1, ...meta }));
     const room = new Room(B, code, true);
     room.meta = { host: B.uid, st: 'lobby', ...meta };
-    room.cikinca();
     await withTimeout(B.set(`ops/${code}/pl/${B.uid}`, info));
+    room.cikinca();
     room.players[B.uid] = info;
-    room.start();
+    room.start(); notYaz({ c: code, u: B.uid, z: Date.now() });
     return room;
   }
   throw new OnlineError('kod', 'Oda kodu üretilemedi, tekrar dene.');
@@ -398,7 +430,7 @@ export async function peekRoom(codeIn, backend) {
   lineUp(B);
   try {
     const meta = await withTimeout(B.get(`ops/${code}/meta`));
-    if (!meta) throw new OnlineError('yok', 'Bu kodla bir oda bulunamadı.');
+    if (!meta) throw new OnlineError('yok', 'Bu oda kapanmış. Arkadaşından yeni davet iste.');
     return { code, ...meta };
   } finally {
     lineDown(B);
@@ -420,10 +452,10 @@ export async function joinRoom(codeIn, info, backend) {
 }
 async function enterRoom(B, code, info) {
   const meta = await withTimeout(B.get(`ops/${code}/meta`));
-  if (!meta) throw new OnlineError('yok', 'Bu kodla bir oda bulunamadı.');
+  if (!meta) throw new OnlineError('yok', 'Bu oda kapanmış. Arkadaşından yeni davet iste.');
   if (meta.st !== 'lobby' && !(meta.st === 'play' && meta.bot > 0)) throw new OnlineError('basladi', 'Bu odada oyun başlamış.');
   const pl = Object.fromEntries(Object.entries((await withTimeout(B.get(`ops/${code}/pl`))) || {}).filter(([, p]) => p && !p.gitti));
-  if (!Object.keys(pl).length) throw new OnlineError('yok', 'Bu oda kapanmış.');
+  const hz = pl[meta.host]?.uz; if (!Object.keys(pl).length || (meta.st === 'lobby' && hz && B.saat() - hz > BOS)) throw new OnlineError('yok', 'Bu davet eskimiş. Arkadaşından yenisini iste.');
   if (!pl[B.uid] && Object.keys(pl).length >= (meta.max || MAX_PLAYERS)) throw new OnlineError('dolu', `Oda dolu (${meta.max || MAX_PLAYERS} kişi).`);
   try {
     await withTimeout(B.set(`ops/${code}/pl/${B.uid}`, info));
