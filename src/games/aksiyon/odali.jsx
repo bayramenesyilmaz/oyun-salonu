@@ -12,8 +12,8 @@ import { FX, setSound, unlock } from '../masa/sfx.js';
 import { yukle } from '../mesale/varlik.js';
 import { SAC, TEN } from '../zirve/veri.js';
 import '../bomba/bomba.css';
-const botAd = (i) => (i === 7 ? 'Şükrü' : botAd0(i));
-export const QS = new URLSearchParams(location.search), TOUCH = !!window.__app || matchMedia('(pointer:coarse)').matches || QS.has('touch'), rs = (n) => Math.floor(Math.random() * n), cl = (...a) => a.filter(Boolean).join(' '), RENK = ['#e2571e', '#2f7fd0', '#2f9a58', '#d9a21f', '#b06bff', '#ff7ab8', '#22c3c9', '#8a94a8'], ZOR = { k: 'z', b: 'Bilgisayar', L: [[0, 'Kolay'], [1, 'Orta'], [2, 'Zor']] }, US = [0.15, 0.5, 0.9];
+const botAd = (i) => ({ 7: 'Şükrü', 8: 'Nazlı', 9: 'Rıza' })[i] || botAd0(i);
+export const QS = new URLSearchParams(location.search), TOUCH = !!window.__app || matchMedia('(pointer:coarse)').matches || QS.has('touch'), rs = (n) => Math.floor(Math.random() * n), cl = (...a) => a.filter(Boolean).join(' '), RENK = ['#e2571e', '#2f7fd0', '#2f9a58', '#d9a21f', '#b06bff', '#ff7ab8', '#22c3c9', '#8a94a8', '#a3b52a', '#8a5a3a'], ZOR = { k: 'z', b: 'Bilgisayar', L: [[0, 'Kolay'], [1, 'Orta'], [2, 'Zor']] }, US = [0.15, 0.5, 0.9];
 export const tip = (v, r) => ({ mod: v.mod, ten: TEN[v.ten], sac: SAC[v.sac], ust: r, ikinci: '#ffffff', alt: '#33405c' }), botTip = (i, r) => ({ mod: ['b', 'c', 'a'][i % 3], ten: TEN[(i * 2 + 1) % 6], sac: SAC[(i * 3) % 6], ust: r, ikinci: '#ffffff', alt: '#33405c' });
 // T: { ID, ad, yuk: yükleme yazısı, s, how, KISI, SEC, v0, renk, etiket(v), kur(v) → oyun ayarı, sonraki(m) → rövanşta değişen ayar, hesap(y, r) → { L, sr, b }, Sahne }
 export function odali(T) {
@@ -23,7 +23,7 @@ export function odali(T) {
     const setV = (n) => { const q = typeof n === 'function' ? n(vr.current) : { ...vr.current, ...n }; vr.current = q; KY.yaz(q); setV0(q); }; useEffect(() => { setSound(!!v.snd); T.sesAc(!!v.snd); }, [v.snd]); const ses = () => { unlock(); T.uyan(); FX.ui(); };
     const ac0 = () => { setHata(0); yukle(setYk).then(() => setScr(QS.get('oda') || QS.get('hizli') || QS.get('cagir') ? 'oda' : 'menu')).catch(() => setHata(1)); }; useEffect(ac0, []);
     const cikMenu = () => { oda.current?.leave?.(); oda.current = null; setY(null); setSeri(null); setSn(null); setScr('menu'); if (location.search) history.replaceState(null, '', location.pathname); };
-    const tek = () => { ses(); setSn(null); const q = vr.current; setY({ k: rs(1e6), ...T.kur(q), ben: 0, K: Array.from({ length: KISI }, (_, i) => (i ? { ad: botAd(i), bot: 1, us: US[q.z] + (i % 3) * 0.05 - 0.05, renk: RENK[i], tip: botTip(i, RENK[i]) } : { ad: isim, renk: RENK[0], tip: tip(q, RENK[0]) })) }); setScr('oyun'); };
+    const tek = () => { ses(); setSn(null); const q = vr.current; setY({ k: rs(1e6), ...T.kur(q), ben: 0, K: Array.from({ length: T.adet ? T.adet(1, q) : KISI }, (_, i) => (i ? { ad: botAd(i), bot: 1, us: US[q.z] + (i % 3) * 0.05 - 0.05, renk: RENK[i], tip: botTip(i, RENK[i]) } : { ad: isim, renk: RENK[0], tip: tip(q, RENK[0]) })) }); setScr('oyun'); };
     const hesap = (q, r) => { const h = T.hesap(q, r); return { ...h, od: odulVer(ID, { sira: h.sr, n: 7, online: q.seri ? 1 : 0 }) }; };
     const bitti = (r) => { if (y.seri) { const room = oda.current; if (room?.isHost) room.setMeta({ sn: { bas: y.bas, ...r } }); return; } setTimeout(() => setSn(hesap(y, r)), 1800); };
     const kisiler = (room, order) => order.map((u, i) => { const p = room.players[u], b = /^bot/.test(u) || !p; let t = null; try { t = p?.tp ? JSON.parse(p.tp) : null; } catch { t = null; } return { id: u, ad: b ? botAd(i) : p.n || 'Oyuncu', bot: b ? 1 : 0, us: 0.5, renk: RENK[i], tip: t ? tip({ mod: ['a', 'b', 'c'].includes(t.m) ? t.m : 'a', ten: (t.t | 0) % 6, sac: (t.s | 0) % 6 }, RENK[i]) : botTip(i, RENK[i]) }; });
@@ -41,7 +41,7 @@ export function odali(T) {
       {scr === 'bekle' && <div className="bs-yk"><h2>{T.yuk}</h2></div>}
       {y && scr === 'oyun' && <Govde T={T} key={y.k} y={y} son={!!sn} bitti={bitti} kaydet={(D) => { const r = oda.current; if (r?.isHost) r.setMeta({ dn: JSON.stringify(D) }); }} cik={() => (y.seri ? cikMenu() : (setY(null), setSn(null), setScr('menu')))} />}
       {sn && y && scr === 'oyun' && <Sonuc y={y} sn={sn} host={seri?.host} tekrar={() => (y.seri ? yeni() : arada(tek))} menu={() => arada(() => (y.seri ? cikMenu() : (setY(null), setSn(null), setScr('menu'))))} />}
-      {scr === 'oda' && <Oda path={'/' + ID} info={{ n: isim, tp: JSON.stringify({ m: v.mod, t: v.ten, s: v.sac }) }} maxPlayers={KISI} koltuk={KISI} botVar={1} hostMeta={{ game: ID, max: KISI }} initialCode={QS.get('oda') || ''} secenek={T.SEC} v={v.oda} setV={(o) => setV({ oda: typeof o === 'function' ? o(v.oda) : o })} etiket={T.etiket} buildStartMeta={(_, order, o) => { const L = [...order]; while (L.length < KISI) L.push('bot' + L.length); return { order: L, ay: JSON.stringify(T.kur(o)), dn: null, mg: 1 }; }} onStart={onStart} onBack={() => setScr('menu')} />}
+      {scr === 'oda' && <Oda path={'/' + ID} info={{ n: isim, tp: JSON.stringify({ m: v.mod, t: v.ten, s: v.sac }) }} maxPlayers={KISI} koltuk={KISI} botVar={1} hostMeta={{ game: ID, max: KISI }} initialCode={QS.get('oda') || ''} secenek={T.SEC} v={v.oda} setV={(o) => setV({ oda: typeof o === 'function' ? o(v.oda) : o })} etiket={T.etiket} buildStartMeta={(_, order, o) => { const L = [...order]; const N = T.adet ? T.adet(order.length, o) : KISI; while (L.length < N) L.push('bot' + L.length); return { order: L, ay: JSON.stringify(T.kur(o)), dn: null, mg: 1 }; }} onStart={onStart} onBack={() => setScr('menu')} />}
       {seri && oda.current && <Laf room={oda.current} adlar={(u) => oda.current?.players[u]?.n || 'Oyuncu'} />}<Cagri mesgul={!!oda.current || scr === 'oyun'} /></div>;
   };
 }
