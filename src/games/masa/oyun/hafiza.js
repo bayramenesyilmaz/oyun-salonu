@@ -1,4 +1,4 @@
-// Hafıza: kapalı kartların eşini bul. Resimler elle çizilmiş on beş küçük nesne. Bulan bir daha açar, üst üste bulan daha çok puan alır.
+// Hafıza: kapalı kartların eşini bul. Resimler elle çizilmiş on beş küçük nesne. Bulan bir daha açar. Her eş 1 puandır, en çok eş toplayan kazanır.
 import { layer } from '../stage2.js';
 import { FX } from '../sfx.js';
 import { cay } from '../okey/masa.js';
@@ -29,7 +29,7 @@ export const hafiza = {
   flat: 1, sessiz: 1, tie: 1, time: 20, hiz: 650, 
   init: (n, seed, o) => { const [w, h] = B[o?.k] || B[20], c = (w * h) / 2, d = tohumlu(seed), r = [...RES.keys()].sort((a, b) => d.indexOf(a) - d.indexOf(b)).slice(0, c), L = [...r, ...r], q = tohumlu(seed + 77).filter((x) => x < c * 2); return { w, h, k: q.map((x) => L[x]), ac: L.map(() => 0), bir: -1, seri: 0, z: o?.z ?? 1 }; },
   info: (S) => (S.g.seri > 1 ? `${S.g.seri} üst üste!` : ''),
-  rules(S, R, P) { const g = S.g, i = S.turn, h = R.h; if (g.ac[h] || h === g.bir) return S; if (g.bir < 0) { g.bir = h; return S; } const b = g.bir; g.bir = -1; if (g.k[b] === g.k[h]) { g.ac[b] = g.ac[h] = i + 1; g.seri++; S.sc[i] += g.seri; if (g.ac.every((x) => x)) S.over = { rank: P.map((_, k) => k).sort((x, y) => S.sc[y] - S.sc[x]), txt: 'Bütün eşler bulundu' }; return S; } g.seri = 0; S.turn = (i + 1) % P.length; return S; },
+  rules(S, R, P) { const g = S.g, i = S.turn, h = R.h; if (g.ac[h] || h === g.bir) return S; if (g.bir < 0) { g.bir = h; return S; } const b = g.bir; g.bir = -1; if (g.k[b] === g.k[h]) { g.ac[b] = g.ac[h] = i + 1; g.seri++; S.sc[i]++; if (g.ac.every((x) => x)) S.over = { rank: P.map((_, k) => k).sort((x, y) => S.sc[y] - S.sc[x]), txt: 'Bütün eşler bulundu' }; return S; } g.seri = 0; S.turn = (i + 1) % P.length; return S; },
   skip(S, M) { S.g.bir = -1; S.g.seri = 0; return M.next(S); },
   Game: class {
     constructor(st, M) { this.st = st; this.M = M; this.T = 0; this.an = {}; this.gor = new Map(); st.draw = (g) => this.draw(g); st.onResize = () => { this.res = 0; }; }

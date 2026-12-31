@@ -83,3 +83,6 @@
 @media(orientation:portrait){.ms.o-kose .ms-ps:has(.ms-p:nth-child(5)){display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ms.o-kose .ms-ps:has(.ms-p:nth-child(5)) .ms-p{padding:5px 12px;display:flex;align-items:center;justify-content:space-between;gap:6px;border-radius:18px}.ms.o-kose .ms-ps:has(.ms-p:nth-child(5)) .ms-p b{font-size:18px}}
 @media(orientation:landscape){.ms.o-kose .ms-ps:has(.ms-p:nth-child(5)){gap:3px!important}.ms.o-kose .ms-ps:has(.ms-p:nth-child(5)) .ms-p{padding:3px 12px!important}}
 .ms.o-kose .ms-toast{font-size:23px!important;letter-spacing:-.01em;background:rgba(10,20,30,.82);border-radius:18px;padding:9px 18px;width:max-content;max-width:86vw;margin-inline:auto;text-shadow:none}
+
+.ms-dok{display:block;font-style:normal;font-size:13px;font-weight:600;opacity:.72;line-height:1.25}
+.ms-dg.cok:not(.yan){flex-wrap:wrap;max-width:430px;margin-inline:auto}
