@@ -1,0 +1,7 @@
+// Karakter ekranındaki küçük önizleme
+import { THREE } from '../aksiyon/dunya.js';
+import { Kisi } from '../mesale/kisi.js';
+import { giydir } from './yaratik.js';
+export class Kukla { constructor(cv, tip, renk) { const r = (this.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true })), S = (this.S = new THREE.Scene()), k = (this.k = new THREE.PerspectiveCamera(30, 1, 0.1, 30)); r.toneMapping = THREE.ACESFilmicToneMapping; r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); S.add(new THREE.HemisphereLight('#eaf4ff', '#6b7fa8', 2)); const d = new THREE.DirectionalLight('#fff0d4', 2.6); d.position.set(2, 3, 3); S.add(d); const w = cv.clientWidth, h = cv.clientHeight; r.setSize(w, h, false); k.aspect = w / h; k.position.set(0, 1.3, 4.4); k.lookAt(0, 0.86, 0); k.updateProjectionMatrix(); this.koy(tip, renk); let t = performance.now(); const don = (n) => { if (this.kp) return; const dt = Math.min(0.05, (n - t) / 1000); t = n; this.a = (this.a || -0.3) + dt * 0.5; this.v.k.rotation.y = Math.sin(this.a) * 0.8; if (this.v.kl > 0) { this.v.kl -= dt; if (this.v.kl <= 0) this.v.oyna('Idle'); } this.v.mx.update(dt); if (this.v.bas) this.v.bas.scale.setScalar(0.74); r.render(S, k); requestAnimationFrame(don); }; requestAnimationFrame(don); }
+  koy(tip, renk) { this.v?.kapat(); const v = (this.v = new Kisi({ ...tip, bandana: null })); giydir(v, renk); this.S.add(v.k); if (this.il) v.yap('Cheer', 1.3, 1.2); this.il = 1; }
+  kapat() { this.kp = 1; this.v.kapat(); this.r.dispose(); this.r.forceContextLoss(); } }

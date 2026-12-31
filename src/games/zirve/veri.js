@@ -1,0 +1,4 @@
+import { kayit } from '../aksiyon/kabuk.jsx';
+const K = kayit('zirve'), v0 = { snd: 1, mod: 'a', ten: 1, sac: 1, r: 0, z: 1, yil: 0, tur: 0, sayfa: [], sure: 0, oda: { m: 'hikaye', z: 1 } };
+export const RENK = ['#e2571e', '#2f7fd0', '#2f9a58', '#d9a21f', '#8e4fc4', '#c93a5a'], SEAT = ['#e2571e', '#2f7fd0', '#2f9a58', '#d9a21f'], MOD = [['a', 'Çevik'], ['b', 'Güçlü'], ['c', 'Örgülü']], TEN = ['#f6d2b0', '#f0c096', '#dba072', '#c0845a', '#8d5a3a', '#5e3a26'], SAC = ['#1b1412', '#3b2416', '#6b4022', '#b5562a', '#d9a441', '#c9c4bc'], ZOR = [[0, 'Rahat'], [1, 'Normal'], [2, 'Çetin']];
+export const oku = () => ({ ...structuredClone(v0), ...(K.oku() || {}) }), yaz = (v) => K.yaz(v), tip = (v, r = RENK[v.r]) => ({ mod: v.mod, ten: TEN[v.ten], sac: SAC[v.sac], ust: r, ikinci: '#f4efe2', alt: '#3b4660' }), botTip = (i, r) => ({ mod: ['b', 'c', 'a', 'b'][i % 4], ten: TEN[(i * 2 + 1) % 6], sac: SAC[(i * 3) % 6], ust: r, ikinci: '#f4efe2', alt: '#3b4660' });
