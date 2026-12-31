@@ -69,7 +69,7 @@ export default function App() {
   };
   const [stars, setStars] = useState(readStars); const solo = (lv) => play([{ id: 'ben', n: me, kind: 'me', c: COLORS[0] }], null, {}, { lv });
   const again = (d) => arada(() => { const m = eng.current.match, lv = Math.min(G.solo, m.opt.lv + d); setOver(null); m.opt.lv = lv; m.rematch(); }), sec = (f) => { FX.ui(); setMsg(''); if (SECIM.length) { setNiyet(() => f); setScr('tip'); } else f(); };
-  if (import.meta.env.DEV) { window.__play = play; window.__solo = solo; }
+  if (import.meta.env.DEV) { window.__eng = eng; window.__play = play; window.__solo = solo; }
   const Ov = (v) => { const o = {}; if (G.tip) o.k = v.k; if (G.yer) o.y = v.y; if (G.zor) o.z = v.z; return Object.keys(o).length ? o : undefined; }, O = Ov(ok), local = () => play(Array.from({ length: cnt }, (_, i) => ({ id: 'y' + i, n: (names[i] || '').trim() || (i ? `${i + 1}. Oyuncu` : me), kind: 'local', c: COLORS[i] })), null, { seed: tohum(ok) }, O);
   const mac = (n) => play([{ id: 'ben', n: me, kind: 'me', c: COLORS[0] }, { id: 'bot', n: LIG[id].ad[n], kind: 'bot', c: COLORS[1] }], null, {}, { lig: { n }, don: donanim(id) });
   if (import.meta.env.DEV && LIG[id]) window.__bot = (n = 0) => mac(n);
@@ -94,7 +94,7 @@ export default function App() {
           </div>
           <div className={"ms-info" + (h.hp ? " cn2" : "")}>{h.info}</div>
           {h.wind != null && <div className="ms-wind"><i style={{ transform: `rotate(${h.wind < 0 ? 180 : 0}deg)`, opacity: Math.abs(h.wind) < 0.2 ? 0.25 : 1 }}>➜</i><b>{Math.abs(h.wind).toFixed(1)}</b><small>rüzgâr</small></div>}
-          {h.toast && <div className="ms-toast" key={h.tk}>{h.toast}</div>}
+          {h.toast && <div className={'ms-toast' + (h.toast.length > 18 ? ' uzun' : '')} key={h.tk}>{h.toast}</div>}
           {call && <div className="ms-call" key={'c' + call.k} style={{ '--c': call.c }}><small>SIRA</small><b>{call.me ? 'SENDE!' : call.n}</b></div>}
           {h.tip && !h.busy && (h.rot || h.keep || M.S.n < 6) && <div className={'ms-tip' + (h.ctl === 'power' ? ' sp' : h.wp ? ' up' : '')}>{h.tip}</div>}
           {!h.mine && !h.busy && M?.room && !M.def.sessiz && <div className="ms-tip wait">{h.P[h.turn].n} oynuyor…</div>}

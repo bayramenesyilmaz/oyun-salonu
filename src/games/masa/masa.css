@@ -86,3 +86,12 @@
 
 .ms-dok{display:block;font-style:normal;font-size:13px;font-weight:600;opacity:.72;line-height:1.25}
 .ms-dg.cok:not(.yan){flex-wrap:wrap;max-width:430px;margin-inline:auto}
+
+.ms-toast.uzun{font-size:min(6.6vw,28px);line-height:1.15;text-wrap:balance}
+@media(orientation:portrait){.ms.o-pisti .ms-tip,.ms.o-batak .ms-tip{bottom:calc(var(--sb) + 172px)}.ms-pots{left:68px}}
+@media(orientation:landscape) and (max-height:520px){
+.ms-over,.ms-over:has(.ms-son){justify-content:safe center;gap:7px 28px;padding:calc(var(--st) + 10px) calc(env(safe-area-inset-right,0px) + 24px) calc(var(--sb) + 10px) calc(env(safe-area-inset-left,0px) + 24px)}
+.ms-over:has(.ms-son){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:min-content;align-content:safe center;justify-items:center}
+.ms-over:has(.ms-son)>*{grid-column:2}.ms-over:has(.ms-son)>.ms-son{grid-column:1;grid-row:1/span 9;align-self:center}
+.ms-over h2,.ms-over:has(.ms-son) h2{font-size:28px}.ms-over small{font-size:15px}.ms-over ol{gap:5px}.ms-over li,.ms-over li:first-child{padding:4px 14px;font-size:17px;min-height:0}
+.ms-over .ms-go{min-height:46px!important;padding-block:0;font-size:18px!important;border-radius:16px}.ms-over .ms-plain{padding-block:3px;min-height:34px}}
