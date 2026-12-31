@@ -95,3 +95,4 @@
 .ms-over:has(.ms-son)>*{grid-column:2}.ms-over:has(.ms-son)>.ms-son{grid-column:1;grid-row:1/span 9;align-self:center}
 .ms-over h2,.ms-over:has(.ms-son) h2{font-size:28px}.ms-over small{font-size:15px}.ms-over ol{gap:5px}.ms-over li,.ms-over li:first-child{padding:4px 14px;font-size:17px;min-height:0}
 .ms-over .ms-go{min-height:46px!important;padding-block:0;font-size:18px!important;border-radius:16px}.ms-over .ms-plain{padding-block:3px;min-height:34px}}
+@media(orientation:portrait){.ms.o-tek .ms-tip{bottom:calc(var(--sb) + min(58.6vw,34vh) + 6px);width:max-content;max-width:88vw}}
