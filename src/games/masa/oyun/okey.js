@@ -9,7 +9,7 @@ const F = '800 1px "Outfit Variable",sans-serif', RC = ['#d61f3a', '#20242f', '#
 const yap = (tur) => {
   const y101 = tur === 'yuzbir', eln = (o) => +(o?.k || 3);
   const uygula = (S, d, P, M) => {
-    const g = S.g, w = S.turn, r = O.hamle(tur, g, w, d); if (g.ceza) { M.toast(`${P[w].n} ${g.ceza.ne}: +101 ceza`, 2600); g.ceza = null; } if (!r.bitti) return r.sira ? M.next(S) : S; const b = r.bitti; S.sc = S.sc.map((v, i) => v + b.pu[i] + (y101 ? g.cz[i] : 0));
+    const g = S.g, w = S.turn; if (!y101 && !g.gb) { g.gb = 1; const k = O.gosteren(g); if (k >= 0) S.sc = S.sc.map((v, i) => v + (i === k ? 1 : 0)); } const r = O.hamle(tur, g, w, d); if (g.ceza) { M.toast(`${P[w].n} ${g.ceza.ne}: +101 ceza`, 2600); g.ceza = null; } if (!r.bitti) return r.sira ? M.next(S) : S; const b = r.bitti; S.sc = S.sc.map((v, i) => v + b.pu[i] + (y101 ? g.cz[i] : 0));
     if (g.el >= g.top) { S.over = { rank: S.sc.map((_, i) => i).sort((a, c) => (y101 ? S.sc[a] - S.sc[c] : S.sc[c] - S.sc[a])), txt: b.txt }; g.ph = 'son'; return S; } const bas = (g.bas + 1) % 4, t = g.top; S.g = O.dagit(tur, g.el + 1, bas); S.g.top = t; S.turn = bas; return S;
   };
   return {
@@ -39,7 +39,7 @@ const yap = (tur) => {
       slot(i) { return [this.ix + (i % this.C) + 0.5, this.iy + Math.floor(i / this.C) * this.ih + this.ih / 2]; }
       load(g) {
         const yeni = !this.g || this.g.el !== g.el || this.M.S.n < (this.sn || 0) || this.M.P.length !== 4; this.sn = this.M.S.n; this.g = g; this.an = null; this.son = null; const h = g.h[this.me]; if (this.sur?.t !== undefined && !h.includes(this.sur.t)) this.sur = null; if (!h.includes(this.sec)) this.sec = undefined;
-        if (yeni || (g.tur === 0 && g.h.every((q, i) => q.length === (y101 ? 21 : 14) + (i === g.bas ? 1 : 0)) && !this.sl.some((t) => h.includes(t)))) { this.diz(this.ckl); this.pos.clear(); this.dag = 0; this.sl.forEach((t) => t >= 0 && this.pos.set(t, [...this.dy])); if (!y101) { const i = g.h.findIndex((q) => q.some((t) => !O.sahte(t) && t % 52 === g.gs % 52)); if (i >= 0 && g.el !== this.gst) { this.gst = g.el; this.M.toast(`Gösterge ${i === this.me ? 'sende' : this.M.P[i].n + ' elinde'}`); } } } else { this.sl = this.sl.map((t) => (h.includes(t) ? t : -1)); for (const t of h) if (!this.sl.includes(t)) this.koy(t, this.hedef ?? this.sl.lastIndexOf(-1)); if (ayar().otodiz && g.ph === 'at' && this.M.S.turn === this.me && this.el0 !== h.length && this.hedef === undefined) this.diz(this.ckl); } this.el0 = h.length; this.hedef = undefined; this.hesap();
+        if (yeni || (g.tur === 0 && g.h.every((q, i) => q.length === (y101 ? 21 : 14) + (i === g.bas ? 1 : 0)) && !this.sl.some((t) => h.includes(t)))) { this.diz(this.ckl); this.pos.clear(); this.dag = 0; this.sl.forEach((t) => t >= 0 && this.pos.set(t, [...this.dy])); if (!y101) { const i = O.gosteren(g); if (i >= 0 && g.el !== this.gst) { this.gst = g.el; this.M.toast(`Gösterge ${i === this.me ? 'sende' : this.M.P[i].n + ' elinde'}: +1 puan`); } } } else { this.sl = this.sl.map((t) => (h.includes(t) ? t : -1)); for (const t of h) if (!this.sl.includes(t)) this.koy(t, this.hedef ?? this.sl.lastIndexOf(-1)); if (ayar().otodiz && g.ph === 'at' && this.M.S.turn === this.me && this.el0 !== h.length && this.hedef === undefined) this.diz(this.ckl); } this.el0 = h.length; this.hedef = undefined; this.hesap();
       }
       turn(t) { this.t = t; this.uy = undefined; this.dug(); }
       idle() { this.t = null; this.dug(); }

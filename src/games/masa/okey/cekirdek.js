@@ -40,6 +40,10 @@ export function dagit(tur, el, bas, r) { const d = kar(Array.from({ length: 106 
 export function bitis(h, o) { const k = ciftler(h, o); if (k.say === 7 && k.kal.length === 1) return k.kal[0]; const c = coz(h, o, { dok: 1 }); if (c.say === 14) return c.kal[0]; if (c.say === 15) return h.filter((t) => !joker(t, o)).find((t) => biter(h.filter((x) => x !== t), o)); return undefined; }
 export const biter = (T, o) => { if (T.length !== 14) return 0; if (ciftler(T, o).say === 7) return 2; return coz(T, o, { dok: 1 }).say === 14 ? 1 : 0; };
 const toplam = (T, o) => T.reduce((a, t) => a + (joker(t, o) ? 101 : deger(t, o)[1]), 0);
+// 101 cezası: açmayan 202, seriyle açan elindeki kadar, çiftle açan iki katı
+const elCeza = (g, i) => (g.ac[i] ? toplam(g.h[i], g.o) * (g.ac[i] === 2 ? 2 : 1) : 202);
+// düz okeyde göstergenin eşi kimdeyse (yoksa -1)
+export const gosteren = (g) => g.h.findIndex((q) => q.some((t) => !sahte(t) && t % 52 === g.gs % 52));
 // ---- hamle: g'yi değiştirir, { sira: sıra geçti mi, bitti: {kim, pu, txt} } döner
 export function hamle(tur, g, w, d) {
   const h = g.h[w], sol = (w + 3) % 4, at = (t) => { h.splice(h.indexOf(t), 1); }; g.son = { ...d, w };
@@ -50,8 +54,8 @@ export function hamle(tur, g, w, d) {
   // at / bit
   const J = joker(d.t, g.o); at(d.t); g.y[w].push(d.t); g.ilk[w] = 0; g.yasak = -1; g.al = -1;
   if (tur === 'okey') { if (d.a === 'bit') { const c = biter(h, g.o), k = (c === 2 ? 2 : 1) * (J ? 2 : 1), pu = [0, 0, 0, 0]; pu[w] = 2 * k; return { bitti: { kim: w, pu, M: c === 2 ? ciftler(h, g.o).M : coz(h, g.o, { dok: 1 }).M, txt: c === 2 ? 'Çiftten bitti' : J ? 'Okey atarak bitti' : 'El bitti' } }; } }
-  else { let ek = 0, ne = ''; if (!h.length) { const ka = g.ac[w] === 2 || J || (g.acT?.[w] === g.tur) ? 2 : 1, pu = g.h.map((q, i) => (i === w ? -101 * ka : (g.ac[i] ? toplam(q, g.o) : 202) * ka)); return { bitti: { kim: w, pu, txt: ka > 1 ? (J ? 'Okeyle bitti, puanlar iki kat' : g.ac[w] === 2 ? 'Çiftten bitti, puanlar iki kat' : 'Elden bitti, puanlar iki kat') : 'El bitti' } }; } if (J) { ek = 101; ne = 'okey attı'; } else if (g.m.length && islek(g, d.t) >= 0) { ek = 101; ne = 'işlek taş attı'; } if (ek) { g.cz[w] += ek; g.ceza = { w, ek, ne }; } else g.ceza = null; }
-  g.ph = 'cek'; if (w === (g.bas + 3) % 4) g.tur++; if (!g.d.length) { if (tur === 'okey') return { bitti: { kim: -1, pu: [0, 0, 0, 0], txt: 'Taş bitti, el berabere' } }; return { bitti: { kim: -1, pu: g.h.map((q, i) => (g.ac[i] ? toplam(q, g.o) : 202)), txt: 'Taş bitti' } }; } return { sira: 1 };
+  else { let ek = 0, ne = ''; if (!h.length) { const jk = J ? 2 : 1, cf = g.ac[w] === 2 ? 2 : 1, elden = g.acT?.[w] === g.tur && g.ac.every((x, i) => i === w || !x), k = jk * cf, pu = g.h.map((q, i) => (i === w ? -101 * (elden ? 2 * jk : k) : elden ? 404 * jk : elCeza(g, i) * k)); return { bitti: { kim: w, pu, txt: elden ? (J ? 'Okeyle elden bitti, puanlar dört kat' : 'Elden bitti, puanlar iki kat') : k > 2 ? 'Çiftten okeyle bitti, puanlar dört kat' : J ? 'Okeyle bitti, puanlar iki kat' : cf > 1 ? 'Çiftten bitti, puanlar iki kat' : 'El bitti' } }; } if (J) { ek = 101; ne = 'okey attı'; } else if (g.m.length && islek(g, d.t) >= 0) { ek = 101; ne = 'işlek taş attı'; } if (ek) { g.cz[w] += ek; g.ceza = { w, ek, ne }; } else g.ceza = null; }
+  g.ph = 'cek'; if (w === (g.bas + 3) % 4) g.tur++; if (!g.d.length) { if (tur === 'okey') return { bitti: { kim: -1, pu: [0, 0, 0, 0], txt: 'Taş bitti, el berabere' } }; return { bitti: { kim: -1, pu: g.h.map((_, i) => (g.ac.some(Boolean) ? elCeza(g, i) : 0)), txt: g.ac.some(Boolean) ? 'Taş bitti' : 'Taş bitti, kimse açmadı' } }; } return { sira: 1 };
 }
 // ---- bilgisayar oyuncusu
 const yakin = (T, o) => { let s = 0; const K = T.map((t) => deger(t, o)); for (let i = 0; i < K.length; i++) for (let j = i + 1; j < K.length; j++) { const [a, x] = K[i], [b, y] = K[j]; if (a === b) { const u = Math.abs(x - y); if (u === 1) s += x === 1 || y === 1 || x === 13 || y === 13 ? 0.7 : 1; else if (u === 2) s += 0.6; else if (u === 12) s += 0.5; else if (!u) s += 0.12; } else if (x === y) s += 0.9; } return s; };

@@ -24,7 +24,7 @@ export default {
     const i = S.turn, g = S.g; if (R.zar) { g.r = R.zar; g.z = R.zar[0] === R.zar[1] ? Array(4).fill(R.zar[0]) : [...R.zar]; g.ph = 'oyna'; g.son = null; if (R.zar[0] === R.zar[1]) M.toast(`Çift ${ZA[R.zar[0]]}!`); } else { const n = oyna(g, i, R.mv[0], R.mv[1]); n.z.splice(n.z.indexOf(R.mv[2]), 1); if (n.kir) { delete n.kir; } n.son = R.mv; S.g = n; if (n.off[i] >= 15) { const mars = n.off[1 - i] === 0; S.sc[i] += mars ? 2 : 1; S.over = { rank: [i, 1 - i], txt: mars ? `${P[i].n} mars etti!` : 'Pullar toplandı' }; return S; } }
     if (!yasal(S.g, i).length) { if (S.g.z.length && R.zar) M.toast(S.g.bar[i] ? 'Kapı kapalı, giremedi' : 'Oynayacak yer yok'); S.g.z = []; S.g.ph = 'zar'; return M.next(S); } return S;
   },
-  skip(S, M) { const i = S.turn, g = S.g; if (g.ph === 'zar') { g.ph = 'zar'; return M.next(S); } let q; let n = g; while (n.z.length && (q = yasal(n, i)).length) { const [a, b, d] = q[0]; n = oyna(n, i, a, b); n.z = [...n.z]; n.z.splice(n.z.indexOf(d), 1); delete n.kir; } n.z = []; n.ph = 'zar'; S.g = n; if (n.off[i] >= 15) { S.over = { rank: [i, 1 - i], txt: 'Pullar toplandı' }; return S; } return M.next(S); },
+  skip(S, M) { const i = S.turn, g = S.g; if (g.ph === 'zar') { g.ph = 'zar'; return M.next(S); } let q; let n = g; while (n.z.length && (q = yasal(n, i)).length) { const [a, b, d] = q[0]; n = oyna(n, i, a, b); n.z = [...n.z]; n.z.splice(n.z.indexOf(d), 1); delete n.kir; } n.z = []; n.ph = 'zar'; S.g = n; if (n.off[i] >= 15) { const mars = n.off[1 - i] === 0; S.sc[i] += mars ? 2 : 1; S.over = { rank: [i, 1 - i], txt: mars ? `${M.P[i].n} mars etti!` : 'Pullar toplandı' }; return S; } return M.next(S); },
   flat: 1,
   Game: class {
     constructor(st, M) {
