@@ -19,6 +19,7 @@ export const OYUN = [
   { id: 'mangala', b: 'masa', t: 'Mangala', a: 'Taşları dağıt, hazineni doldur', c: '#d98a45', k: '#1f3a34', load: masa },
   { id: 'dama', b: 'masa', t: 'Dama', a: 'Zıpla, topla, dama ol', c: '#e6b877', k: '#2c2340', load: masa },
   { id: 'domino', b: 'masa', t: 'Domino', a: 'Ucuna uydur, elini bitir', c: '#2fae88', k: '#21384f', load: masa },
+  { id: 'papaz', b: 'masa', t: 'Papaz Kaçtı', a: 'Çiftleri at, papazdan kurtul', c: '#c4487a', k: '#3a1c2c', load: masa },
   { id: 'kizma', b: 'masa', t: 'Kızma Birader', a: 'Altı at, önüne geleni evine yolla', c: '#2f7fa3', k: '#0f2a42', load: masa },
   { id: 'tek', b: 'masa', t: 'Tek Kaldı', a: 'Rengi tuttur, tek kalınca bağır', c: '#e8483c', k: '#1c1748', load: masa },
   { id: 'batak', b: 'masa', t: 'Batak', a: 'İhaleyi al, sakın batma', c: '#3a68ad', k: '#122444', load: masa },
