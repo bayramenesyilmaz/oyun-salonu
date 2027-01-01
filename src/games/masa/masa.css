@@ -96,3 +96,6 @@
 .ms-over h2,.ms-over:has(.ms-son) h2{font-size:28px}.ms-over small{font-size:15px}.ms-over ol{gap:5px}.ms-over li,.ms-over li:first-child{padding:4px 14px;font-size:17px;min-height:0}
 .ms-over .ms-go{min-height:46px!important;padding-block:0;font-size:18px!important;border-radius:16px}.ms-over .ms-plain{padding-block:3px;min-height:34px}}
 @media(orientation:portrait){.ms.o-tek .ms-tip{bottom:calc(var(--sb) + min(58.6vw,34vh) + 6px);width:max-content;max-width:88vw}}
+
+.ms .ms-act button.iki,.ms.sut .ms-act button.iki{flex:1;background:rgba(20,26,48,.9);color:#fff}
+.ms.sut .ms-act button{white-space:nowrap}.ms.sut .ms-act button.iki{font-size:14px;padding:0}
