@@ -65,11 +65,13 @@ jobs:
           script: bash tools/emu.sh
       - name: Deneme kayıtları
         if: always()
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release delete kapis-emu -y --cleanup-tag || true
-          gh release create kapis-emu $(ls emu*.png emu.txt emu.log 2>/dev/null) --title "Hodri emülatör denemesi" --notes "Otomatik deneme görüntüleri" --prerelease
+          mkdir -p kayit && cp emu*.png emu.txt emu.log kayit/ 2>/dev/null || true
+          gh release create kapis-emu kayit/* --title "Hodri emülatör denemesi" --notes "Otomatik deneme görüntüleri" --prerelease
       - name: Sürüme yükle
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
