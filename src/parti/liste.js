@@ -54,6 +54,7 @@ export const OYUN = [
   { id: 'bulutyaris', b: 'aksiyon', t: 'Bulut Üstü Yarış', a: 'Rampadan uç, roketi yolla', c: '#8fc3ea', k: '#1c2f63', load: () => import('../games/bulutyaris/App.jsx') },
   { id: 'vampir', b: 'sohbet', t: 'Vampir Köylü', a: 'Aranızda vampir var, kim yalan söylüyor?', c: '#e2352f', k: '#1d1a3e', load: () => import('../games/vampir/App.jsx') },
   { id: 'saklan', b: 'aksiyon', t: 'Eşya Saklambacı', a: 'Eşyaya dönüş, kıpırdama', c: '#ffd23f', k: '#3a2f6e', load: () => import('../games/saklan/App.jsx') },
+  { id: 'ucus', b: 'aksiyon', t: 'Alçak Uçuş', a: 'Savaş uçağı: kalk, kanyona dal, vur, in', c: '#3fa9b8', k: '#0d2431', load: () => import('../games/ucus/App.jsx') },
   { id: 'vurus', b: 'aksiyon', t: 'Çılgın Vuruş', a: 'Sıra yok, iki top, uzun parkur', c: '#5fb846', k: '#173a26', load: () => import('../games/vurus/App.jsx') },
   { id: 'yergok', b: 'aksiyon', t: 'Yer Gök', a: 'Biri yerde çatışır, biri uçaktan bombalar', c: '#4aa3e0', k: '#16233f', load: () => import('../games/yergok/App.jsx') },
   { id: 'kordamla', b: 'aksiyon', t: 'Kor ile Damla', a: 'Aynı ekranda iki kişilik macera, kolla oynanır', c: '#ff8a2c', k: '#2a1a38', load: () => import('../games/kordamla/App.jsx') },
